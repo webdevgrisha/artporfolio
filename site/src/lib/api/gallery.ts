@@ -1,0 +1,113 @@
+import { z } from "zod";
+
+import { photoSchema } from "@/lib/api/image";
+
+/** How many works a work is: one, two or three panels, or a set, such as prints of one original. */
+export const workFormats = ["single", "diptych", "triptych", "set"] as const;
+
+/** Whether a work can be bought; independent of its price. */
+export const saleStatuses = ["available", "reserved", "sold", "notForSale"] as const;
+
+/** Width and height, in centimetres or in inches. */
+const sizeSchema = z.object({
+  width: z.number().positive(),
+  height: z.number().positive(),
+});
+
+/** The price in one currency, in whole units. */
+const amountsSchema = z.object({
+  amount: z.number(),
+  /** After the discount; the same as `amount` without one. */
+  finalAmount: z.number(),
+});
+
+/** The price of a work: set in dollars, and in every other currency in use by the rates. */
+const priceSchema = amountsSchema.extend({
+  currency: z.string(),
+  /** Percent taken off every price, or null for none. */
+  discountPercent: z.number().nullable(),
+  /** By currency code. */
+  prices: z.record(z.string(), amountsSchema),
+});
+
+/** A work in the list of works, with its texts in the language of the page. */
+const workSummarySchema = z.object({
+  id: z.string(),
+  /** Its name in a link to its page, the same in every language; it never changes. */
+  slug: z.string(),
+  title: z.string(),
+  photo: photoSchema,
+  /** In centimetres, as the artist measured it. */
+  size: sizeSchema,
+  sizeInches: sizeSchema,
+  year: z.number().int(),
+  /** 1 for January. */
+  month: z.number().int(),
+  /** ISO 3166-1 alpha-2, or null for none. */
+  country: z.string().nullable(),
+  /** "" for none. */
+  city: z.string(),
+  /** Sections and subsections, by id. */
+  sectionIds: z.array(z.string()),
+  materialIds: z.array(z.string()),
+  colorIds: z.array(z.string()),
+  paletteIds: z.array(z.string()),
+  format: z.enum(workFormats),
+  /** How many works a set has; null for any other format. */
+  partCount: z.number().int().nullable(),
+  saleStatus: z.enum(saleStatuses),
+  /** Null for a work without a price. */
+  price: priceSchema.nullable(),
+});
+
+/** The published works as `GET /api/gallery/works` returns them, the latest first. */
+export const worksSchema = z.object({
+  works: z.array(workSummarySchema),
+});
+
+/** One work as `GET /api/gallery/works/by-slug/:slug` returns it. */
+export const workSchema = workSummarySchema.extend({
+  /** Plain text; paragraphs are separated by a blank line. */
+  description: z.string(),
+  /** In order; empty when there are none. */
+  processPhotos: z.array(photoSchema),
+});
+
+/** The text above the works, as `GET /api/gallery/intro` returns it; "" until the artist writes one. */
+export const galleryIntroSchema = z.object({
+  text: z.string(),
+});
+
+/** An item of a list a work refers to by id, such as a material. */
+const titledSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+});
+
+/** The sections, each with its subsections, as `GET /api/gallery/sections` returns them. */
+export const sectionsSchema = z.object({
+  sections: z.array(titledSchema.extend({ subsections: z.array(titledSchema) })),
+});
+
+/** As `GET /api/gallery/materials` returns them. */
+export const materialsSchema = z.object({
+  materials: z.array(titledSchema),
+});
+
+/** As `GET /api/gallery/colors` returns them, each with its swatch. */
+export const colorsSchema = z.object({
+  colors: z.array(titledSchema.extend({ hex: z.string() })),
+});
+
+/** As `GET /api/gallery/palettes` returns them. */
+export const palettesSchema = z.object({
+  palettes: z.array(titledSchema),
+});
+
+export type WorkSummary = z.infer<typeof workSummarySchema>;
+export type Work = z.infer<typeof workSchema>;
+export type WorkPrice = z.infer<typeof priceSchema>;
+export type WorkFormat = (typeof workFormats)[number];
+export type Section = z.infer<typeof sectionsSchema>["sections"][number];
+export type Titled = z.infer<typeof titledSchema>;
+export type Color = z.infer<typeof colorsSchema>["colors"][number];
