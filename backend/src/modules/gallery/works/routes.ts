@@ -4,11 +4,16 @@ import { identifyReader, requireAuth } from "#modules/auth/middleware";
 import {
   putWork,
   readWork,
+  readWorkBySlug,
   readWorks,
   readWorkUsage,
   removeWork,
 } from "#modules/gallery/works/controller";
-import { workBodySchema, workParamsSchema } from "#modules/gallery/works/schema";
+import {
+  workBodySchema,
+  workParamsSchema,
+  workSlugParamsSchema,
+} from "#modules/gallery/works/schema";
 import { requireContentType } from "#shared/middleware/content-type";
 import { requireIfMatch, requireIfMatchOrCreateOnly } from "#shared/middleware/preconditions";
 import { validateBody, validateParams } from "#shared/middleware/validation";
@@ -23,6 +28,13 @@ galleryWorksRouter.get("/", identifyReader, readWorks);
 // How many works name each section, material, color and palette: what the admin needs to know
 // before removing one. Before /:id, which takes only a UUID.
 galleryWorksRouter.get("/usage", requireAuth, readWorkUsage);
+// The page of a work on the site names it by its slug, not by its id.
+galleryWorksRouter.get(
+  "/by-slug/:slug",
+  identifyReader,
+  validateParams(workSlugParamsSchema),
+  readWorkBySlug,
+);
 galleryWorksRouter.get("/:id", identifyReader, validateParams(workParamsSchema), readWork);
 galleryWorksRouter.put(
   "/:id",

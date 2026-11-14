@@ -14,6 +14,7 @@ const service = vi.hoisted(() => ({
   createWork: vi.fn(),
   deleteWork: vi.fn(),
   getWork: vi.fn(),
+  getWorkBySlug: vi.fn(),
   getWorkUsage: vi.fn(),
   listWorks: vi.fn(),
   replaceWork: vi.fn(),
@@ -129,6 +130,7 @@ beforeEach(() => {
   auth.verifySession.mockResolvedValue(admin);
   service.listWorks.mockResolvedValue({ data: [workSummary], etag });
   service.getWork.mockResolvedValue({ data: work, etag, id });
+  service.getWorkBySlug.mockResolvedValue({ data: work, etag });
   service.getWorkUsage.mockResolvedValue({ data: usage, etag });
   service.createWork.mockResolvedValue({ data: work, etag: savedEtag, id });
   service.replaceWork.mockResolvedValue({ data: work, etag: savedEtag, id });
@@ -201,6 +203,15 @@ describe("reading the works", () => {
 
     expect((await send("GET", `/${otherId}`)).status).toBe(404);
     expect((await send("GET", "/elephant")).status).toBe(404);
+  });
+
+  it("returns the work the site names by its slug, with its ETag", async () => {
+    const response = await send("GET", "/by-slug/slon");
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("ETag")).toBe(etag);
+    await expect(response.json()).resolves.toEqual(work);
+    expect(service.getWorkBySlug).toHaveBeenCalledWith("slon", "visitor");
   });
 });
 

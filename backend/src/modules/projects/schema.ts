@@ -48,7 +48,7 @@ export const projectBodySchema = z.strictObject({
  * never makes a saved project unreadable.
  */
 export const storedProjectSchema = z.object({
-  /** Its anchor on the site, made from the title when the project is created; see newProjectSlug. */
+  /** Its anchor on the site, made from the title when the project is created; see newSlug. */
   slug: z.string(),
   title: z.string(),
   description: z.string(),

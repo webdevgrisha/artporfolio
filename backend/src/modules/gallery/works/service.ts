@@ -35,6 +35,7 @@ import { textsById } from "#shared/i18n/translations";
 import { preparePhotoList } from "#shared/images/photo-list";
 import { saveWithImages } from "#shared/images/saving";
 import { deleteImageFilesOrWarn } from "#shared/images/stored-image";
+import { newSlug } from "#shared/text/slug";
 
 /** Every file of the work; deleting the work removes the folder. */
 function workFolder(id: string): string {
@@ -143,6 +144,27 @@ export async function getWork(id: string, reader: Reader): Promise<Tagged<Work>>
   return toSavedWork(id, work, known);
 }
 
+/** The work the site names by `slug`; a hidden work is not found for a visitor, as if there were none. */
+export async function getWorkBySlug(slug: string, reader: Reader): Promise<Tagged<Work>> {
+  const [{ docs }, known] = await Promise.all([
+    worksCollection().where("slug", "==", slug).limit(1).get(),
+    readKnownData(),
+  ]);
+  const [snapshot] = docs;
+
+  if (snapshot === undefined) {
+    throw new NotFoundError("There is no work");
+  }
+
+  const work = readWork(snapshot);
+
+  if (!isVisibleTo(work, reader)) {
+    throw new NotFoundError("There is no work");
+  }
+
+  return toSavedWork(snapshot.id, work, known);
+}
+
 /**
  * Creates the work `id`, which the client chose; rejects it with 412 once a work has that id, such
  * as one an earlier try of the same request created. A new work has no saved photos, so its photo
@@ -168,12 +190,15 @@ export async function createWork(id: string, body: WorkBody): Promise<Tagged<Wor
 
       await assertReferencesExist(transaction, body, null, references);
 
+      const saved = await transaction.get(worksCollection().select("slug"));
+      const slugs = new Set(saved.docs.map((snapshot) => String(snapshot.get("slug"))));
       const now = Timestamp.now();
       const created: StoredWork = {
         ...body,
         createdAt: now,
         photo: { ...image, alt },
         processPhotos: draft.build([]),
+        slug: newSlug(body.title, slugs, "work"),
         updatedAt: now,
       };
 

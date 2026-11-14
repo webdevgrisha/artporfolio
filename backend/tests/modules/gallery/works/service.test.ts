@@ -38,10 +38,33 @@ vi.mock("#shared/firebase/firestore", () => {
     const collection =
       name === "gallerySections" ? sections : name === "galleryCollections" ? collections : works;
 
+    function allDocs() {
+      return { docs: [...collection.keys()].map((id) => snapshot(collection, id)) };
+    }
+
+    function matching(field: string, value: unknown) {
+      return {
+        docs: [...collection.entries()]
+          .filter(([, data]) => data[field] === value)
+          .map(([id]) => ({
+            ...snapshot(collection, id),
+            get: (key: string) => collection.get(id)?.[key],
+          })),
+      };
+    }
+
     return {
       doc: (id: string) => ({ get: async () => snapshot(collection, id), id }),
-      get: async () => ({ docs: [...collection.keys()].map((id) => snapshot(collection, id)) }),
+      get: async () => allDocs(),
+      select: () => ({
+        get: async () => ({
+          docs: allDocs().docs.map((doc) => ({ ...doc, get: (key: string) => doc.data()?.[key] })),
+        }),
+      }),
       where: (field: string, _operator: "==", value: unknown) => ({
+        limit: (count: number) => ({
+          get: async () => ({ docs: matching(field, value).docs.slice(0, count) }),
+        }),
         count: () => ({
           get: async () => ({
             data: () => ({
@@ -89,6 +112,7 @@ import {
   createWork,
   deleteWork,
   getWork,
+  getWorkBySlug,
   getWorkUsage,
   listWorks,
   replaceWork,
@@ -184,6 +208,7 @@ function storedWork(id: string, title: string, year: number, month: number, crea
     price: null,
     collectionId: null,
     size: { width: 50, height: 70 },
+    slug: id === elephantId ? "slon" : `work-${id}`,
     title,
     updatedAt: createdAt,
     year,
@@ -778,6 +803,26 @@ describe("getWork", () => {
   });
 });
 
+describe("getWorkBySlug", () => {
+  it("returns the work the slug names", async () => {
+    const { data } = await getWorkBySlug("slon", "visitor");
+
+    expect(data.id).toBe(elephantId);
+    expect(data.slug).toBe("slon");
+  });
+
+  it("returns 404 for a slug no work has", async () => {
+    await expect(getWorkBySlug("none", "visitor")).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("returns 404 to a visitor for a hidden work, and the work to the admin", async () => {
+    works.set(elephantId, { ...works.get(elephantId), published: false });
+
+    await expect(getWorkBySlug("slon", "visitor")).rejects.toBeInstanceOf(NotFoundError);
+    expect((await getWorkBySlug("slon", "admin")).data.id).toBe(elephantId);
+  });
+});
+
 describe("createWork", () => {
   it("creates the work with its photo copied into its own folder", async () => {
     const { data, etag } = await createWork(newId, body);
@@ -794,6 +839,11 @@ describe("createWork", () => {
     expect(etag).toBe(await readTag(newId));
     // The upload stays for a save repeated after a lost response.
     expect(storage.deleteFolder).not.toHaveBeenCalled();
+  });
+
+  it("names the work in links by its title in Latin letters, numbered when another has it", async () => {
+    expect((await createWork(newId, body)).data.slug).toBe("zhiraf");
+    expect((await createWork(processPhotoId, { ...body, title: "Слон" })).data.slug).toBe("slon-2");
   });
 
   it("dates the new work by the server clock", async () => {

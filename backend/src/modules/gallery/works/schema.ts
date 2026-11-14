@@ -69,6 +69,11 @@ export const workParamsSchema = z.object({
   id: workIdSchema,
 });
 
+/** The path parameters of a request about the work with a slug, as the site names it. */
+export const workSlugParamsSchema = z.object({
+  slug: z.string().min(1).max(100),
+});
+
 /** A side of a work in centimetres, with at most two decimals, such as 29.7. */
 const workSideSchema = z.number().positive().max(maxWorkSide).multipleOf(0.01);
 
@@ -172,6 +177,8 @@ export const workBodySchema = z
  * makes a saved work unreadable.
  */
 export const storedWorkSchema = z.object({
+  /** Its name in a link to its page on the site, made from the title when the work is created. */
+  slug: z.string(),
   published: z.boolean(),
   title: z.string(),
   description: z.string(),
@@ -209,6 +216,7 @@ export const storedWorkSchema = z.object({
 });
 
 export type WorkParams = z.infer<typeof workParamsSchema>;
+export type WorkSlugParams = z.infer<typeof workSlugParamsSchema>;
 export type WorkBody = z.infer<typeof workBodySchema>;
 export type StoredWork = z.infer<typeof storedWorkSchema>;
 
@@ -235,6 +243,11 @@ export interface WorkPrice {
 /** A work as the API returns it. */
 export interface Work {
   id: string;
+  /**
+   * Its name in a link to its page on the site, such as `/en/gallery/strekoza`: made from the title
+   * when the work is created, the same in every language; it never changes.
+   */
+  slug: string;
   /** Whether the site shows the work. */
   published: boolean;
   title: string;

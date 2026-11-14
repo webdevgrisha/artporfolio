@@ -170,6 +170,7 @@ function storedWork(year: number, month: number, collectionId: string | null) {
     processPhotos: [],
     sectionIds: [],
     size: { height: 70, width: 50 },
+    slug: "rabota",
     title: "Работа",
     updatedAt: seededAt,
     year,

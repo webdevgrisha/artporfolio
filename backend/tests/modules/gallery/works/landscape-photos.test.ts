@@ -57,6 +57,7 @@ function storedWork(
     month,
     paletteIds: [],
     partCount: null,
+    slug: id,
     photo: {
       alt: `Работа ${id}`,
       fileName: "work.png",

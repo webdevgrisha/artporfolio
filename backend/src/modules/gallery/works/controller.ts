@@ -6,6 +6,7 @@ import type {
   Work,
   WorkBody,
   WorkParams,
+  WorkSlugParams,
   WorksResponse,
   WorkUsage,
 } from "#modules/gallery/works/schema";
@@ -13,6 +14,7 @@ import {
   createWork,
   deleteWork,
   getWork,
+  getWorkBySlug,
   getWorkUsage,
   listWorks,
   replaceWork,
@@ -34,6 +36,12 @@ export const readWorkUsage: RequestHandler<object, WorkUsage> = async (_request,
 
 export const readWork: RequestHandler<WorkParams, Work> = async (request, response) => {
   const { data, etag } = await getWork(request.params.id, readerOf(response.locals));
+
+  response.status(200).set("ETag", etag).json(data);
+};
+
+export const readWorkBySlug: RequestHandler<WorkSlugParams, Work> = async (request, response) => {
+  const { data, etag } = await getWorkBySlug(request.params.slug, readerOf(response.locals));
 
   response.status(200).set("ETag", etag).json(data);
 };
