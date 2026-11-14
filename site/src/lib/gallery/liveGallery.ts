@@ -1,3 +1,4 @@
+import { moveGallery } from "@/lib/gallery/moveGallery";
 import { contentUpdateEvent } from "@/lib/site/contentUpdate";
 
 /**
@@ -37,7 +38,10 @@ export function startLiveGallery(gallery: HTMLElement, status: HTMLElement): voi
     let next: Document;
 
     try {
-      const response = await fetch(url, { headers: { Accept: "text/html" }, signal });
+      const response = await fetch(url, {
+        headers: { Accept: "text/html" },
+        signal,
+      });
 
       if (!response.ok) throw new Error(`The gallery answered ${response.status}`);
       next = new DOMParser().parseFromString(await response.text(), "text/html");
@@ -59,14 +63,17 @@ export function startLiveGallery(gallery: HTMLElement, status: HTMLElement): voi
       ),
     );
 
+    // The filters the visitor opened stay open: opened before they are in the page, so they are
+    // there at once rather than slide open again (GalleryFilters).
+    for (const facet of fresh.querySelectorAll<HTMLDetailsElement>("details[data-facet]")) {
+      if (opened.has(facet.dataset.facet)) facet.open = true;
+    }
+
     const replace = () => {
       gallery.replaceChildren(...fresh.childNodes);
       gallery.removeAttribute("aria-busy");
 
-      // The filters the visitor opened stay open, and the button says whether the panel is.
-      for (const facet of gallery.querySelectorAll<HTMLDetailsElement>("details[data-facet]")) {
-        if (opened.has(facet.dataset.facet)) facet.open = true;
-      }
+      // The button says whether the panel is open.
       gallery
         .querySelector("[data-filters-toggle]")
         ?.setAttribute("aria-expanded", String(gallery.hasAttribute("data-filters-open")));
@@ -88,16 +95,7 @@ export function startLiveGallery(gallery: HTMLElement, status: HTMLElement): voi
       }
     };
 
-    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // Each card is named by its work while the list changes (GalleryWorks): a work in both lists
-      // moves to its new place, the others fade out and in.
-      gallery.setAttribute("data-gallery-moving", "");
-      document
-        .startViewTransition(replace)
-        .finished.finally(() => gallery.removeAttribute("data-gallery-moving"));
-    } else {
-      replace();
-    }
+    moveGallery(gallery, replace);
   }
 
   /** The address of the form as it is filled, without the anchor: the page stays where it is. */
@@ -148,7 +146,10 @@ export function startLiveGallery(gallery: HTMLElement, status: HTMLElement): voi
     const url = new URL(link.href);
 
     url.hash = "";
-    void show(url, { push: true, toTop: link.closest("[data-gallery-pages]") !== null });
+    void show(url, {
+      push: true,
+      toTop: link.closest("[data-gallery-pages]") !== null,
+    });
   });
 
   window.addEventListener("popstate", () => {

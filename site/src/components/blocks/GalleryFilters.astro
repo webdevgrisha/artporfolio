@@ -7,7 +7,9 @@
  * `action`). With a script the gallery follows each choice at once (liveGallery), and the button is
  * not shown.
  *
- * A filter is the browser's own disclosure, <details>: one with a value chosen is open.
+ * A filter is the browser's own disclosure, <details>: one with a value chosen is open. It slides
+ * open and shut where the browser lets the content of <details> be styled, as a project does
+ * (ProjectItem); elsewhere it opens at once.
  */
 import FramedButton from "@/components/ui/FramedButton.astro";
 import VisuallyHidden from "@/components/ui/VisuallyHidden.astro";
@@ -41,27 +43,29 @@ const { action, facets, id, language, sort } = Astro.props;
           <span class="name">{t(language, `filter.${key}`)}</span>
           <span aria-hidden="true" class="icon" />
         </summary>
-        <fieldset class="options">
-          {/* The summary names the filter on the screen; the legend names the group for screen readers. */}
-          <VisuallyHidden as="legend">{t(language, `filter.${key}`)}</VisuallyHidden>
-          {options.map(({ checked, count, depth, label, swatch, value }) => (
-            <label class:list={["option", { nested: depth === 1 }]}>
-              <input
-                checked={checked}
-                class="checkbox"
-                disabled={count === 0 && !checked}
-                name={key}
-                type="checkbox"
-                value={value}
-              />
-              {swatch && <span aria-hidden="true" class="swatch" style={`--swatch: ${swatch}`} />}
-              <span class="label" dir="auto">
-                {label}
-              </span>
-              <span class="count">({count})</span>
-            </label>
-          ))}
-        </fieldset>
+        <div class="body">
+          <fieldset class="options">
+            {/* The summary names the filter on the screen; the legend names the group for screen readers. */}
+            <VisuallyHidden as="legend">{t(language, `filter.${key}`)}</VisuallyHidden>
+            {options.map(({ checked, count, depth, label, swatch, value }) => (
+              <label class:list={["option", { nested: depth === 1 }]}>
+                <input
+                  checked={checked}
+                  class="checkbox"
+                  disabled={count === 0 && !checked}
+                  name={key}
+                  type="checkbox"
+                  value={value}
+                />
+                {swatch && <span aria-hidden="true" class="swatch" style={`--swatch: ${swatch}`} />}
+                <span class="label" dir="auto">
+                  {label}
+                </span>
+                <span class="count">({count})</span>
+              </label>
+            ))}
+          </fieldset>
+        </div>
       </details>
     ))
   }
@@ -132,6 +136,29 @@ const { action, facets, id, language, sort } = Astro.props;
 
   .facet[open] .icon::after {
     rotate: 0deg;
+  }
+
+  /*
+   * Its row grows from nothing to its height, and stays rendered while it shuts (`allow-discrete`),
+   * in the time of the plus turning. The body holds no padding, so nothing shows past the row.
+   */
+  @supports selector(::details-content) {
+    .facet::details-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition:
+        grid-template-rows var(--motion-duration-slow) var(--motion-easing-standard),
+        content-visibility var(--motion-duration-slow) allow-discrete;
+    }
+
+    .facet[open]::details-content {
+      grid-template-rows: 1fr;
+    }
+
+    .body {
+      min-block-size: 0;
+      overflow-y: clip;
+    }
   }
 
   .options {

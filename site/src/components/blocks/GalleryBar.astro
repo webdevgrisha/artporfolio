@@ -94,10 +94,13 @@ const { chosen, found, language, open, orders, panelId, resetHref, sort } = Astr
 </div>
 
 <script>
+  import { moveGallery } from "@/lib/gallery/moveGallery";
+
   /**
    * The button of the filters opens and closes their panel: the gallery around it lays out its
-   * columns by `data-filters-open`. Listened to on the document, as the gallery replaces the bar
-   * when the list changes (liveGallery).
+   * columns by `data-filters-open`, and the works move to their new places as the panel fades in or
+   * out (moveGallery). Listened to on the document, as the gallery replaces the bar when the list
+   * changes (liveGallery).
    */
   document.addEventListener("click", (event) => {
     const toggle =
@@ -109,8 +112,14 @@ const { chosen, found, language, open, orders, panelId, resetHref, sort } = Astr
 
     const open = toggle.getAttribute("aria-expanded") !== "true";
 
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.closest("[data-gallery]")?.toggleAttribute("data-filters-open", open);
+    const gallery = toggle.closest<HTMLElement>("[data-gallery]");
+
+    if (gallery === null) return;
+
+    moveGallery(gallery, () => {
+      toggle.setAttribute("aria-expanded", String(open));
+      gallery.toggleAttribute("data-filters-open", open);
+    });
   });
 </script>
 
