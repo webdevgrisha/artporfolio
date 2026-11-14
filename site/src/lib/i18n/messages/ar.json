@@ -48,6 +48,7 @@
   "gallery.found": "الأعمال الموجودة: {count}",
   "gallery.page": "الصفحة {page} من {count}",
   "gallery.empty": "لا توجد أعمال تتطابق مع هذه المعايير.",
+  "gallery.none": "ستظهر الأعمال هنا قريبًا.",
   "gallery.pages": "الصفحات",
   "gallery.previous": "السابق",
   "gallery.next": "التالي",

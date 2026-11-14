@@ -48,6 +48,7 @@
   "gallery.found": "Znalezione prace: {count}",
   "gallery.page": "Strona {page} z {count}",
   "gallery.empty": "Żadne prace nie spełniają tych kryteriów.",
+  "gallery.none": "Prace wkrótce się tu pojawią.",
   "gallery.pages": "Strony",
   "gallery.previous": "Poprzedni",
   "gallery.next": "Dalej",

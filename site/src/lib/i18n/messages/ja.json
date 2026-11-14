@@ -48,6 +48,7 @@
   "gallery.found": "見つかった作品：{count}",
   "gallery.page": "{count}ページ中の{page}ページ",
   "gallery.empty": "このフィルターに一致する作品はありません。",
+  "gallery.none": "作品はまもなくここに掲載されます。",
   "gallery.pages": "ページ",
   "gallery.previous": "前へ",
   "gallery.next": "次へ",

@@ -48,6 +48,7 @@
   "gallery.found": "Gevonden werken: {count}",
   "gallery.page": "Pagina {page} van {count}",
   "gallery.empty": "Er zijn geen werken die aan deze filters voldoen.",
+  "gallery.none": "De werken verschijnen hier binnenkort.",
   "gallery.pages": "Pagina's",
   "gallery.previous": "Vorige",
   "gallery.next": "Volgende",

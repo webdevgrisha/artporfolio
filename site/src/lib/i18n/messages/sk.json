@@ -48,6 +48,7 @@
   "gallery.found": "Nájdené diela: {count}",
   "gallery.page": "Stránka {page} z {count}",
   "gallery.empty": "Žiadne diela nezodpovedajú týmto filtrom.",
+  "gallery.none": "Diela sa tu čoskoro objavia.",
   "gallery.pages": "Stránky",
   "gallery.previous": "Predchádzajúce",
   "gallery.next": "Ďalej",

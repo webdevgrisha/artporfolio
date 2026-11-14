@@ -48,6 +48,7 @@
   "gallery.found": "已找到的作品：{count}",
   "gallery.page": "第 {page} 页，共 {count} 页",
   "gallery.empty": "没有作品符合这些筛选条件。",
+  "gallery.none": "作品即将在此展出。",
   "gallery.pages": "页面",
   "gallery.previous": "上一页",
   "gallery.next": "下一页",

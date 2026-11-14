@@ -48,6 +48,7 @@
   "gallery.found": "Bulunan eserler: {count}",
   "gallery.page": "{count} sayfasının {page} sayfası",
   "gallery.empty": "Bu filtrelere uyan hiçbir eser bulunamadı.",
+  "gallery.none": "Eserler yakında burada olacak.",
   "gallery.pages": "Sayfalar",
   "gallery.previous": "Önceki",
   "gallery.next": "Sonraki",

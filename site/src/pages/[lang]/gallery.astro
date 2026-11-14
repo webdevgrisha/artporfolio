@@ -178,6 +178,8 @@ const foundText = [
 const introParagraphs = paragraphs(typeset(language, intro.text));
 const description = summary(intro.text);
 const isFiltered = hasSelection(query.selection);
+// A gallery without a work yet has nothing to filter or sort: it shows only that works will come.
+const hasWorks = works.length > 0;
 const panelId = "gallery-filters";
 const workPath = (work: WorkSummary) => localizedPath(language, `${path}/${work.slug}`);
 ---
@@ -206,37 +208,43 @@ const workPath = (work: WorkSummary) => localizedPath(language, `${path}/${work.
       <script is:inline>
         document.currentScript.parentElement.setAttribute("data-gallery-live", "");
       </script>
-      <div class="bar">
-        <GalleryBar
-          chosen={chosen}
-          found={foundText}
-          language={language}
-          open={isFiltered}
-          orders={sortOrders.map((order) => ({
-            href: hrefOf({ page: 1, sort: order }),
-            order,
-          }))}
-          panelId={panelId}
-          resetHref={hrefOf({ page: 1, selection: noSelection })}
-          sort={query.sort}
-        />
-      </div>
-      <div class="panel">
-        <GalleryFilters
-          action={`${galleryPath}#${anchor}`}
-          facets={facets}
-          id={panelId}
-          language={language}
-          sort={query.sort}
-        />
-      </div>
+      {
+        hasWorks && (
+          <>
+          <div class="bar">
+            <GalleryBar
+              chosen={chosen}
+              found={foundText}
+              language={language}
+              open={isFiltered}
+              orders={sortOrders.map((order) => ({
+                href: hrefOf({ page: 1, sort: order }),
+                order,
+              }))}
+              panelId={panelId}
+              resetHref={hrefOf({ page: 1, selection: noSelection })}
+              sort={query.sort}
+            />
+          </div>
+          <div class="panel">
+            <GalleryFilters
+              action={`${galleryPath}#${anchor}`}
+              facets={facets}
+              id={panelId}
+              language={language}
+              sort={query.sort}
+            />
+          </div>
+          </>
+        )
+      }
       <div class="list">
         <GalleryWorks
           hrefOf={workPath}
           language={language}
           next={page.page < page.pageCount ? hrefOf({ page: page.page + 1 }) : null}
           previous={page.page > 1 ? hrefOf({ page: page.page - 1 }) : null}
-          resetHref={hrefOf({ page: 1, selection: noSelection })}
+          resetHref={isFiltered ? hrefOf({ page: 1, selection: noSelection }) : null}
           works={page.items}
         />
       </div>

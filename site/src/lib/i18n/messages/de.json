@@ -48,6 +48,7 @@
   "gallery.found": "Gefundene Werke: {count}",
   "gallery.page": "Seite {page} von {count}",
   "gallery.empty": "Es wurden keine Werke gefunden, die diesen Filtern entsprechen.",
+  "gallery.none": "Die Werke erscheinen hier bald.",
   "gallery.pages": "Seiten",
   "gallery.previous": "Zurück",
   "gallery.next": "Weiter",

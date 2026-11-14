@@ -5,10 +5,10 @@
  * across a laptop, three beside the filters, two on a tablet, one on a phone, with no breakpoint of
  * its own, so it follows the filters opening beside it.
  *
- * Nothing found shows what to do instead: take the filters off.
+ * Nothing found by the filters shows what to do instead: take them off. A gallery without a work
+ * yet says that works will come.
  */
 import FramedButton from "@/components/ui/FramedButton.astro";
-import TextLink from "@/components/ui/TextLink.astro";
 import type { WorkSummary } from "@/lib/api/gallery";
 import type { Language } from "@/lib/i18n/languages";
 import { t } from "@/lib/i18n/translate";
@@ -23,8 +23,8 @@ interface Props {
   previous: string | null;
   /** The address of the page after, or null on the last. */
   next: string | null;
-  /** The address of the gallery without filters, for a list that found nothing. */
-  resetHref: string;
+  /** The address of the gallery without filters, or null when none is chosen. */
+  resetHref: string | null;
   works: WorkSummary[];
 }
 
@@ -48,8 +48,12 @@ const { hrefOf, language, next, previous, resetHref, works } = Astro.props;
       </ul>
     ) : (
       <div class="empty">
-        <p>{t(language, "gallery.empty")}</p>
-        <TextLink href={resetHref} label={t(language, "filter.reset")} />
+        <p>{t(language, resetHref ? "gallery.empty" : "gallery.none")}</p>
+        {resetHref && (
+          <FramedButton as="a" href={resetHref}>
+            {t(language, "filter.reset")}
+          </FramedButton>
+        )}
       </div>
     )
   }
@@ -116,7 +120,7 @@ const { hrefOf, language, next, previous, resetHref, works } = Astro.props;
   .empty {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-6);
     align-items: flex-start;
     font-size: var(--font-size-1);
   }

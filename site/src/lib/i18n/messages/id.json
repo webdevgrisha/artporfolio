@@ -48,6 +48,7 @@
   "gallery.found": "Karya yang ditemukan: {count}",
   "gallery.page": "Halaman {page} dari {count}",
   "gallery.empty": "Tidak ada karya yang sesuai dengan filter ini.",
+  "gallery.none": "Karya akan segera muncul di sini.",
   "gallery.pages": "Halaman",
   "gallery.previous": "Sebelumnya",
   "gallery.next": "Selanjutnya",

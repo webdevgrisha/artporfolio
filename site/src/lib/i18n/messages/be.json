@@ -48,6 +48,7 @@
   "gallery.found": "Знойдзеных работ: {count}",
   "gallery.page": "Старонка {page} з {count}",
   "gallery.empty": "Па гэтых фільтрах адпаведных работ няма.",
+  "gallery.none": "Работы хутка з'явяцца тут.",
   "gallery.pages": "Старонкі",
   "gallery.previous": "Папярэдні",
   "gallery.next": "Далей",

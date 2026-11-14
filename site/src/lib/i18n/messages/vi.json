@@ -48,6 +48,7 @@
   "gallery.found": "Các tác phẩm đã tìm thấy: {count}",
   "gallery.page": "Trang {page} trong số {count}",
   "gallery.empty": "Không có tác phẩm nào phù hợp với các bộ lọc này.",
+  "gallery.none": "Các tác phẩm sẽ sớm xuất hiện ở đây.",
   "gallery.pages": "Các trang",
   "gallery.previous": "Trước đó",
   "gallery.next": "Tiếp theo",

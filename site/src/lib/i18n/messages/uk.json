@@ -48,6 +48,7 @@
   "gallery.found": "Знайдено робіт: {count}",
   "gallery.page": "Сторінка {page} із {count}",
   "gallery.empty": "Жодна робота не відповідає цим фільтрам.",
+  "gallery.none": "Роботи незабаром з'являться тут.",
   "gallery.pages": "Сторінки",
   "gallery.previous": "Попередня",
   "gallery.next": "Далі",

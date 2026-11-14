@@ -48,6 +48,7 @@
   "gallery.found": "Βρέθηκαν έργα: {count}",
   "gallery.page": "Σελίδα {page} από {count}",
   "gallery.empty": "Δεν υπάρχουν έργα που να ανταποκρίνονται σε αυτά τα φίλτρα.",
+  "gallery.none": "Τα έργα θα εμφανιστούν σύντομα εδώ.",
   "gallery.pages": "Σελίδες",
   "gallery.previous": "Προηγούμενο",
   "gallery.next": "Επόμενο",

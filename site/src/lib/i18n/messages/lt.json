@@ -48,6 +48,7 @@
   "gallery.found": "Rasti kūriniai: {count}",
   "gallery.page": "{count} puslapis {page}",
   "gallery.empty": "Nėra kūrinių, atitinkančių šiuos filtrus.",
+  "gallery.none": "Darbai čia netrukus atsiras.",
   "gallery.pages": "Puslapiai",
   "gallery.previous": "Ankstesnis",
   "gallery.next": "Toliau",

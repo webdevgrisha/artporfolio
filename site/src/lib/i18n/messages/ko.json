@@ -48,6 +48,7 @@
   "gallery.found": "발견된 작품: {count}",
   "gallery.page": "{count} 중 {page} 페이지",
   "gallery.empty": "이 필터에 해당하는 작품이 없습니다.",
+  "gallery.none": "작품이 곧 이곳에 올라옵니다.",
   "gallery.pages": "페이지",
   "gallery.previous": "이전",
   "gallery.next": "다음",

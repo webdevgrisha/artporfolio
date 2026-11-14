@@ -48,6 +48,7 @@
   "gallery.found": "Hittade verk: {count}",
   "gallery.page": "Sida {page} av {count}",
   "gallery.empty": "Inga verk matchar dessa filter.",
+  "gallery.none": "Verken visas här snart.",
   "gallery.pages": "Sidor",
   "gallery.previous": "Föregående",
   "gallery.next": "Nästa",

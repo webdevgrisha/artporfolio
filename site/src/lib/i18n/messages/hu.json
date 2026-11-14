@@ -48,6 +48,7 @@
   "gallery.found": "Talált művek: {count}",
   "gallery.page": "{page} oldal a {count} közül",
   "gallery.empty": "Ezeknek a szűrőknek nem felel meg egyetlen mű sem.",
+  "gallery.none": "A művek hamarosan itt lesznek.",
   "gallery.pages": "Oldalak",
   "gallery.previous": "Előző",
   "gallery.next": "Következő",
