@@ -53,14 +53,11 @@ if (format === "diptych" || format === "triptych") {
 if (format === "set") {
   marks.push({ kind: "format", text: withValues(t(language, "work.set"), { count: partCount ?? 0 }) });
 }
-
-// As wide as the square for a horizontal work, as high as it for a vertical one.
-const shape = photo.width >= photo.height ? "wide" : "tall";
 ---
 
 <article class="card">
   <div class="slot">
-    <div class:list={["frame", shape]} style={`aspect-ratio: ${photo.width} / ${photo.height}`}>
+    <div class="frame" style={`--ratio: ${photo.width} / ${photo.height}`}>
       <Picture
         alt={photo.alt}
         class="photo"
@@ -113,12 +110,13 @@ const shape = photo.width >= photo.height ? "wide" : "tall";
     overflow: hidden;
   }
 
-  .frame.wide {
-    inline-size: 100%;
-  }
-
-  .frame.tall {
-    block-size: 100%;
+  /*
+   * In the shape of the photo: as wide as the square for a horizontal work; for a vertical one as
+   * high as the square, so as wide as its shape makes it.
+   */
+  .frame {
+    inline-size: min(100%, 100% * var(--ratio));
+    aspect-ratio: var(--ratio);
   }
 
   /* Picture fills the box it is given: the frame, in the shape of the photo. */
