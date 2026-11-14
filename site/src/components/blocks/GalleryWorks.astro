@@ -1,0 +1,121 @@
+---
+/**
+ * The works of one page of the gallery in a grid, and the links to the pages before and after it,
+ * as in the mockups. The grid has as many columns as cards of a readable width fit in it: four
+ * across a laptop, three beside the filters, two on a tablet, one on a phone, with no breakpoint of
+ * its own, so it follows the filters opening beside it.
+ *
+ * Nothing found shows what to do instead: take the filters off.
+ */
+import FramedButton from "@/components/ui/FramedButton.astro";
+import TextLink from "@/components/ui/TextLink.astro";
+import type { WorkSummary } from "@/lib/api/gallery";
+import type { Language } from "@/lib/i18n/languages";
+import { t } from "@/lib/i18n/translate";
+
+import WorkCard from "./WorkCard.astro";
+
+interface Props {
+  /** The address of the page of each work, by its slug. */
+  hrefOf: (work: WorkSummary) => string;
+  language: Language;
+  /** The address of the page before, or null on the first. */
+  previous: string | null;
+  /** The address of the page after, or null on the last. */
+  next: string | null;
+  /** The address of the gallery without filters, for a list that found nothing. */
+  resetHref: string;
+  works: WorkSummary[];
+}
+
+const { hrefOf, language, next, previous, resetHref, works } = Astro.props;
+---
+
+<div class="works">
+  {
+    works.length > 0 ? (
+      <ul class="grid">
+        {works.map((work) => (
+          <li>
+            <WorkCard
+              href={hrefOf(work)}
+              language={language}
+              sizes="(min-width: 75rem) 25vw, (min-width: 40rem) 50vw, 100vw"
+              work={work}
+            />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="empty">
+        <p>{t(language, "gallery.empty")}</p>
+        <TextLink href={resetHref} label={t(language, "filter.reset")} />
+      </div>
+    )
+  }
+  {
+    (previous || next) && (
+      <nav aria-label={t(language, "gallery.pages")} class="pages">
+        {previous && (
+          <FramedButton as="a" class="page previous" href={previous} rel="prev">
+            {t(language, "gallery.previous")}
+          </FramedButton>
+        )}
+        {next && (
+          <FramedButton as="a" class="page next" href={next} rel="next">
+            {t(language, "gallery.next")}
+          </FramedButton>
+        )}
+      </nav>
+    )
+  }
+</div>
+
+<style>
+  .works {
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-space-8);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--grid-gap);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  /* Each card as high as the highest of its row, as the frames of the mockups. */
+  .grid > li {
+    display: flex;
+  }
+
+  .grid > li > :global(*) {
+    flex: 1;
+  }
+
+  .empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: flex-start;
+    font-size: var(--font-size-1);
+  }
+
+  .empty p {
+    margin: 0;
+  }
+
+  /* PREV at the start and NEXT at the end, in the large capitals of the mockups. */
+  .pages {
+    display: flex;
+    gap: var(--grid-gap);
+    font-size: var(--font-size-2);
+  }
+
+  .next {
+    margin-inline-start: auto;
+  }
+</style>

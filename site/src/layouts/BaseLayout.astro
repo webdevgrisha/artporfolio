@@ -35,6 +35,11 @@ interface Props {
    * the page in the admin, when it has one.
    */
   image?: Image;
+  /**
+   * Whether search engines list the page: a list filtered or sorted otherwise than as it opens is
+   * the same works again, and is not listed.
+   */
+  indexed?: boolean;
   language: Language;
   /**
    * The links of the artist when the page has them already, as the Contacts page does: the layout
@@ -46,6 +51,8 @@ interface Props {
    * of the site, such as an error: it has no address of its own, and search engines skip it.
    */
   path?: string;
+  /** The query of the address of the page, such as `?page=2`: a page of a list has its own. */
+  search?: string;
   /**
    * What stands around the page. `page`, the default: the hero, the header and the footer. `menu`:
    * the hero, then the menu of the site as the whole page, without a header or a footer, as the
@@ -60,8 +67,17 @@ interface Props {
   title?: string;
 }
 
-const { description, frame = "page", image, language, links: pageLinks, path, title } =
-  Astro.props;
+const {
+  description,
+  frame = "page",
+  image,
+  indexed,
+  language,
+  links: pageLinks,
+  path,
+  search,
+  title,
+} = Astro.props;
 const fullTitle = title ? `${title} — ${siteName}` : siteName;
 
 const noHeroes: Record<string, Image> = {};
@@ -153,8 +169,10 @@ const hero = ownHero ?? otherHeroes[Math.floor(Math.random() * otherHeroes.lengt
         <PageMeta
           description={description}
           image={cardImage}
+          indexed={indexed}
           language={language}
           path={path}
+          search={search}
           title={fullTitle}
         />
       )

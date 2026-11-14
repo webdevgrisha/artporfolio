@@ -1,14 +1,293 @@
 ---
-// Only its hero for now: the content of the page comes with its own task.
+/**
+ * The gallery: the text of the artist, then the works she published, latest first, twelve to a
+ * page, with filters beside them, as in the mockups. What the visitor chose is in the address
+ * (galleryQuery), so the server lists the works itself: a list can be shared and kept, and works
+ * without a script.
+ */
+import GalleryBar from "@/components/blocks/GalleryBar.astro";
+import GalleryFilters from "@/components/blocks/GalleryFilters.astro";
+import GalleryIntro from "@/components/blocks/GalleryIntro.astro";
+import GalleryWorks from "@/components/blocks/GalleryWorks.astro";
+import Container from "@/components/ui/Container.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  colorsSchema,
+  galleryIntroSchema,
+  materialsSchema,
+  palettesSchema,
+  sectionsSchema,
+  type WorkSummary,
+  workFormats,
+  worksSchema,
+} from "@/lib/api/gallery";
+import { getJson } from "@/lib/api/getJson";
+import { type FacetValue, facetOptions } from "@/lib/gallery/facetOptions";
+import { filterableWorks } from "@/lib/gallery/filterableWorks";
+import { facetCounts, filterWorks } from "@/lib/gallery/filterWorks";
+import {
+  type FacetKey,
+  facetKeys,
+  type GalleryQuery,
+  galleryQueryString,
+  hasSelection,
+  parseGalleryQuery,
+  type Selection,
+  sortOrders,
+} from "@/lib/gallery/galleryQuery";
+import { pageOf } from "@/lib/gallery/pageOfWorks";
+import { sortWorks } from "@/lib/gallery/sortWorks";
+import { orientations, sizeLimits } from "@/lib/gallery/workTraits";
 import { isLanguage } from "@/lib/i18n/languages";
+import { languageTag } from "@/lib/i18n/languageTag";
 import { t } from "@/lib/i18n/translate";
+import { withValues } from "@/lib/i18n/withValues";
+import { localizedPath } from "@/lib/site/localizedPath";
+import { paragraphs } from "@/lib/text/paragraphs";
+import { summary } from "@/lib/text/summary";
+import { typeset } from "@/lib/text/typeset";
 
 const { lang } = Astro.params;
 
 if (!isLanguage(lang)) {
   return Astro.rewrite("/404");
 }
+
+const language = lang;
+const parsed = parseGalleryQuery(Astro.url.searchParams);
+
+if (parsed === null) {
+  return Astro.rewrite("/404");
+}
+
+const query: GalleryQuery = parsed;
+
+const [intro, { works }, { sections }, { materials }, { colors }, { palettes }] =
+  await Promise.all([
+    getJson("gallery/intro", galleryIntroSchema, { language }),
+    getJson("gallery/works", worksSchema, { language }),
+    getJson("gallery/sections", sectionsSchema, { language }),
+    getJson("gallery/materials", materialsSchema, { language }),
+    getJson("gallery/colors", colorsSchema, { language }),
+    getJson("gallery/palettes", palettesSchema, { language }),
+  ]);
+
+const filterable = filterableWorks(works, sections);
+const found = sortWorks(filterWorks(filterable, query.selection), query.sort);
+const page = pageOf(found, query.page);
+
+// A page past the last, such as of a list that has since lost works, has no address.
+if (page === null) {
+  return Astro.rewrite("/404");
+}
+
+const tag = languageTag(language);
+const collator = new Intl.Collator(tag);
+const byLabel = (first: FacetValue, second: FacetValue) =>
+  collator.compare(first.label, second.label);
+const centimetres = new Intl.NumberFormat(tag, { style: "unit", unit: "centimeter" });
+
+/** Each value a filter can have, named in the language of the page, in the order it lists them. */
+const values: Record<FacetKey, FacetValue[]> = {
+  availability: [{ label: t(language, "filter.available"), value: "available" }],
+  // The sections by title, each followed by its subsections.
+  genre: sections
+    .map(({ id, subsections, title }) => ({
+      label: title,
+      subsections: subsections
+        .map((subsection) => ({ depth: 1 as const, label: subsection.title, value: subsection.id }))
+        .toSorted(byLabel),
+      value: id,
+    }))
+    .toSorted(byLabel)
+    .flatMap(({ subsections, ...section }) => [section, ...subsections]),
+  medium: materials.map(({ id, title }) => ({ label: title, value: id })).toSorted(byLabel),
+  format: workFormats.map((format) => ({
+    label: t(language, `filter.${format}`),
+    value: format,
+  })),
+  size: [
+    {
+      label: withValues(t(language, "size.small"), {
+        max: centimetres.format(sizeLimits.small),
+      }),
+      value: "small",
+    },
+    {
+      label: withValues(t(language, "size.medium"), {
+        max: centimetres.format(sizeLimits.medium),
+        min: centimetres.format(sizeLimits.small),
+      }),
+      value: "medium",
+    },
+    {
+      label: withValues(t(language, "size.large"), {
+        min: centimetres.format(sizeLimits.medium),
+      }),
+      value: "large",
+    },
+  ],
+  orientation: orientations.map((orientation) => ({
+    label: t(language, `filter.${orientation}`),
+    value: orientation,
+  })),
+  color: colors
+    .map(({ hex, id, title }) => ({ label: title, swatch: hex, value: id }))
+    .toSorted(byLabel),
+  palette: palettes.map(({ id, title }) => ({ label: title, value: id })).toSorted(byLabel),
+};
+
+const noSelection = Object.fromEntries(facetKeys.map((key) => [key, []])) as unknown as Selection;
+const facets = facetOptions(
+  values,
+  facetCounts(filterable, query.selection),
+  facetCounts(filterable, noSelection),
+  query.selection,
+);
+
+const path = "/gallery";
+// The anchor of the bar over the works: after a choice the page opens at the list, not the hero.
+const anchor = "works";
+const galleryPath = localizedPath(language, path);
+
+/** The address of the gallery as `changes` ask, at the list. */
+function hrefOf(changes: Partial<GalleryQuery>): string {
+  return `${galleryPath}${galleryQueryString({ ...query, ...changes })}#${anchor}`;
+}
+
+const chosen = facets.flatMap(({ key, options }) =>
+  options
+    .filter(({ checked }) => checked)
+    .map(({ label, value }) => ({
+      href: hrefOf({
+        page: 1,
+        selection: { ...query.selection, [key]: query.selection[key].filter((v) => v !== value) },
+      }),
+      label,
+    })),
+);
+
+const foundText = [
+  withValues(t(language, "gallery.found"), { count: found.length }),
+  ...(page.pageCount > 1
+    ? [withValues(t(language, "gallery.page"), { count: page.pageCount, page: page.page })]
+    : []),
+].join(" · ");
+
+const introParagraphs = paragraphs(typeset(language, intro.text));
+const description = summary(intro.text);
+const isFiltered = hasSelection(query.selection);
+const panelId = "gallery-filters";
+const workPath = (work: WorkSummary) => localizedPath(language, `${path}/${work.slug}`);
 ---
 
-<BaseLayout language={lang} path="/gallery" title={t(lang, "menu.gallery")} />
+<BaseLayout
+  {...(description && { description })}
+  indexed={!isFiltered && query.sort === "newest"}
+  language={lang}
+  path={path}
+  search={galleryQueryString(query)}
+  title={t(lang, "menu.gallery")}
+>
+  <Container class="page">
+    {introParagraphs.length > 0 && <GalleryIntro paragraphs={introParagraphs} />}
+    <section
+      class="gallery"
+      data-gallery
+      data-filters-open={isFiltered ? "" : undefined}
+      id={anchor}
+    >
+      {
+        /* Before the gallery is drawn: with a script the panel shows only when opened, and the
+           columns are set at once, without a jump. */
+      }
+      <script is:inline>
+        document.currentScript.parentElement.setAttribute("data-filters-ready", "");
+      </script>
+      <div class="bar">
+        <GalleryBar
+          chosen={chosen}
+          found={foundText}
+          language={language}
+          open={isFiltered}
+          orders={sortOrders.map((order) => ({
+            href: hrefOf({ page: 1, sort: order }),
+            order,
+          }))}
+          panelId={panelId}
+          resetHref={hrefOf({ page: 1, selection: noSelection })}
+          sort={query.sort}
+        />
+      </div>
+      <div class="panel">
+        <GalleryFilters
+          action={`${galleryPath}#${anchor}`}
+          facets={facets}
+          id={panelId}
+          language={language}
+          sort={query.sort}
+        />
+      </div>
+      <div class="list">
+        <GalleryWorks
+          hrefOf={workPath}
+          language={language}
+          next={page.page < page.pageCount ? hrefOf({ page: page.page + 1 }) : null}
+          previous={page.page > 1 ? hrefOf({ page: page.page - 1 }) : null}
+          resetHref={hrefOf({ page: 1, selection: noSelection })}
+          works={page.items}
+        />
+      </div>
+    </section>
+  </Container>
+</BaseLayout>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-space-16);
+  }
+
+  /*
+   * The bar across, then the filters beside the works: a quarter of a laptop, nearly half of a
+   * tablet, as in the mockups; on a phone the filters above the works. With a script the panel
+   * shows only when opened, and the works then take the whole width.
+   */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    gap: var(--layout-space-8) var(--grid-gap);
+    align-items: start;
+  }
+
+  .bar,
+  .panel,
+  .list {
+    grid-column: 1 / -1;
+  }
+
+  .gallery[data-filters-ready]:not([data-filters-open]) .panel {
+    display: none;
+  }
+
+  @media (width >= 40rem) {
+    .gallery:is(:not([data-filters-ready]), [data-filters-open]) .panel {
+      grid-column: 1 / span 5;
+    }
+
+    .gallery:is(:not([data-filters-ready]), [data-filters-open]) .list {
+      grid-column: 6 / -1;
+    }
+  }
+
+  @media (width >= 75rem) {
+    .gallery:is(:not([data-filters-ready]), [data-filters-open]) .panel {
+      grid-column: 1 / span 3;
+    }
+
+    .gallery:is(:not([data-filters-ready]), [data-filters-open]) .list {
+      grid-column: 4 / -1;
+    }
+  }
+</style>
