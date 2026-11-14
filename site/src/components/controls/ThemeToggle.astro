@@ -32,6 +32,7 @@ const { class: className, id, language } = Astro.props;
 </button>
 
 <script>
+  import { milliseconds } from "@/lib/site/milliseconds";
   import { type Theme, themeColors, themeStorageKey } from "@/lib/site/theme";
 
   const root = document.documentElement;
@@ -65,9 +66,9 @@ const { class: className, id, language } = Astro.props;
   /** A transition the browser skipped needs nothing: its update has run or will. */
   function ignoreSkipped(): void {}
 
-  /** The time a token of motion names, such as `420ms`, in milliseconds. */
+  /** The time a token of motion names, such as `800ms`, in milliseconds. */
   function motionDuration(token: string): number {
-    return Number.parseFloat(getComputedStyle(root).getPropertyValue(token)) || 0;
+    return milliseconds(getComputedStyle(root).getPropertyValue(token));
   }
 
   /**
