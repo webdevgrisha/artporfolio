@@ -3,11 +3,11 @@
  * The filters of the gallery, as in the mockups: each a row with a plus that opens its values, each
  * value with how many works it would show. A plain form of the page: choosing a value asks for the
  * gallery with it in the address, so a list of works can be shared and kept, and the filters work
- * without a script, by the button under them. With a script the list follows each choice at once,
- * and the button is not needed.
+ * without a script, by the button under them, the page coming back at the list (the anchor of
+ * `action`). With a script the gallery follows each choice at once (liveGallery), and the button is
+ * not shown.
  *
- * A filter is the browser's own disclosure, <details>: one with a value chosen is open. The page
- * comes back at the list (the anchor of `action`), and the focus at the value the visitor chose.
+ * A filter is the browser's own disclosure, <details>: one with a value chosen is open.
  */
 import FramedButton from "@/components/ui/FramedButton.astro";
 import VisuallyHidden from "@/components/ui/VisuallyHidden.astro";
@@ -36,7 +36,7 @@ const { action, facets, id, language, sort } = Astro.props;
   {sort !== "newest" && <input name="sort" type="hidden" value={sort} />}
   {
     facets.map(({ key, options }) => (
-      <details class="facet" open={options.some(({ checked }) => checked)}>
+      <details class="facet" data-facet={key} open={options.some(({ checked }) => checked)}>
         <summary class="summary">
           <span class="name">{t(language, `filter.${key}`)}</span>
           <span aria-hidden="true" class="icon" />
@@ -67,41 +67,6 @@ const { action, facets, id, language, sort } = Astro.props;
   }
   <FramedButton as="button" class="apply" data-apply type="submit">{t(language, "filter.apply")}</FramedButton>
 </form>
-
-<script>
-  /** Where the page keeps the value just chosen, to give it the focus back on the new page. */
-  const focusKey = "gallery-filter-focus";
-
-  for (const form of document.querySelectorAll<HTMLFormElement>("[data-gallery-filters]")) {
-    form.querySelector<HTMLElement>("[data-apply]")?.setAttribute("hidden", "");
-
-    form.addEventListener("change", (event) => {
-      if (!(event.target instanceof HTMLInputElement)) return;
-
-      try {
-        sessionStorage.setItem(focusKey, `${event.target.name}=${event.target.value}`);
-      } catch {
-        // Blocked storage: the new page starts with the focus at its top.
-      }
-      form.requestSubmit();
-    });
-
-    let chosen: string | null = null;
-
-    try {
-      chosen = sessionStorage.getItem(focusKey);
-      sessionStorage.removeItem(focusKey);
-    } catch {
-      // Blocked storage: nothing to give the focus back to.
-    }
-
-    const input = [...form.querySelectorAll<HTMLInputElement>("input[type=checkbox]")].find(
-      ({ name, value }) => `${name}=${value}` === chosen,
-    );
-
-    input?.focus({ preventScroll: true });
-  }
-</script>
 
 <style>
   .filters {
@@ -258,7 +223,8 @@ const { action, facets, id, language, sort } = Astro.props;
     margin-block-start: var(--space-4);
   }
 
-  .apply[hidden] {
+  /* With a script the gallery follows each choice: the button is for a page without one. */
+  :global([data-gallery-live]) .apply {
     display: none;
   }
 </style>

@@ -10,6 +10,7 @@ import GalleryFilters from "@/components/blocks/GalleryFilters.astro";
 import GalleryIntro from "@/components/blocks/GalleryIntro.astro";
 import GalleryWorks from "@/components/blocks/GalleryWorks.astro";
 import Container from "@/components/ui/Container.astro";
+import VisuallyHidden from "@/components/ui/VisuallyHidden.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import {
   colorsSchema,
@@ -196,13 +197,14 @@ const workPath = (work: WorkSummary) => localizedPath(language, `${path}/${work.
       data-gallery
       data-filters-open={isFiltered ? "" : undefined}
       id={anchor}
+      tabindex="-1"
     >
       {
-        /* Before the gallery is drawn: with a script the panel shows only when opened, and the
-           columns are set at once, without a jump. */
+        /* Before the gallery is drawn: with a script the panel shows only when opened, the columns
+           are set at once, without a jump, and the gallery follows the visitor (liveGallery). */
       }
       <script is:inline>
-        document.currentScript.parentElement.setAttribute("data-filters-ready", "");
+        document.currentScript.parentElement.setAttribute("data-gallery-live", "");
       </script>
       <div class="bar">
         <GalleryBar
@@ -239,8 +241,19 @@ const workPath = (work: WorkSummary) => localizedPath(language, `${path}/${work.
         />
       </div>
     </section>
+    {/* What a new list found, said by a screen reader as the gallery changes without a new page. */}
+    <VisuallyHidden aria-live="polite" data-gallery-status role="status" />
   </Container>
 </BaseLayout>
+
+<script>
+  import { startLiveGallery } from "@/lib/gallery/liveGallery";
+
+  const gallery = document.querySelector<HTMLElement>("[data-gallery]");
+  const status = document.querySelector<HTMLElement>("[data-gallery-status]");
+
+  if (gallery && status) startLiveGallery(gallery, status);
+</script>
 
 <style>
   .page {
@@ -261,32 +274,37 @@ const workPath = (work: WorkSummary) => localizedPath(language, `${path}/${work.
     align-items: start;
   }
 
+  /* Given the focus by a script after another page of the list, as the start of what changed. */
+  .gallery:focus {
+    outline: none;
+  }
+
   .bar,
   .panel,
   .list {
     grid-column: 1 / -1;
   }
 
-  .gallery[data-filters-ready]:not([data-filters-open]) .panel {
+  .gallery[data-gallery-live]:not([data-filters-open]) .panel {
     display: none;
   }
 
   @media (width >= 40rem) {
-    .gallery:is(:not([data-filters-ready]), [data-filters-open]) .panel {
+    .gallery:is(:not([data-gallery-live]), [data-filters-open]) .panel {
       grid-column: 1 / span 5;
     }
 
-    .gallery:is(:not([data-filters-ready]), [data-filters-open]) .list {
+    .gallery:is(:not([data-gallery-live]), [data-filters-open]) .list {
       grid-column: 6 / -1;
     }
   }
 
   @media (width >= 75rem) {
-    .gallery:is(:not([data-filters-ready]), [data-filters-open]) .panel {
+    .gallery:is(:not([data-gallery-live]), [data-filters-open]) .panel {
       grid-column: 1 / span 3;
     }
 
-    .gallery:is(:not([data-filters-ready]), [data-filters-open]) .list {
+    .gallery:is(:not([data-gallery-live]), [data-filters-open]) .list {
       grid-column: 4 / -1;
     }
   }

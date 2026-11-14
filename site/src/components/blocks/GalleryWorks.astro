@@ -55,7 +55,7 @@ const { hrefOf, language, next, previous, resetHref, works } = Astro.props;
   }
   {
     (previous || next) && (
-      <nav aria-label={t(language, "gallery.pages")} class="pages">
+      <nav aria-label={t(language, "gallery.pages")} class="pages" data-gallery-pages>
         {previous && (
           <FramedButton as="a" class="page previous" href={previous} rel="prev">
             {t(language, "gallery.previous")}

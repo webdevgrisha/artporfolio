@@ -47,6 +47,7 @@ const amounts = {
 </p>
 
 <script>
+  import { contentUpdateEvent } from "@/lib/site/contentUpdate";
   import { storedCurrency } from "@/lib/site/storedCurrency";
   import { formatPrice } from "@/lib/text/formatPrice";
 
@@ -76,6 +77,8 @@ const amounts = {
   document.addEventListener("currencychange", (event) => {
     showPrices(event instanceof CustomEvent ? String(event.detail) : null);
   });
+  // New prices on the page, such as of another list of the gallery.
+  document.addEventListener(contentUpdateEvent, () => showPrices(storedCurrency()));
 </script>
 
 <style>

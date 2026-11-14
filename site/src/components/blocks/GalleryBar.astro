@@ -5,7 +5,7 @@
  * takes off, and a link that takes them all off.
  *
  * The button shows and hides the panel of the filters; it needs a script, so without one it is not
- * shown and the panel always is. The orders are links, as the languages are: each is the list in
+ * shown and the panel always is: the gallery says it has its script by `data-gallery-live`. The orders are links, as the languages are: each is the list in
  * that order, from its first page.
  */
 import Dropdown from "@/components/ui/Dropdown.astro";
@@ -43,14 +43,13 @@ const { chosen, found, language, open, orders, panelId, resetHref, sort } = Astr
       aria-expanded={open ? "true" : "false"}
       class="toggle"
       data-filters-toggle
-      hidden
       type="button"
     >
       <FiltersIcon />
       <span class="toggle-label">{t(language, "filter.title")}</span>
       {chosen.length > 0 && <span class="badge">({chosen.length})</span>}
     </button>
-    <p class="found">{found}</p>
+    <p class="found" data-gallery-found>{found}</p>
     <Dropdown
       align="end"
       class="sort"
@@ -96,20 +95,23 @@ const { chosen, found, language, open, orders, panelId, resetHref, sort } = Astr
 
 <script>
   /**
-   * Shows the button of the filters, which opens and closes their panel: the gallery around it
-   * lays out its columns by `data-filters-open`, and with a script shows the panel only with it.
+   * The button of the filters opens and closes their panel: the gallery around it lays out its
+   * columns by `data-filters-open`. Listened to on the document, as the gallery replaces the bar
+   * when the list changes (liveGallery).
    */
-  for (const toggle of document.querySelectorAll<HTMLButtonElement>("[data-filters-toggle]")) {
-    const gallery = toggle.closest<HTMLElement>("[data-gallery]");
+  document.addEventListener("click", (event) => {
+    const toggle =
+      event.target instanceof Element
+        ? event.target.closest<HTMLButtonElement>("[data-filters-toggle]")
+        : null;
 
-    toggle.hidden = false;
-    toggle.addEventListener("click", () => {
-      const open = toggle.getAttribute("aria-expanded") !== "true";
+    if (toggle === null) return;
 
-      toggle.setAttribute("aria-expanded", String(open));
-      gallery?.toggleAttribute("data-filters-open", open);
-    });
-  }
+    const open = toggle.getAttribute("aria-expanded") !== "true";
+
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.closest("[data-gallery]")?.toggleAttribute("data-filters-open", open);
+  });
 </script>
 
 <style>
@@ -145,7 +147,8 @@ const { chosen, found, language, open, orders, panelId, resetHref, sort } = Astr
     transition: opacity var(--motion-duration-slow) var(--motion-easing-standard);
   }
 
-  .toggle[hidden] {
+  /* It needs a script: without one the panel is always shown. */
+  :global([data-gallery]:not([data-gallery-live])) .toggle {
     display: none;
   }
 
