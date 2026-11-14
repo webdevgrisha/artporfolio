@@ -156,6 +156,11 @@ const { chosen, found, language, open, orders, panelId, resetHref, sort } = Astr
     transition: opacity var(--motion-duration-slow) var(--motion-easing-standard);
   }
 
+  /* With the panel open, the sliders of the icon are pushed across (FiltersIcon). */
+  .toggle[aria-expanded="true"] {
+    --filters-open: 1;
+  }
+
   /* It needs a script: without one the panel is always shown. */
   :global([data-gallery]:not([data-gallery-live])) .toggle {
     display: none;
