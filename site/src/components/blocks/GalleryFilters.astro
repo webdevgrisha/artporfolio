@@ -1,0 +1,264 @@
+---
+/**
+ * The filters of the gallery, as in the mockups: each a row with a plus that opens its values, each
+ * value with how many works it would show. A plain form of the page: choosing a value asks for the
+ * gallery with it in the address, so a list of works can be shared and kept, and the filters work
+ * without a script, by the button under them. With a script the list follows each choice at once,
+ * and the button is not needed.
+ *
+ * A filter is the browser's own disclosure, <details>: one with a value chosen is open. The page
+ * comes back at the list (the anchor of `action`), and the focus at the value the visitor chose.
+ */
+import FramedButton from "@/components/ui/FramedButton.astro";
+import VisuallyHidden from "@/components/ui/VisuallyHidden.astro";
+import type { Facet } from "@/lib/gallery/facetOptions";
+import type { SortOrder } from "@/lib/gallery/galleryQuery";
+import type { Language } from "@/lib/i18n/languages";
+import { t } from "@/lib/i18n/translate";
+
+
+
+interface Props {
+  /** The address of the gallery, with the anchor of the list. */
+  action: string;
+  facets: Facet[];
+  /** The id of the panel, which the button of the bar opens. */
+  id: string;
+  language: Language;
+  /** The order of the list, kept as the visitor filters it. */
+  sort: SortOrder;
+}
+
+const { action, facets, id, language, sort } = Astro.props;
+---
+
+<form action={action} class="filters" data-gallery-filters id={id} method="get">
+  {sort !== "newest" && <input name="sort" type="hidden" value={sort} />}
+  {
+    facets.map(({ key, options }) => (
+      <details class="facet" open={options.some(({ checked }) => checked)}>
+        <summary class="summary">
+          <span class="name">{t(language, `filter.${key}`)}</span>
+          <span aria-hidden="true" class="icon" />
+        </summary>
+        <fieldset class="options">
+          {/* The summary names the filter on the screen; the legend names the group for screen readers. */}
+          <VisuallyHidden as="legend">{t(language, `filter.${key}`)}</VisuallyHidden>
+          {options.map(({ checked, count, depth, label, swatch, value }) => (
+            <label class:list={["option", { nested: depth === 1 }]}>
+              <input
+                checked={checked}
+                class="checkbox"
+                disabled={count === 0 && !checked}
+                name={key}
+                type="checkbox"
+                value={value}
+              />
+              {swatch && <span aria-hidden="true" class="swatch" style={`--swatch: ${swatch}`} />}
+              <span class="label" dir="auto">
+                {label}
+              </span>
+              <span class="count">({count})</span>
+            </label>
+          ))}
+        </fieldset>
+      </details>
+    ))
+  }
+  <FramedButton as="button" class="apply" data-apply type="submit">{t(language, "filter.apply")}</FramedButton>
+</form>
+
+<script>
+  /** Where the page keeps the value just chosen, to give it the focus back on the new page. */
+  const focusKey = "gallery-filter-focus";
+
+  for (const form of document.querySelectorAll<HTMLFormElement>("[data-gallery-filters]")) {
+    form.querySelector<HTMLElement>("[data-apply]")?.setAttribute("hidden", "");
+
+    form.addEventListener("change", (event) => {
+      if (!(event.target instanceof HTMLInputElement)) return;
+
+      try {
+        sessionStorage.setItem(focusKey, `${event.target.name}=${event.target.value}`);
+      } catch {
+        // Blocked storage: the new page starts with the focus at its top.
+      }
+      form.requestSubmit();
+    });
+
+    let chosen: string | null = null;
+
+    try {
+      chosen = sessionStorage.getItem(focusKey);
+      sessionStorage.removeItem(focusKey);
+    } catch {
+      // Blocked storage: nothing to give the focus back to.
+    }
+
+    const input = [...form.querySelectorAll<HTMLInputElement>("input[type=checkbox]")].find(
+      ({ name, value }) => `${name}=${value}` === chosen,
+    );
+
+    input?.focus({ preventScroll: true });
+  }
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .facet {
+    border-block-end: var(--line-width) solid var(--color-line);
+  }
+
+  .summary {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--min-tap-target-size);
+    padding-block: var(--space-2);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .summary:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-1);
+  }
+
+  @media (hover: hover) {
+    .summary:hover .name {
+      text-decoration: underline;
+      text-decoration-thickness: var(--line-width);
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  /* The plus of the list of projects, smaller: open, its upright line turns down onto the other. */
+  .icon {
+    position: relative;
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+  }
+
+  .icon::before,
+  .icon::after {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: 0;
+    content: "";
+    border-block-start: var(--line-width) solid currentColor;
+  }
+
+  .icon::after {
+    rotate: 90deg;
+    transition: rotate var(--motion-duration-slow) var(--motion-easing-standard);
+  }
+
+  .facet[open] .icon::after {
+    rotate: 0deg;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    padding: 0 0 var(--space-3);
+    margin: 0;
+    border: 0;
+  }
+
+  /* A row as high as a finger needs, the count at its end, as in the mockups. */
+  .option {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-block-size: var(--min-tap-target-size);
+    font-size: var(--font-size-small);
+    cursor: pointer;
+  }
+
+  @media (pointer: fine) {
+    .option {
+      min-block-size: 2em;
+    }
+  }
+
+  .option.nested {
+    padding-inline-start: var(--space-6);
+  }
+
+  .option:has(.checkbox:disabled) {
+    color: var(--color-text-muted);
+    cursor: default;
+  }
+
+  /* A thin square, filled with the color of the text when chosen: the line of the site. */
+  .checkbox {
+    display: grid;
+    flex: none;
+    place-content: center;
+    inline-size: 1em;
+    block-size: 1em;
+    margin: 0;
+    appearance: none;
+    cursor: inherit;
+    border: var(--line-width) solid currentColor;
+  }
+
+  .checkbox:checked {
+    background: currentColor;
+    box-shadow: inset 0 0 0 2px var(--color-surface);
+  }
+
+  .checkbox:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* In forced colors the browser draws its own box, which shows the choice. */
+  @media (forced-colors: active) {
+    .checkbox {
+      appearance: auto;
+    }
+  }
+
+  .swatch {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+    forced-color-adjust: none;
+    background: var(--swatch);
+    border: var(--line-width) solid var(--color-line);
+    border-radius: 50%;
+  }
+
+  .label {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .count {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .apply {
+    align-self: flex-start;
+    margin-block-start: var(--space-4);
+  }
+
+  .apply[hidden] {
+    display: none;
+  }
+</style>
