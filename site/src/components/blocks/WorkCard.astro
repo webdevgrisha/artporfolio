@@ -1,11 +1,12 @@
 ---
 /**
- * A work in the gallery, in a frame as in the mockups: its photo whole, its marks, its title with
- * the year and the size, its price and the arrow to its page. The whole card leads to the page: the
- * link is the title, stretched over the card, so a screen reader reads the title alone as the link.
+ * A work in the gallery, in a frame as in the mockups: its photo, under it its title and its price,
+ * and at the foot of the card its marks and the arrow to its page. The whole card leads to the
+ * page: the link is the title, stretched over the card, so a screen reader reads the title alone
+ * as the link.
  *
- * The photo is never cropped, as it is the work itself: it stands in a square, as wide or as high
- * as the square, so the cards of horizontal and vertical works line up in rows.
+ * The photo is a preview, cropped to one shape for every work as in the mockups; the page of the
+ * work shows it whole.
  *
  * A text of the artist takes its own direction (`dir="auto"`): one not yet translated, in English
  * or Russian, reads from the left on an Arabic page.
@@ -15,10 +16,8 @@ import Picture from "@/components/ui/Picture.astro";
 import Price from "@/components/ui/Price.astro";
 import type { WorkSummary } from "@/lib/api/gallery";
 import type { Language } from "@/lib/i18n/languages";
-import { languageTag } from "@/lib/i18n/languageTag";
 import { t } from "@/lib/i18n/translate";
 import { withValues } from "@/lib/i18n/withValues";
-import { formatSize } from "@/lib/text/formatSize";
 
 interface Props {
   /** The address of the page of the work. */
@@ -32,7 +31,7 @@ interface Props {
 }
 
 const { href, language, priority = false, sizes, work } = Astro.props;
-const { format, partCount, photo, price, saleStatus, size, title, year } = work;
+const { format, partCount, photo, price, saleStatus, title } = work;
 const isOnSale = saleStatus === "available";
 
 /** The marks of the card: whether it can be bought, its discount and how many works it is. */
@@ -56,37 +55,24 @@ if (format === "set") {
 ---
 
 <article class="card" style={`--work-transition-name: work-${work.id}`}>
-  <div class="slot">
-    <div class="frame" style={`--ratio: ${photo.width} / ${photo.height}`}>
-      <Picture
-        alt={photo.alt}
-        class="photo"
-        image={photo}
-        priority={priority}
-        sizes={sizes}
-      />
-    </div>
-  </div>
+  <Picture alt={photo.alt} class="photo" image={photo} priority={priority} sizes={sizes} />
   <div class="text">
-    {
-      marks.length > 0 && (
-        <ul class="marks">
-          {marks.map(({ kind, text }) => (
-            <li class:list={["mark", kind]}>{text}</li>
-          ))}
-        </ul>
-      )
-    }
-    <div class="row">
-      <div class="about">
-        <h3 class="title" dir="auto">
-          <a class="link" href={href}>{title}</a>
-        </h3>
-        <p class="details">
-          {year} · {formatSize(size, "centimeter", languageTag(language))}
-        </p>
-        {isOnSale && price && <Price class="price" language={language} price={price} />}
-      </div>
+    <div class="about">
+      <h3 class="title" dir="auto">
+        <a class="link" href={href}>{title}</a>
+      </h3>
+      {isOnSale && price && <Price class="price" language={language} price={price} />}
+    </div>
+    <div class="foot">
+      {
+        marks.length > 0 && (
+          <ul class="marks">
+            {marks.map(({ kind, text }) => (
+              <li class:list={["mark", kind]}>{text}</li>
+            ))}
+          </ul>
+        )
+      }
       <span class="arrow" aria-hidden="true"><ChevronIcon /></span>
     </div>
   </div>
@@ -103,25 +89,12 @@ if (format === "set") {
     border: var(--line-width) solid var(--color-line);
   }
 
-  .slot {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1;
-    overflow: hidden;
-  }
-
   /*
-   * In the shape of the photo: as wide as the square for a horizontal work; for a vertical one as
-   * high as the square, so as wide as its shape makes it.
+   * As wide as the text, in one shape for every work, as in the mockups: the cards line up in rows
+   * and the photo stands on the line of the text. Picture crops the photo to it, from the middle.
    */
-  .frame {
-    inline-size: min(100%, 100% * var(--ratio));
-    aspect-ratio: var(--ratio);
-  }
-
-  /* Picture fills the box it is given: the frame, in the shape of the photo. */
   .photo {
-    block-size: 100%;
+    aspect-ratio: 7 / 6;
   }
 
   .text {
@@ -129,7 +102,6 @@ if (format === "set") {
     flex: 1;
     flex-direction: column;
     gap: var(--space-4);
-    justify-content: flex-end;
   }
 
   /* Small capitals in frames, as in the mockups: a sold work's mark filled, the others drawn. */
@@ -161,11 +133,17 @@ if (format === "set") {
     color: var(--color-sale);
   }
 
-  .row {
+  /* The marks and the arrow at the foot of the card, as in the mockups: the arrow at the end. */
+  .foot {
     display: flex;
     gap: var(--space-4);
     align-items: flex-end;
     justify-content: space-between;
+    margin-block-start: auto;
+  }
+
+  .arrow {
+    margin-inline-start: auto;
   }
 
   .about {
@@ -182,7 +160,7 @@ if (format === "set") {
     line-height: var(--line-height-heading);
     text-transform: uppercase;
     letter-spacing: var(--letter-spacing-caps);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .link {
@@ -213,12 +191,6 @@ if (format === "set") {
     outline-offset: var(--space-1);
   }
 
-  .details {
-    margin: 0;
-    font-size: var(--font-size-small);
-    color: var(--color-text-muted);
-  }
-
   .arrow {
     display: flex;
     flex: none;
@@ -227,7 +199,8 @@ if (format === "set") {
 
   /*
    * Under the pointer, as a link of the site: the title is underlined, the chevron grows into an
-   * arrow and leans forward, as the one of the newsletter does, and the work comes a little closer.
+   * arrow, and the work comes a little closer. The arrow does not lean forward, as the one of the
+   * newsletter does: its tip stays on the edge of the text, inside the frame of the card.
    */
   .photo :global(img) {
     transition: scale var(--motion-duration-panel) var(--motion-easing-standard);
@@ -241,7 +214,6 @@ if (format === "set") {
 
     .card:hover .arrow {
       --chevron-stem: 1;
-      --chevron-lean: 1;
     }
 
     .card:hover .photo :global(img) {
