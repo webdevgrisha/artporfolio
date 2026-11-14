@@ -38,5 +38,11 @@
   "newsletter.subscribed": "Bedankt! Ik laat het weten als er iets nieuws is.",
   "newsletter.invalid": "Voer een geldig e-mailadres in.",
   "newsletter.failed": "Het is niet gelukt om je aan te melden. Probeer het over een minuutje nog eens.",
-  "hero.scrollDown": "Scroll naar beneden"
+  "hero.scrollDown": "Scroll naar beneden",
+  "price.before": "Vóór de korting:",
+  "work.sold": "Verkocht",
+  "work.reserved": "Gereserveerd",
+  "work.diptych": "Tweeluik",
+  "work.triptych": "Drieluik",
+  "work.set": "Set van {count}"
 }

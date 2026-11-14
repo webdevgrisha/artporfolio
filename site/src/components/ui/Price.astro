@@ -1,0 +1,98 @@
+---
+/**
+ * The price of a work: what the visitor pays, and before it, struck out, the price before the
+ * discount, as in the mockup. The page shows it in the currency the prices are set in; the script
+ * changes it to the currency the visitor picked (CurrencySwitch), here and as they pick another.
+ */
+import type { WorkPrice } from "@/lib/api/gallery";
+import type { Language } from "@/lib/i18n/languages";
+import { languageTag } from "@/lib/i18n/languageTag";
+import { t } from "@/lib/i18n/translate";
+import { formatPrice } from "@/lib/text/formatPrice";
+
+import VisuallyHidden from "./VisuallyHidden.astro";
+
+interface Props {
+  class?: string;
+  language: Language;
+  price: WorkPrice;
+}
+
+const { class: className, language, price } = Astro.props;
+const tag = languageTag(language);
+const discounted = price.discountPercent !== null;
+// The amounts in every currency, the one the prices are set in too.
+const amounts = {
+  ...price.prices,
+  [price.currency]: { amount: price.amount, finalAmount: price.finalAmount },
+};
+---
+
+<p
+  class:list={["price", className]}
+  data-base-currency={price.currency}
+  data-prices={JSON.stringify(amounts)}
+>
+  <span class:list={["final", { sale: discounted }]} data-amount="finalAmount">
+    {formatPrice(price.finalAmount, price.currency, tag)}
+  </span>
+  {
+    discounted && (
+      <s class="original">
+        <VisuallyHidden>{t(language, "price.before")}</VisuallyHidden>
+        <span data-amount="amount">{formatPrice(price.amount, price.currency, tag)}</span>
+      </s>
+    )
+  }
+</p>
+
+<script>
+  import { storedCurrency } from "@/lib/site/storedCurrency";
+  import { formatPrice } from "@/lib/text/formatPrice";
+
+  type Amounts = Record<string, { amount: number; finalAmount: number }>;
+
+  /** Shows every price of the page in `code`, or in its own currency when it has no rate for it. */
+  function showPrices(code: string | null): void {
+    const tag = document.documentElement.lang;
+
+    for (const price of document.querySelectorAll<HTMLElement>("[data-prices]")) {
+      const amounts = JSON.parse(price.dataset.prices ?? "{}") as Amounts;
+      const currency =
+        code !== null && code in amounts ? code : (price.dataset.baseCurrency ?? "USD");
+      const values = amounts[currency];
+
+      if (values === undefined) continue;
+
+      for (const amount of price.querySelectorAll<HTMLElement>("[data-amount]")) {
+        const key = amount.dataset.amount === "amount" ? "amount" : "finalAmount";
+
+        amount.textContent = formatPrice(values[key], currency, tag);
+      }
+    }
+  }
+
+  showPrices(storedCurrency());
+  document.addEventListener("currencychange", (event) => {
+    showPrices(event instanceof CustomEvent ? String(event.detail) : null);
+  });
+</script>
+
+<style>
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5em;
+    align-items: baseline;
+    margin: 0;
+  }
+
+  .final.sale {
+    color: var(--color-sale);
+  }
+
+  .original {
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+</style>

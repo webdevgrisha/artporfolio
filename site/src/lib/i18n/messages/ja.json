@@ -38,5 +38,11 @@
   "newsletter.subscribed": "ありがとうございます！何か新しい情報があれば、またお知らせします。",
   "newsletter.invalid": "有効なメールアドレスを入力してください。",
   "newsletter.failed": "登録できませんでした。1分後に再度お試しください。",
-  "hero.scrollDown": "下にスクロールしてください"
+  "hero.scrollDown": "下にスクロールしてください",
+  "price.before": "割引適用前：",
+  "work.sold": "販売済み",
+  "work.reserved": "予約済み",
+  "work.diptych": "二連作",
+  "work.triptych": "三連作",
+  "work.set": "{count}個のセット"
 }

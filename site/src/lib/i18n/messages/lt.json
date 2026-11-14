@@ -38,5 +38,11 @@
   "newsletter.subscribed": "Ačiū! Parašysiu, kai bus kažkas naujo.",
   "newsletter.invalid": "Įveskite galiojantį el. pašto adresą.",
   "newsletter.failed": "Nepavyko užsiprenumeruoti. Pabandykite dar kartą po minutės.",
-  "hero.scrollDown": "Slinkite žemyn"
+  "hero.scrollDown": "Slinkite žemyn",
+  "price.before": "Prieš nuolaidą:",
+  "work.sold": "Parduota",
+  "work.reserved": "Rezervuota",
+  "work.diptych": "Diptikas",
+  "work.triptych": "Tritiktis",
+  "work.set": "{count} rinkinys"
 }

@@ -38,5 +38,11 @@
   "newsletter.subscribed": "Terima kasih! Saya akan menulis jika ada hal baru.",
   "newsletter.invalid": "Silakan masukkan alamat email yang valid.",
   "newsletter.failed": "Tidak dapat berlangganan. Silakan coba lagi dalam satu menit.",
-  "hero.scrollDown": "Gulir ke bawah"
+  "hero.scrollDown": "Gulir ke bawah",
+  "price.before": "Sebelum diskon:",
+  "work.sold": "Terjual",
+  "work.reserved": "Dicadangkan",
+  "work.diptych": "Diptych",
+  "work.triptych": "Triptych",
+  "work.set": "Kumpulan {count}"
 }

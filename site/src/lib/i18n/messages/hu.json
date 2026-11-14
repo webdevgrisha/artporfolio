@@ -38,5 +38,11 @@
   "newsletter.subscribed": "Köszönöm! Írok, ha van valami újdonság.",
   "newsletter.invalid": "Adjon meg érvényes e-mail-címet.",
   "newsletter.failed": "Nem sikerült feliratkozni. Próbálja újra egy perc múlva.",
-  "hero.scrollDown": "Görgessen lejjebb"
+  "hero.scrollDown": "Görgessen lejjebb",
+  "price.before": "A kedvezmény előtt:",
+  "work.sold": "Eladva",
+  "work.reserved": "Fenntartva",
+  "work.diptych": "Diptych",
+  "work.triptych": "Triptichon",
+  "work.set": "{count} darab"
 }

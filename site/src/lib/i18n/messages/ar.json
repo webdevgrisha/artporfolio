@@ -38,5 +38,11 @@
   "newsletter.subscribed": "شكرًا لك! سأكتب إليك عندما يكون هناك جديد.",
   "newsletter.invalid": "يرجى إدخال عنوان بريد إلكتروني صالح.",
   "newsletter.failed": "تعذر الاشتراك. يرجى المحاولة مرة أخرى بعد دقيقة.",
-  "hero.scrollDown": "مرر لأسفل"
+  "hero.scrollDown": "مرر لأسفل",
+  "price.before": "قبل الخصم:",
+  "work.sold": "مباع",
+  "work.reserved": "محجوز",
+  "work.diptych": "ديبتك",
+  "work.triptych": "ثلاثية",
+  "work.set": "مجموعة {count}"
 }

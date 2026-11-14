@@ -38,5 +38,11 @@
   "newsletter.subscribed": "Inscrição feita! Escreverei quando houver novidades.",
   "newsletter.invalid": "Por favor, insira um endereço de e-mail válido.",
   "newsletter.failed": "Não foi possível se inscrever. Tente novamente daqui a um minuto.",
-  "hero.scrollDown": "Role a página para baixo"
+  "hero.scrollDown": "Role a página para baixo",
+  "price.before": "Antes do desconto:",
+  "work.sold": "Vendido",
+  "work.reserved": "Reservado",
+  "work.diptych": "Díptico",
+  "work.triptych": "Tríptico",
+  "work.set": "Conjunto de {count}"
 }

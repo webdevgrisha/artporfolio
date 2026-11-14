@@ -39,7 +39,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "pl": {
     "layout.skipToContent": "Skip to content",
@@ -81,7 +87,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "uk": {
     "layout.skipToContent": "Skip to content",
@@ -123,7 +135,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "be": {
     "layout.skipToContent": "Skip to content",
@@ -165,7 +183,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "de": {
     "layout.skipToContent": "Skip to content",
@@ -207,7 +231,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "fr": {
     "layout.skipToContent": "Skip to content",
@@ -249,7 +279,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "es": {
     "layout.skipToContent": "Skip to content",
@@ -291,7 +327,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "it": {
     "layout.skipToContent": "Skip to content",
@@ -333,7 +375,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "pt": {
     "layout.skipToContent": "Skip to content",
@@ -375,7 +423,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "zh": {
     "layout.skipToContent": "Skip to content",
@@ -417,7 +471,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "ja": {
     "layout.skipToContent": "Skip to content",
@@ -459,7 +519,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "ko": {
     "layout.skipToContent": "Skip to content",
@@ -501,7 +567,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "ar": {
     "layout.skipToContent": "Skip to content",
@@ -543,7 +615,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "tr": {
     "layout.skipToContent": "Skip to content",
@@ -585,7 +663,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "nl": {
     "layout.skipToContent": "Skip to content",
@@ -627,7 +711,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "sv": {
     "layout.skipToContent": "Skip to content",
@@ -669,7 +759,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "cs": {
     "layout.skipToContent": "Skip to content",
@@ -711,7 +807,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "sk": {
     "layout.skipToContent": "Skip to content",
@@ -753,7 +855,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "lt": {
     "layout.skipToContent": "Skip to content",
@@ -795,7 +903,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "hu": {
     "layout.skipToContent": "Skip to content",
@@ -837,7 +951,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "ro": {
     "layout.skipToContent": "Skip to content",
@@ -879,7 +999,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "el": {
     "layout.skipToContent": "Skip to content",
@@ -921,7 +1047,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "id": {
     "layout.skipToContent": "Skip to content",
@@ -963,7 +1095,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "hi": {
     "layout.skipToContent": "Skip to content",
@@ -1005,7 +1143,13 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   },
   "vi": {
     "layout.skipToContent": "Skip to content",
@@ -1047,6 +1191,12 @@
     "newsletter.subscribed": "Thank you! I will write when there is something new.",
     "newsletter.invalid": "Please enter a valid e-mail address.",
     "newsletter.failed": "Could not subscribe. Please try again in a minute.",
-    "hero.scrollDown": "Scroll down"
+    "hero.scrollDown": "Scroll down",
+    "price.before": "Before the discount:",
+    "work.sold": "Sold",
+    "work.reserved": "Reserved",
+    "work.diptych": "Diptych",
+    "work.triptych": "Triptych",
+    "work.set": "Set of {count}"
   }
 }

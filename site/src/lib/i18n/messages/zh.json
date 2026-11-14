@@ -38,5 +38,11 @@
   "newsletter.subscribed": "谢谢！有新作品时我会写信告诉您。",
   "newsletter.invalid": "请输入有效的电子邮箱地址。",
   "newsletter.failed": "无法订阅。请一分钟后再试。",
-  "hero.scrollDown": "向下滚动"
+  "hero.scrollDown": "向下滚动",
+  "price.before": "折扣前：",
+  "work.sold": "已售出",
+  "work.reserved": "保留",
+  "work.diptych": "双联画",
+  "work.triptych": "三联画",
+  "work.set": "一组 {count}"
 }

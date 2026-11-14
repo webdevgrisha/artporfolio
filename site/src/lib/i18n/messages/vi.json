@@ -38,5 +38,11 @@
   "newsletter.subscribed": "Cảm ơn! Tôi sẽ cập nhật khi có thông tin mới.",
   "newsletter.invalid": "Vui lòng nhập địa chỉ email hợp lệ.",
   "newsletter.failed": "Không thể đăng ký. Vui lòng thử lại sau một phút.",
-  "hero.scrollDown": "Cuộn xuống"
+  "hero.scrollDown": "Cuộn xuống",
+  "price.before": "Trước khi giảm giá:",
+  "work.sold": "Đã bán",
+  "work.reserved": "Dành riêng",
+  "work.diptych": "Tác phẩm đôi",
+  "work.triptych": "Bộ ba tác phẩm",
+  "work.set": "Bộ {count}"
 }

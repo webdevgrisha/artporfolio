@@ -38,5 +38,11 @@
   "newsletter.subscribed": "Dziękuję! Napiszę, gdy pojawi się coś nowego.",
   "newsletter.invalid": "Wprowadź prawidłowy adres e-mail.",
   "newsletter.failed": "Nie udało się wykonać subskrypcji. Spróbuj ponownie za minutę.",
-  "hero.scrollDown": "Przewiń w dół"
+  "hero.scrollDown": "Przewiń w dół",
+  "price.before": "Przed rabatem:",
+  "work.sold": "Sprzedane",
+  "work.reserved": "Zastrzeżone",
+  "work.diptych": "Dyptyk",
+  "work.triptych": "Tryptyk",
+  "work.set": "Zbiór {count}"
 }

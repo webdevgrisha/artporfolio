@@ -38,5 +38,11 @@
   "newsletter.subscribed": "Tack! Jag skriver när det finns något nytt.",
   "newsletter.invalid": "Ange en giltig e-postadress.",
   "newsletter.failed": "Det gick inte att prenumerera. Försök igen om en minut.",
-  "hero.scrollDown": "Bläddra nedåt"
+  "hero.scrollDown": "Bläddra nedåt",
+  "price.before": "Före rabatten:",
+  "work.sold": "Såld",
+  "work.reserved": "Reserverat",
+  "work.diptych": "Diptyk",
+  "work.triptych": "Triptyk",
+  "work.set": "Uppsättning av {count}"
 }

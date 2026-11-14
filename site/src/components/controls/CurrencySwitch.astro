@@ -60,16 +60,9 @@ const { align, class: className, currencies, id, language } = Astro.props;
 
 <script>
   import { baseCurrency, currencyStorageKey } from "@/lib/site/currency";
+  import { storedCurrency } from "@/lib/site/storedCurrency";
 
   const switches = document.querySelectorAll<HTMLElement>("[data-currency-switch]");
-
-  function storedCurrency(): string | null {
-    try {
-      return localStorage.getItem(currencyStorageKey);
-    } catch {
-      return null;
-    }
-  }
 
   /** Shows the currency on every switch of the page, the header's and the menu's alike. */
   function showCurrency(code: string): void {

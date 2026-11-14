@@ -38,5 +38,11 @@
   "newsletter.subscribed": "Спасибо! Я напишу, когда появится что-нибудь новое.",
   "newsletter.invalid": "Пожалуйста, введите действительный адрес электронной почты.",
   "newsletter.failed": "Не удалось подписаться. Пожалуйста, повторите попытку через минуту.",
-  "hero.scrollDown": "Прокрутите вниз"
+  "hero.scrollDown": "Прокрутите вниз",
+  "price.before": "До скидки:",
+  "work.sold": "Продано",
+  "work.reserved": "Зарезервировано",
+  "work.diptych": "Диптих",
+  "work.triptych": "Триптих",
+  "work.set": "Набор {count}"
 }

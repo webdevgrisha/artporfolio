@@ -38,5 +38,11 @@
   "newsletter.subscribed": "Дзякуй! Напішу, калі будзе нешта новае.",
   "newsletter.invalid": "Калі ласка, увядзіце сапраўдны адрас электроннай пошты.",
   "newsletter.failed": "Падпісацца не ўдалося. Калі ласка, паспрабуйце зноў праз хвіліну.",
-  "hero.scrollDown": "Пракруціць уніз"
+  "hero.scrollDown": "Пракруціць уніз",
+  "price.before": "Да зніжкі:",
+  "work.sold": "Прададзена",
+  "work.reserved": "Зарэзервавана",
+  "work.diptych": "Дыпціх",
+  "work.triptych": "Трыпціх",
+  "work.set": "Набор з {count}"
 }

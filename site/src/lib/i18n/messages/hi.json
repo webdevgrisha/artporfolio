@@ -38,5 +38,11 @@
   "newsletter.subscribed": "धन्यवाद! कुछ नया होने पर आपको ईमेल मिलेगा।",
   "newsletter.invalid": "कृपया एक वैध ई-मेल पता दर्ज करें।",
   "newsletter.failed": "सब्सक्राइब नहीं हो सका। कृपया एक मिनट में फिर से प्रयास करें।",
-  "hero.scrollDown": "नीचे स्क्रॉल करें"
+  "hero.scrollDown": "नीचे स्क्रॉल करें",
+  "price.before": "छूट से पहले:",
+  "work.sold": "बेचा गया",
+  "work.reserved": "आरक्षित",
+  "work.diptych": "डायप्टिख",
+  "work.triptych": "त्रिप्टिख",
+  "work.set": "{count} का सेट"
 }

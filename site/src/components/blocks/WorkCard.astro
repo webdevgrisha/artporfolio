@@ -1,0 +1,253 @@
+---
+/**
+ * A work in the gallery, in a frame as in the mockups: its photo whole, its marks, its title with
+ * the year and the size, its price and the arrow to its page. The whole card leads to the page: the
+ * link is the title, stretched over the card, so a screen reader reads the title alone as the link.
+ *
+ * The photo is never cropped, as it is the work itself: it stands in a square, as wide or as high
+ * as the square, so the cards of horizontal and vertical works line up in rows.
+ *
+ * A text of the artist takes its own direction (`dir="auto"`): one not yet translated, in English
+ * or Russian, reads from the left on an Arabic page.
+ */
+import ChevronIcon from "@/components/ui/icons/ChevronIcon.astro";
+import Picture from "@/components/ui/Picture.astro";
+import Price from "@/components/ui/Price.astro";
+import type { WorkSummary } from "@/lib/api/gallery";
+import type { Language } from "@/lib/i18n/languages";
+import { languageTag } from "@/lib/i18n/languageTag";
+import { t } from "@/lib/i18n/translate";
+import { withValues } from "@/lib/i18n/withValues";
+import { formatSize } from "@/lib/text/formatSize";
+
+interface Props {
+  /** The address of the page of the work. */
+  href: string;
+  language: Language;
+  /** Whether the card is among the first the visitor sees, whose photos load at once. */
+  priority?: boolean;
+  /** How wide the photo is shown at each width of the page, as `sizes` of <img>. */
+  sizes: string;
+  work: WorkSummary;
+}
+
+const { href, language, priority = false, sizes, work } = Astro.props;
+const { format, partCount, photo, price, saleStatus, size, title, year } = work;
+const isOnSale = saleStatus === "available";
+
+/** The marks of the card: whether it can be bought, its discount and how many works it is. */
+const marks: { text: string; kind: "status" | "sale" | "format" }[] = [];
+
+if (saleStatus === "sold" || saleStatus === "reserved") {
+  marks.push({ kind: "status", text: t(language, `work.${saleStatus}`) });
+}
+
+if (isOnSale && price?.discountPercent) {
+  marks.push({ kind: "sale", text: `−${price.discountPercent}%` });
+}
+
+if (format === "diptych" || format === "triptych") {
+  marks.push({ kind: "format", text: t(language, `work.${format}`) });
+}
+
+if (format === "set") {
+  marks.push({ kind: "format", text: withValues(t(language, "work.set"), { count: partCount ?? 0 }) });
+}
+
+// As wide as the square for a horizontal work, as high as it for a vertical one.
+const shape = photo.width >= photo.height ? "wide" : "tall";
+---
+
+<article class="card">
+  <div class="slot">
+    <div class:list={["frame", shape]} style={`aspect-ratio: ${photo.width} / ${photo.height}`}>
+      <Picture
+        alt={photo.alt}
+        class="photo"
+        image={photo}
+        priority={priority}
+        sizes={sizes}
+      />
+    </div>
+  </div>
+  <div class="text">
+    {
+      marks.length > 0 && (
+        <ul class="marks">
+          {marks.map(({ kind, text }) => (
+            <li class:list={["mark", kind]}>{text}</li>
+          ))}
+        </ul>
+      )
+    }
+    <div class="row">
+      <div class="about">
+        <h3 class="title" dir="auto">
+          <a class="link" href={href}>{title}</a>
+        </h3>
+        <p class="details">
+          {year} · {formatSize(size, "centimeter", languageTag(language))}
+        </p>
+        {isOnSale && price && <Price class="price" language={language} price={price} />}
+      </div>
+      <span class="arrow" aria-hidden="true"><ChevronIcon /></span>
+    </div>
+  </div>
+</article>
+
+<style>
+  /* The frame of the mockup; the link stretched over the card is placed in it. */
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-space-6);
+    padding: var(--layout-space-6);
+    border: var(--line-width) solid var(--color-line);
+  }
+
+  .slot {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    overflow: hidden;
+  }
+
+  .frame.wide {
+    inline-size: 100%;
+  }
+
+  .frame.tall {
+    block-size: 100%;
+  }
+
+  /* Picture fills the box it is given: the frame, in the shape of the photo. */
+  .photo {
+    block-size: 100%;
+  }
+
+  .text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-4);
+    justify-content: flex-end;
+  }
+
+  /* Small capitals in frames, as in the mockups: a sold work's mark filled, the others drawn. */
+  .marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .mark {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-small);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+    border: var(--line-width) solid currentColor;
+  }
+
+  .mark.status {
+    color: var(--color-surface);
+    background: var(--color-text);
+    border-color: var(--color-text);
+  }
+
+  .mark.sale {
+    color: var(--color-sale);
+  }
+
+  .row {
+    display: flex;
+    gap: var(--space-4);
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .about {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .title {
+    margin: 0;
+    font-size: var(--font-size-2);
+    font-weight: inherit;
+    line-height: var(--line-height-heading);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+    overflow-wrap: anywhere;
+  }
+
+  .link {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--line-width);
+    text-decoration-color: transparent;
+    text-underline-offset: 0.45em;
+    transition-timing-function: var(--motion-easing-standard);
+    transition-duration: var(--motion-duration-slow);
+    transition-property: text-decoration-color, text-underline-offset;
+  }
+
+  /* The link covers the card, so a click anywhere on it opens the work. */
+  .link::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  /* The ring of the keyboard around the whole card, as the link is. */
+  .link:focus-visible {
+    outline: none;
+  }
+
+  .card:has(.link:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-1);
+  }
+
+  .details {
+    margin: 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  .arrow {
+    display: flex;
+    flex: none;
+    font-size: var(--font-size-4);
+  }
+
+  /*
+   * Under the pointer, as a link of the site: the title is underlined, the chevron grows into an
+   * arrow and leans forward, as the one of the newsletter does, and the work comes a little closer.
+   */
+  .photo :global(img) {
+    transition: scale var(--motion-duration-panel) var(--motion-easing-standard);
+  }
+
+  @media (hover: hover) {
+    .card:hover .link {
+      text-decoration-color: currentColor;
+      text-underline-offset: 0.2em;
+    }
+
+    .card:hover .arrow {
+      --chevron-stem: 1;
+      --chevron-lean: 1;
+    }
+
+    .card:hover .photo :global(img) {
+      scale: 1.03;
+    }
+  }
+</style>

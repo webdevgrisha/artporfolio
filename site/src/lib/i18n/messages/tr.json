@@ -38,5 +38,11 @@
   "newsletter.subscribed": "Teşekkürler! Yeni bir gelişme olduğunda yazacağım.",
   "newsletter.invalid": "Lütfen geçerli bir e-posta adresi girin.",
   "newsletter.failed": "Abone olunamadı. Lütfen bir dakika sonra tekrar deneyin.",
-  "hero.scrollDown": "Aşağı kaydırın"
+  "hero.scrollDown": "Aşağı kaydırın",
+  "price.before": "İndirimden önce:",
+  "work.sold": "Satıldı",
+  "work.reserved": "Ayrılmış",
+  "work.diptych": "Diptych",
+  "work.triptych": "Üçlü tablo",
+  "work.set": "{count} seti"
 }

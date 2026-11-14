@@ -38,5 +38,11 @@
   "newsletter.subscribed": "Děkuji! Napíšu, až bude něco nového.",
   "newsletter.invalid": "Zadejte prosím platnou e-mailovou adresu.",
   "newsletter.failed": "Nelze se přihlásit k odběru. Zkuste to prosím znovu za chvíli.",
-  "hero.scrollDown": "Přejděte dolů"
+  "hero.scrollDown": "Přejděte dolů",
+  "price.before": "Před slevou:",
+  "work.sold": "Prodané",
+  "work.reserved": "Vyhrazeno",
+  "work.diptych": "Dvojdíl",
+  "work.triptych": "Triptych",
+  "work.set": "Sada {count}"
 }
