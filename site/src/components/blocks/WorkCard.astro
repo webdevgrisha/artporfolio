@@ -5,8 +5,8 @@
  * page: the link is the title, stretched over the card, so a screen reader reads the title alone
  * as the link.
  *
- * The photo is a preview, cropped to one shape for every work as in the mockups; the page of the
- * work shows it whole.
+ * The photo shows the work whole, in its own shape: the gallery lays the cards in rows by these
+ * shapes (GalleryWorks), so nothing of a work is cut.
  *
  * A text of the artist takes its own direction (`dir="auto"`): one not yet translated, in English
  * or Russian, reads from the left on an Arabic page.
@@ -33,6 +33,7 @@ interface Props {
 const { href, language, priority = false, sizes, work } = Astro.props;
 const { format, partCount, photo, price, saleStatus, title } = work;
 const isOnSale = saleStatus === "available";
+const ratio = photo.width / photo.height;
 
 /**
  * Whether the work is sold or reserved: it can no longer be bought, the first thing to know of it,
@@ -57,10 +58,8 @@ if (format === "set") {
 }
 ---
 
-<article class="card" style={`--work-transition-name: work-${work.id}`}>
+<article class="card" style={`--work-transition-name: work-${work.id}; --photo-ratio: ${ratio}`}>
   <Picture alt={photo.alt} class="photo" image={photo} priority={priority} sizes={sizes} />
-  {/* The work over the whole card under the pointer: the same file, so it loads once. */}
-  <Picture alt="" aria-hidden="true" class="cover" image={photo} sizes={sizes} />
   <div class="text">
     <div class="about">
       {status && <p class="mark status">{status}</p>}
@@ -84,8 +83,9 @@ if (format === "set") {
 
 <style>
   /*
-   * The frame of the mockup; the link stretched over the card is placed in it. A container, so the
-   * cover knows where the photo stands in it.
+   * The frame of the mockup; the link stretched over the card is placed in it. Under the pointer,
+   * or the keyboard, the card rises from the page on a soft shadow, the work in it whole and sharp:
+   * it moves, never grows, so it neither covers its neighbours nor blurs.
    */
   .card {
     --padding: var(--layout-space-6);
@@ -95,18 +95,31 @@ if (format === "set") {
     flex-direction: column;
     gap: var(--padding);
     padding: var(--padding);
-    container-type: inline-size;
+    background: var(--color-surface);
     border: var(--line-width) solid var(--color-line);
-    /* Its own layers: the cover rises over the text of the card, never over the header. */
-    isolation: isolate;
+    transition-timing-function: var(--motion-easing-standard);
+    transition-duration: var(--motion-duration-slow);
+    transition-property: translate, box-shadow;
   }
 
-  /*
-   * As wide as the text, in one shape for every work, as in the mockups: the cards line up in rows
-   * and the photo stands on the line of the text. Picture crops the photo to it, from the middle.
-   */
+  /* Over its neighbours while it rises, so its shadow falls on them (the list keeps it under the header). */
+  @media (hover: hover) {
+    .card:hover {
+      z-index: 1;
+      box-shadow: 0 var(--space-6) var(--space-8) calc(-1 * var(--space-2)) var(--color-shadow);
+      translate: 0 calc(-1 * var(--space-2));
+    }
+  }
+
+  .card:has(.link:focus-visible) {
+    z-index: 1;
+    box-shadow: 0 var(--space-6) var(--space-8) calc(-1 * var(--space-2)) var(--color-shadow);
+    translate: 0 calc(-1 * var(--space-2));
+  }
+
+  /* As wide as the text, in the shape of the work: nothing of it is cut. */
   .photo {
-    aspect-ratio: 7 / 6;
+    aspect-ratio: var(--photo-ratio);
   }
 
   /*
@@ -176,15 +189,31 @@ if (format === "set") {
     overflow-wrap: break-word;
   }
 
+  /*
+   * The underline is drawn under the pointer from the start of the title to its end, on every line
+   * of it: a line of the color of the text, as wide as nothing until then.
+   */
   .link {
     color: inherit;
-    text-decoration-line: underline;
-    text-decoration-thickness: var(--line-width);
-    text-decoration-color: transparent;
-    text-underline-offset: 0.45em;
-    transition-timing-function: var(--motion-easing-standard);
-    transition-duration: var(--motion-duration-slow);
-    transition-property: text-decoration-color, text-underline-offset;
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 var(--line-width) no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-size var(--motion-duration-panel) var(--motion-easing-standard);
+  }
+
+  .link:dir(rtl) {
+    background-position-x: 100%;
+  }
+
+  @media (hover: hover) {
+    .card:hover .link {
+      background-size: 100% var(--line-width);
+    }
+  }
+
+  .card:has(.link:focus-visible) .link {
+    background-size: 100% var(--line-width);
   }
 
   /* The link covers the card, so a click anywhere on it opens the work. */
@@ -220,32 +249,5 @@ if (format === "set") {
     flex-direction: column;
     align-items: flex-start;
     font-size: var(--font-size-1);
-  }
-
-  /*
-   * The work over the whole card, unseen and cut to the place of the photo: under the pointer it
-   * opens from there to the frame and covers the text, as the work fills the card. It lets the
-   * pointer through to the link under it. Only under a pointer: the keyboard keeps the text in view.
-   */
-  .cover {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    opacity: 0;
-    clip-path: inset(
-      var(--padding) var(--padding)
-        calc(100% - var(--padding) - (100cqi - 2 * var(--padding)) * 6 / 7) var(--padding)
-    );
-    transition:
-      opacity var(--motion-duration-standard) var(--motion-easing-standard),
-      clip-path var(--motion-duration-panel) var(--motion-easing-standard);
-  }
-
-  @media (hover: hover) {
-    .card:hover .cover {
-      opacity: 1;
-      clip-path: inset(0);
-    }
   }
 </style>
