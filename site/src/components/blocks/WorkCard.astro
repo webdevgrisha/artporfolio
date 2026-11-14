@@ -59,6 +59,8 @@ if (format === "set") {
 
 <article class="card" style={`--work-transition-name: work-${work.id}`}>
   <Picture alt={photo.alt} class="photo" image={photo} priority={priority} sizes={sizes} />
+  {/* The work over the whole card under the pointer: the same file, so it loads once. */}
+  <Picture alt="" aria-hidden="true" class="cover" image={photo} sizes={sizes} />
   <div class="text">
     <div class="about">
       {status && <p class="mark status">{status}</p>}
@@ -81,13 +83,19 @@ if (format === "set") {
 </article>
 
 <style>
-  /* The frame of the mockup; the link stretched over the card is placed in it. */
+  /*
+   * The frame of the mockup; the link stretched over the card is placed in it. A container, so the
+   * cover knows where the photo stands in it.
+   */
   .card {
+    --padding: var(--layout-space-6);
+
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--layout-space-6);
-    padding: var(--layout-space-6);
+    gap: var(--padding);
+    padding: var(--padding);
+    container-type: inline-size;
     border: var(--line-width) solid var(--color-line);
   }
 
@@ -213,26 +221,29 @@ if (format === "set") {
   }
 
   /*
-   * Under the pointer, as a link of the site: the title is underlined, the chevron grows into an
-   * arrow and leans forward, and the work comes a little closer.
+   * The work over the whole card, unseen and cut to the place of the photo: under the pointer it
+   * opens from there to the frame and covers the text, as the work fills the card. It lets the
+   * pointer through to the link under it. Only under a pointer: the keyboard keeps the text in view.
    */
-  .photo :global(img) {
-    transition: scale var(--motion-duration-panel) var(--motion-easing-standard);
+  .cover {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    clip-path: inset(
+      var(--padding) var(--padding)
+        calc(100% - var(--padding) - (100cqi - 2 * var(--padding)) * 6 / 7) var(--padding)
+    );
+    transition:
+      opacity var(--motion-duration-standard) var(--motion-easing-standard),
+      clip-path var(--motion-duration-panel) var(--motion-easing-standard);
   }
 
   @media (hover: hover) {
-    .card:hover .link {
-      text-decoration-color: currentColor;
-      text-underline-offset: 0.2em;
-    }
-
-    .card:hover .arrow {
-      --chevron-stem: 1;
-      --chevron-lean: 1;
-    }
-
-    .card:hover .photo :global(img) {
-      scale: 1.03;
+    .card:hover .cover {
+      opacity: 1;
+      clip-path: inset(0);
     }
   }
 </style>
