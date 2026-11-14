@@ -63,18 +63,16 @@ if (format === "set") {
       </h3>
       {isOnSale && price && <Price class="price" language={language} price={price} />}
     </div>
-    <div class="foot">
-      {
-        marks.length > 0 && (
-          <ul class="marks">
-            {marks.map(({ kind, text }) => (
-              <li class:list={["mark", kind]}>{text}</li>
-            ))}
-          </ul>
-        )
-      }
-      <span class="arrow" aria-hidden="true"><ChevronIcon /></span>
-    </div>
+    {
+      marks.length > 0 && (
+        <ul class="marks">
+          {marks.map(({ kind, text }) => (
+            <li class:list={["mark", kind]}>{text}</li>
+          ))}
+        </ul>
+      )
+    }
+    <span class="arrow" aria-hidden="true"><ChevronIcon /></span>
   </div>
 </article>
 
@@ -97,10 +95,18 @@ if (format === "set") {
     aspect-ratio: 7 / 6;
   }
 
+  /*
+   * The title and the price, under them the marks at the foot of the card, and beside them all the
+   * arrow, at the foot too: as in the mockups, the arrow takes no line of its own.
+   */
   .text {
-    display: flex;
+    display: grid;
     flex: 1;
-    flex-direction: column;
+    grid-template-areas:
+      "about arrow"
+      "marks arrow";
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-4);
   }
 
@@ -108,7 +114,9 @@ if (format === "set") {
   .marks {
     display: flex;
     flex-wrap: wrap;
+    grid-area: marks;
     gap: var(--space-2);
+    align-self: end;
     padding: 0;
     margin: 0;
     list-style: none;
@@ -133,22 +141,10 @@ if (format === "set") {
     color: var(--color-sale);
   }
 
-  /* The marks and the arrow at the foot of the card, as in the mockups: the arrow at the end. */
-  .foot {
-    display: flex;
-    gap: var(--space-4);
-    align-items: flex-end;
-    justify-content: space-between;
-    margin-block-start: auto;
-  }
-
-  .arrow {
-    margin-inline-start: auto;
-  }
-
   .about {
     display: flex;
     flex-direction: column;
+    grid-area: about;
     gap: var(--space-2);
     min-inline-size: 0;
   }
@@ -194,8 +190,14 @@ if (format === "set") {
   /* On the edge of the text, as the photo; leaning forward, it passes it a little. */
   .arrow {
     display: flex;
-    flex: none;
+    grid-area: arrow;
+    align-self: end;
     font-size: var(--font-size-4);
+  }
+
+  /* The price a step larger than the text, as the mockups draw it; the price before stays small. */
+  .about :global(.price) {
+    font-size: var(--font-size-1);
   }
 
   /*

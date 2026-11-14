@@ -1,9 +1,8 @@
 ---
 /**
  * The works of one page of the gallery in a grid, and the links to the pages before and after it,
- * as in the mockups. The grid has as many columns as cards of a readable width fit in it: four
- * across a laptop, three beside the filters, two on a tablet, one on a phone, with no breakpoint of
- * its own, so it follows the filters opening beside it.
+ * as in the mockups. The grid takes its columns from its own width, not the screen's, so it follows
+ * the filters opening beside it: from one on a phone to four on a wide screen.
  *
  * Nothing found by the filters shows what to do instead: take them off. A gallery without a work
  * yet says that works will come.
@@ -40,7 +39,7 @@ const { hrefOf, language, next, previous, resetHref, works } = Astro.props;
             <WorkCard
               href={hrefOf(work)}
               language={language}
-              sizes="(min-width: 75rem) 25vw, (min-width: 40rem) 50vw, 100vw"
+              sizes="(min-width: 96rem) 25vw, (min-width: 68rem) 33vw, (min-width: 36rem) 50vw, 100vw"
               work={work}
             />
           </li>
@@ -80,15 +79,41 @@ const { hrefOf, language, next, previous, resetHref, works } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: var(--layout-space-8);
+    container-type: inline-size;
   }
 
+  /*
+   * As many columns as the width of the list holds cards large enough to show a work well, never
+   * more than four: one on a phone, two on a tablet, three on a laptop, four on a wide screen; the
+   * filters beside the list take one away.
+   */
   .grid {
+    --columns: 1;
+
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     gap: var(--grid-gap);
     padding: 0;
     margin: 0;
     list-style: none;
+  }
+
+  @container (width >= 34rem) {
+    .grid {
+      --columns: 2;
+    }
+  }
+
+  @container (width >= 64rem) {
+    .grid {
+      --columns: 3;
+    }
+  }
+
+  @container (width >= 90rem) {
+    .grid {
+      --columns: 4;
+    }
   }
 
   /* Each card as high as the highest of its row, as the frames of the mockups. */
