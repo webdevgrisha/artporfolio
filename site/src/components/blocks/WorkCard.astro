@@ -1,7 +1,7 @@
 ---
 /**
- * A work in the gallery, in a frame as in the mockups: its photo, under it its title and its price,
- * and at the foot of the card its marks and the arrow to its page. The whole card leads to the
+ * A work in the gallery, in a frame as in the mockups: its photo, under it whether it is sold, its
+ * title and its price, and at the foot of the card its marks and the arrow to its page. The whole card leads to the
  * page: the link is the title, stretched over the card, so a screen reader reads the title alone
  * as the link.
  *
@@ -34,12 +34,15 @@ const { href, language, priority = false, sizes, work } = Astro.props;
 const { format, partCount, photo, price, saleStatus, title } = work;
 const isOnSale = saleStatus === "available";
 
-/** The marks of the card: whether it can be bought, its discount and how many works it is. */
-const marks: { text: string; kind: "status" | "sale" | "format" }[] = [];
+/**
+ * Whether the work is sold or reserved: it can no longer be bought, the first thing to know of it,
+ * so it stands over the title, as in the mockups.
+ */
+const status =
+  saleStatus === "sold" || saleStatus === "reserved" ? t(language, `work.${saleStatus}`) : null;
 
-if (saleStatus === "sold" || saleStatus === "reserved") {
-  marks.push({ kind: "status", text: t(language, `work.${saleStatus}`) });
-}
+/** The marks at the foot of the card, of what is offered: its discount and how many works it is. */
+const marks: { text: string; kind: "sale" | "format" }[] = [];
 
 if (isOnSale && price?.discountPercent) {
   marks.push({ kind: "sale", text: `−${price.discountPercent}%` });
@@ -58,6 +61,7 @@ if (format === "set") {
   <Picture alt={photo.alt} class="photo" image={photo} priority={priority} sizes={sizes} />
   <div class="text">
     <div class="about">
+      {status && <p class="mark status">{status}</p>}
       <h3 class="title" dir="auto">
         <a class="link" href={href}>{title}</a>
       </h3>
@@ -110,7 +114,7 @@ if (format === "set") {
     gap: var(--space-4);
   }
 
-  /* Small capitals in frames, as in the mockups: a sold work's mark filled, the others drawn. */
+  /* Small capitals in frames, as in the mockups: the status filled, the others drawn. */
   .marks {
     display: flex;
     flex-wrap: wrap;
@@ -131,7 +135,10 @@ if (format === "set") {
     border: var(--line-width) solid currentColor;
   }
 
+  /* Filled, over the title: the frame takes the width of its word. */
   .mark.status {
+    align-self: flex-start;
+    margin: 0 0 var(--space-2);
     color: var(--color-surface);
     background: var(--color-text);
     border-color: var(--color-text);
