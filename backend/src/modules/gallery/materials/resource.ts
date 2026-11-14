@@ -13,6 +13,9 @@ export const galleryMaterials = documentResource<GalleryMaterials>({
   translated: {
     resource: "gallery-materials",
     texts: ({ materials }) => textsById(materials, ({ title }) => title),
+    translate: ({ materials }, textIn) => ({
+      materials: materials.map((item) => ({ ...item, title: textIn(item.id, item.title) })),
+    }),
   },
 });
 

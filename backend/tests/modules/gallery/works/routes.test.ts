@@ -146,7 +146,7 @@ describe("reading the works", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("ETag")).toBe(etag);
     await expect(response.json()).resolves.toEqual({ works: [workSummary] });
-    expect(service.listWorks).toHaveBeenCalledWith("visitor");
+    expect(service.listWorks).toHaveBeenCalledWith("visitor", "ru");
     expect(response.headers.get("Vary")).toBe("Cookie");
     expect(response.headers.get("Cache-Control")).toBeNull();
     expect(auth.verifySession).not.toHaveBeenCalled();
@@ -156,7 +156,7 @@ describe("reading the works", () => {
     const response = await send("GET", "", { Cookie: adminSessionCookie });
 
     expect(response.status).toBe(200);
-    expect(service.listWorks).toHaveBeenCalledWith("admin");
+    expect(service.listWorks).toHaveBeenCalledWith("admin", "ru");
     expect(response.headers.get("Vary")).toBe("Cookie");
     expect(response.headers.get("Cache-Control")).toBe("private, no-cache");
   });
@@ -195,7 +195,7 @@ describe("reading the works", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("ETag")).toBe(etag);
     await expect(response.json()).resolves.toEqual(work);
-    expect(service.getWork).toHaveBeenCalledWith(id, "visitor");
+    expect(service.getWork).toHaveBeenCalledWith(id, "visitor", "ru");
   });
 
   it("returns 404 for a work that does not exist or an id that is not one", async () => {
@@ -211,7 +211,23 @@ describe("reading the works", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("ETag")).toBe(etag);
     await expect(response.json()).resolves.toEqual(work);
-    expect(service.getWorkBySlug).toHaveBeenCalledWith("slon", "visitor");
+    expect(service.getWorkBySlug).toHaveBeenCalledWith("slon", "visitor", "ru");
+  });
+
+  it("reads the works in the language of the page", async () => {
+    expect((await send("GET", "?lang=de")).status).toBe(200);
+    expect(service.listWorks).toHaveBeenCalledWith("visitor", "de");
+    expect((await send("GET", `/${id}?lang=de`)).status).toBe(200);
+    expect(service.getWork).toHaveBeenCalledWith(id, "visitor", "de");
+    expect((await send("GET", "/by-slug/slon?lang=de")).status).toBe(200);
+    expect(service.getWorkBySlug).toHaveBeenCalledWith("slon", "visitor", "de");
+  });
+
+  it("returns 400 for a language the site does not have", async () => {
+    expect((await send("GET", "?lang=xx")).status).toBe(400);
+    expect((await send("GET", "/by-slug/slon?lang=xx")).status).toBe(400);
+    expect(service.listWorks).not.toHaveBeenCalled();
+    expect(service.getWorkBySlug).not.toHaveBeenCalled();
   });
 });
 

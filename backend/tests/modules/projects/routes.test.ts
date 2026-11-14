@@ -11,7 +11,13 @@ const auth = vi.hoisted(() => ({
 }));
 
 const intro = vi.hoisted(() => ({
-  getProjectsIntro: vi.fn(),
+  projectsIntro: {
+    document: vi.fn(),
+    get: vi.fn(),
+    isTranslated: true,
+    read: vi.fn(),
+    replace: vi.fn(),
+  },
 }));
 
 const service = vi.hoisted(() => ({
@@ -27,7 +33,7 @@ const service = vi.hoisted(() => ({
 vi.mock("#modules/auth/service", () => auth);
 vi.mock("#modules/projects/service", () => service);
 vi.mock("#modules/projects/order", () => service);
-vi.mock("#modules/projects/intro/service", () => intro);
+vi.mock("#modules/projects/intro/resource", () => intro);
 
 import { projectsRouter } from "#modules/projects/routes";
 import {
@@ -86,7 +92,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   auth.verifySession.mockResolvedValue(admin);
   service.listProjects.mockResolvedValue({ data: [project], etag });
-  intro.getProjectsIntro.mockResolvedValue({ data: { text: "Intro" }, etag });
+  intro.projectsIntro.get.mockResolvedValue({ data: { text: "Intro" }, etag });
   service.getProject.mockResolvedValue({ data: project, etag, id });
   service.createProject.mockResolvedValue({ data: project, etag: savedEtag, id });
   service.replaceProject.mockResolvedValue({ data: project, etag: savedEtag, id });
@@ -127,7 +133,7 @@ describe("reading the projects", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("ETag")).toBe(etag);
     await expect(response.json()).resolves.toEqual({ text: "Intro" });
-    expect(intro.getProjectsIntro).toHaveBeenCalledWith("de");
+    expect(intro.projectsIntro.get).toHaveBeenCalledWith("de");
   });
 
   it("returns one project with its ETag", async () => {

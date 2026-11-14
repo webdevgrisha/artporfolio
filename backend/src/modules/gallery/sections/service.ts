@@ -9,6 +9,8 @@ import type { Section, SectionBody, StoredSection } from "#modules/gallery/secti
 import { firestore } from "#shared/firebase/firestore";
 import { ConflictError, PreconditionFailedError } from "#shared/http/errors";
 import { assertIfMatch, entityTag, type Tagged } from "#shared/http/etag";
+import type { Language } from "#shared/i18n/languages";
+import { readEachTranslations, translatedText } from "#shared/i18n/translated-text";
 import {
   deleteTranslations,
   requestTranslations,
@@ -71,12 +73,31 @@ function assertNoClash(id: string, section: StoredSection, { docs }: QuerySnapsh
   }
 }
 
-/** Every section sorted by title, tagged by the stored list. */
-export async function listSections(): Promise<Tagged<Section[]>> {
+/**
+ * Every section with the titles in `language`, tagged by that list. Sorted by the titles in the
+ * source language, which the admin reads: the site sorts them by the rules of its own language.
+ */
+export async function listSections(language: Language): Promise<Tagged<Section[]>> {
   const { docs } = await sectionsCollection().get();
-  const sections = docs
+  const saved = docs
     .map((snapshot): Section => ({ id: snapshot.id, ...readSection(snapshot) }))
     .toSorted(byTitle);
+  const translations = await readEachTranslations(
+    saved.map(({ id }) => sectionTranslations(id)),
+    language,
+  );
+  const sections = saved.map(({ id, subsections, title }, index): Section => {
+    const translated = translations[index] ?? {};
+
+    return {
+      id,
+      subsections: subsections.map((subsection) => ({
+        ...subsection,
+        title: translatedText(translated, language, subsection.id, subsection.title),
+      })),
+      title: translatedText(translated, language, "title", title),
+    };
+  });
 
   return { data: sections, etag: entityTag(sections) };
 }

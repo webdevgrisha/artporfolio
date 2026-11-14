@@ -13,6 +13,9 @@ export const galleryPalettes = documentResource<GalleryPalettes>({
   translated: {
     resource: "gallery-palettes",
     texts: ({ palettes }) => textsById(palettes, ({ title }) => title),
+    translate: ({ palettes }, textIn) => ({
+      palettes: palettes.map((item) => ({ ...item, title: textIn(item.id, item.title) })),
+    }),
   },
 });
 

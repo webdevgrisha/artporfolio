@@ -19,10 +19,14 @@ import {
   listWorks,
   replaceWork,
 } from "#modules/gallery/works/service";
+import type { LanguageQuery } from "#shared/i18n/language-query";
 import { ifMatchHeader, isCreateOnly } from "#shared/middleware/preconditions";
 
-export const readWorks: RequestHandler<object, WorksResponse> = async (_request, response) => {
-  const { data, etag } = await listWorks(readerOf(response.locals));
+export const readWorks: RequestHandler<object, WorksResponse, unknown, LanguageQuery> = async (
+  request,
+  response,
+) => {
+  const { data, etag } = await listWorks(readerOf(response.locals), request.query.lang);
 
   response.status(200).set("ETag", etag).json({ works: data });
 };
@@ -34,14 +38,28 @@ export const readWorkUsage: RequestHandler<object, WorkUsage> = async (_request,
   response.status(200).set({ "Cache-Control": "private, no-cache", ETag: etag }).json(data);
 };
 
-export const readWork: RequestHandler<WorkParams, Work> = async (request, response) => {
-  const { data, etag } = await getWork(request.params.id, readerOf(response.locals));
+export const readWork: RequestHandler<WorkParams, Work, unknown, LanguageQuery> = async (
+  request,
+  response,
+) => {
+  const { data, etag } = await getWork(
+    request.params.id,
+    readerOf(response.locals),
+    request.query.lang,
+  );
 
   response.status(200).set("ETag", etag).json(data);
 };
 
-export const readWorkBySlug: RequestHandler<WorkSlugParams, Work> = async (request, response) => {
-  const { data, etag } = await getWorkBySlug(request.params.slug, readerOf(response.locals));
+export const readWorkBySlug: RequestHandler<WorkSlugParams, Work, unknown, LanguageQuery> = async (
+  request,
+  response,
+) => {
+  const { data, etag } = await getWorkBySlug(
+    request.params.slug,
+    readerOf(response.locals),
+    request.query.lang,
+  );
 
   response.status(200).set("ETag", etag).json(data);
 };

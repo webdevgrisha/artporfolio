@@ -16,7 +16,11 @@ import type {
   WorkSummary,
   WorkUsage,
 } from "#modules/gallery/works/schema";
-import { workTranslations } from "#modules/gallery/works/translations";
+import {
+  translatedSummary,
+  translatedWork,
+  workTranslations,
+} from "#modules/gallery/works/translations";
 import { ownGroups, usageByItem } from "#modules/gallery/works/usage";
 import { isVisibleTo } from "#modules/gallery/works/visibility";
 import { firestore } from "#shared/firebase/firestore";
@@ -26,6 +30,8 @@ import {
   UnprocessableContentError,
 } from "#shared/http/errors";
 import { assertIfMatch, entityTag, type Tagged } from "#shared/http/etag";
+import { type Language, sourceLanguage } from "#shared/i18n/languages";
+import { readEachTranslations, readTranslations, textsIn } from "#shared/i18n/translated-text";
 import {
   deleteTranslations,
   requestTranslations,
@@ -90,13 +96,43 @@ function assertWorkIfMatch(ifMatch: string, id: string, work: StoredWork, known:
 }
 
 /**
- * Every work `reader` sees in the order the site shows them, each by its summary, tagged by what is
- * returned.
+ * The work `id` as the API returns it, with its texts in `language`, tagged by that
+ * representation. In the source language, which the admin reads, the tag is the one a change sends
+ * in If-Match.
  */
-export async function listWorks(reader: Reader): Promise<Tagged<WorkSummary[]>> {
+async function toWorkIn(
+  id: string,
+  work: StoredWork,
+  known: KnownData,
+  language: Language,
+): Promise<Tagged<Work>> {
+  if (language === sourceLanguage) {
+    return toSavedWork(id, work, known);
+  }
+
+  const translations = await readTranslations(workTranslations(id), language);
+  const data = translatedWork(toWork(id, work, known), textsIn(translations, language));
+
+  return { data, etag: entityTag(data) };
+}
+
+/**
+ * Every work `reader` sees in the order the site shows them, each by its summary with its texts in
+ * `language`, tagged by what is returned.
+ */
+export async function listWorks(
+  reader: Reader,
+  language: Language = sourceLanguage,
+): Promise<Tagged<WorkSummary[]>> {
   const [{ docs }, known] = await Promise.all([worksCollection().get(), readKnownData()]);
   const works = worksInOrder(docs).filter(({ work }) => isVisibleTo(work, reader));
-  const data = works.map(({ id, work }) => toWorkSummary(id, work, known));
+  const translations = await readEachTranslations(
+    works.map(({ id }) => workTranslations(id)),
+    language,
+  );
+  const data = works.map(({ id, work }, index) =>
+    translatedSummary(toWorkSummary(id, work, known), textsIn(translations[index] ?? {}, language)),
+  );
 
   // Tagged by what is returned: deleting an item of a list a work refers to, such as a section, or
   // changing a rate, changes the list without changing a work.
@@ -132,8 +168,15 @@ export async function getWorkUsage(): Promise<Tagged<WorkUsage>> {
   return { data, etag: entityTag(data) };
 }
 
-/** The work `id`; a hidden work is not found for a visitor, as if there were none. */
-export async function getWork(id: string, reader: Reader): Promise<Tagged<Work>> {
+/**
+ * The work `id` with its texts in `language`; a hidden work is not found for a visitor, as if there
+ * were none.
+ */
+export async function getWork(
+  id: string,
+  reader: Reader,
+  language: Language = sourceLanguage,
+): Promise<Tagged<Work>> {
   const [snapshot, known] = await Promise.all([workDocument(id).get(), readKnownData()]);
   const work = readWork(snapshot);
 
@@ -141,11 +184,18 @@ export async function getWork(id: string, reader: Reader): Promise<Tagged<Work>>
     throw new NotFoundError("There is no work");
   }
 
-  return toSavedWork(id, work, known);
+  return toWorkIn(id, work, known, language);
 }
 
-/** The work the site names by `slug`; a hidden work is not found for a visitor, as if there were none. */
-export async function getWorkBySlug(slug: string, reader: Reader): Promise<Tagged<Work>> {
+/**
+ * The work the site names by `slug`, with its texts in `language`; a hidden work is not found for a
+ * visitor, as if there were none.
+ */
+export async function getWorkBySlug(
+  slug: string,
+  reader: Reader,
+  language: Language = sourceLanguage,
+): Promise<Tagged<Work>> {
   const [{ docs }, known] = await Promise.all([
     worksCollection().where("slug", "==", slug).limit(1).get(),
     readKnownData(),
@@ -162,7 +212,7 @@ export async function getWorkBySlug(slug: string, reader: Reader): Promise<Tagge
     throw new NotFoundError("There is no work");
   }
 
-  return toSavedWork(snapshot.id, work, known);
+  return toWorkIn(snapshot.id, work, known, language);
 }
 
 /**

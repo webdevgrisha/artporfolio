@@ -21,7 +21,7 @@ vi.mock("#shared/firebase/firestore", () => ({
   }),
 }));
 
-import { getProjectsIntro } from "#modules/projects/intro/service";
+import { projectsIntro } from "#modules/projects/intro/resource";
 import { entityTag } from "#shared/http/etag";
 
 const text = "Проекты художницы.";
@@ -42,11 +42,11 @@ beforeEach(() => {
   translations.clear();
 });
 
-describe("getProjectsIntro", () => {
+describe("projectsIntro.get", () => {
   it("gives the saved text in the source language, with the tag a change sends in If-Match", async () => {
     translated({ en: "Projects of the artist." });
 
-    await expect(getProjectsIntro("ru")).resolves.toEqual({
+    await expect(projectsIntro.get("ru")).resolves.toEqual({
       data: { text },
       etag: entityTag({ text }),
     });
@@ -55,17 +55,17 @@ describe("getProjectsIntro", () => {
   it("gives the text in the language asked, else in English, else as saved", async () => {
     translated({ de: "Projekte der Künstlerin.", en: "Projects of the artist." });
 
-    expect((await getProjectsIntro("de")).data.text).toBe("Projekte der Künstlerin.");
-    expect((await getProjectsIntro("pl")).data.text).toBe("Projects of the artist.");
+    expect((await projectsIntro.get("de")).data.text).toBe("Projekte der Künstlerin.");
+    expect((await projectsIntro.get("pl")).data.text).toBe("Projects of the artist.");
 
     translations.clear();
 
-    expect((await getProjectsIntro("pl")).data.text).toBe(text);
+    expect((await projectsIntro.get("pl")).data.text).toBe(text);
   });
 
   it("gives an empty text before the first save", async () => {
     saved.fields = undefined;
 
-    expect((await getProjectsIntro("de")).data).toEqual({ text: "" });
+    expect((await projectsIntro.get("de")).data).toEqual({ text: "" });
   });
 });

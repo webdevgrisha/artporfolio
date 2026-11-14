@@ -10,5 +10,9 @@ export const projectsIntro = documentResource<ProjectsIntro>({
   document: () => firestore().doc("site/projectsIntro"),
   empty: { text: "" },
   schema: projectsIntroSchema,
-  translated: { resource: projectsIntroTranslations, texts: ({ text }) => ({ text }) },
+  translated: {
+    resource: projectsIntroTranslations,
+    texts: ({ text }) => ({ text }),
+    translate: ({ text }, textIn) => ({ text: textIn("text", text) }),
+  },
 });

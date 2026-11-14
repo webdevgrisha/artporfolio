@@ -3,6 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 /** The `gallerySections` collection: documents by id. Transactions write to it at once. */
 const sections = vi.hoisted(() => new Map<string, Record<string, unknown>>());
 
+/** The translations of each section by its resource; none by default. */
+const translations = vi.hoisted(() => new Map<string, Record<string, unknown>>());
+
+vi.mock("#shared/i18n/translated-text", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  readEachTranslations: async (resources: string[]) =>
+    resources.map((resource) => translations.get(resource) ?? {}),
+}));
 vi.mock("#shared/i18n/translation-requests", () => ({
   deleteTranslations: vi.fn(),
   requestTranslations: vi.fn(),
@@ -67,6 +75,7 @@ const posters = {
 const graphics = { title: "Графика", subsections: [] };
 
 beforeEach(() => {
+  translations.clear();
   sections.clear();
   sections.set(postersId, posters);
   sections.set(graphicsId, graphics);
@@ -79,7 +88,7 @@ describe("reading the sections", () => {
       { id: postersId, ...posters },
     ];
 
-    await expect(listSections()).resolves.toEqual({ data: list, etag: entityTag(list) });
+    await expect(listSections("ru")).resolves.toEqual({ data: list, etag: entityTag(list) });
   });
 
   it("sorts by the Russian alphabet, not by code points", async () => {
@@ -88,9 +97,35 @@ describe("reading the sections", () => {
     sections.set(graphicsId, { title: "Живопись", subsections: [] });
     sections.set(newId, { title: "Евро", subsections: [] });
 
-    const { data } = await listSections();
+    const { data } = await listSections("ru");
 
     expect(data.map(({ title }) => title)).toEqual(["Евро", "Ёлочные", "Живопись"]);
+  });
+
+  it("gives the titles in the language asked, else in English, else as saved", async () => {
+    const translation = (text: string, source: string) => ({ edited: false, source, text });
+
+    translations.set(`gallery-section-${postersId}`, {
+      de: {
+        title: translation("Plakate", "Постеры"),
+        [adsId]: translation("Werbung", "Рекламные"),
+      },
+      en: { [theatreId]: translation("Theatre", "Театральные") },
+    });
+
+    const { data } = await listSections("de");
+
+    expect(data).toEqual([
+      { id: graphicsId, ...graphics },
+      {
+        id: postersId,
+        title: "Plakate",
+        subsections: [
+          { id: adsId, title: "Werbung" },
+          { id: theatreId, title: "Theatre" },
+        ],
+      },
+    ]);
   });
 
   it("returns one section tagged by what is stored", async () => {

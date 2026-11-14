@@ -14,5 +14,10 @@ export const aboutText = documentResource<AboutText>({
   translated: {
     resource: aboutTextTranslations,
     texts: ({ about, biography, creation }) => ({ about, biography, creation }),
+    translate: ({ about, biography, creation }, textIn) => ({
+      about: textIn("about", about),
+      biography: textIn("biography", biography),
+      creation: textIn("creation", creation),
+    }),
   },
 });

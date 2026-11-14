@@ -8,7 +8,6 @@ import {
   readProjects,
   removeProject,
 } from "#modules/projects/controller";
-import { readProjectsIntro } from "#modules/projects/intro/controller";
 import { projectsIntro } from "#modules/projects/intro/resource";
 import { projectsIntroBodySchema } from "#modules/projects/intro/schema";
 import {
@@ -30,9 +29,7 @@ export const projectsRouter = Router();
 // project itself and creates it with PUT and If-None-Match: *, so repeating the request is safe.
 projectsRouter.get("/", validateQuery(languageQuerySchema), readProjects);
 
-// Registered before "/:id", which takes only UUIDs anyway. The text is read in a language, so its
-// own read comes before the shared router, whose read would ignore `?lang=`.
-projectsRouter.get("/intro", validateQuery(languageQuerySchema), readProjectsIntro);
+// Registered before "/:id", which takes only UUIDs anyway.
 projectsRouter.use("/intro", documentResourceRouter(projectsIntro, projectsIntroBodySchema));
 projectsRouter.get("/order", readOrder);
 projectsRouter.put(

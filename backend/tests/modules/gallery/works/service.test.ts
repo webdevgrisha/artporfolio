@@ -22,6 +22,15 @@ const uploads = vi.hoisted(() => ({
   publishUpload: vi.fn(),
 }));
 
+/** The translations of each work by its resource; none by default. */
+const translations = vi.hoisted(() => new Map<string, Record<string, unknown>>());
+
+vi.mock("#shared/i18n/translated-text", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  readEachTranslations: async (resources: string[]) =>
+    resources.map((resource) => translations.get(resource) ?? {}),
+  readTranslations: async (resource: string) => translations.get(resource) ?? {},
+}));
 vi.mock("#shared/i18n/translation-requests", () => ({
   deleteTranslations: vi.fn(),
   requestTranslations: vi.fn(),
@@ -261,6 +270,7 @@ async function readTag(id: string): Promise<string> {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  translations.clear();
   works.clear();
   sections.clear();
   sections.set(animalsId, { subsections: [{ id: birdsId, title: "Птицы" }], title: "Животные" });
@@ -800,6 +810,44 @@ describe("getWork", () => {
 
   it("returns 404 for a work that does not exist", async () => {
     await expect(getWork(newId, "admin")).rejects.toBeInstanceOf(NotFoundError);
+  });
+});
+
+describe("the texts of a work in the language of the page", () => {
+  const translation = (text: string) => ({ edited: false, source: "", text });
+
+  beforeEach(() => {
+    translations.set(`gallery-work-${elephantId}`, {
+      de: {
+        alt: translation("Altes Foto"),
+        description: translation("Öl."),
+        [processPhotoId]: translation("Skizze"),
+        title: translation("Elefant"),
+      },
+      en: { title: translation("Elephant") },
+    });
+  });
+
+  it("lists the titles and alt texts in the language asked, else in English, else as saved", async () => {
+    const german = (await listWorks("visitor", "de")).data.find(({ id }) => id === elephantId);
+    const polish = (await listWorks("visitor", "pl")).data.find(({ id }) => id === elephantId);
+
+    expect(german).toMatchObject({ photo: { alt: "Altes Foto" }, title: "Elefant" });
+    expect(polish).toMatchObject({ photo: { alt: "Старое фото" }, title: "Elephant" });
+  });
+
+  it("gives one work with its description and process photos in the language asked", async () => {
+    const { data } = await getWorkBySlug("slon", "visitor", "de");
+
+    expect(data).toMatchObject({ description: "Öl.", title: "Elefant" });
+    expect(data.processPhotos[0]?.alt).toBe("Skizze");
+  });
+
+  it("gives the admin the saved texts with the tag a change sends in If-Match", async () => {
+    const { data, etag } = await getWork(elephantId, "admin");
+
+    expect(data.title).toBe("Слон");
+    expect(etag).toBe(entityTag(data));
   });
 });
 

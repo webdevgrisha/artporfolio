@@ -7,5 +7,9 @@ export const galleryIntro = documentResource<GalleryIntro>({
   document: () => firestore().doc("site/galleryIntro"),
   empty: { text: "" },
   schema: galleryIntroSchema,
-  translated: { resource: "gallery-intro", texts: ({ text }) => ({ text }) },
+  translated: {
+    resource: "gallery-intro",
+    texts: ({ text }) => ({ text }),
+    translate: ({ text }, textIn) => ({ text: textIn("text", text) }),
+  },
 });
