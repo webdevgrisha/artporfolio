@@ -73,7 +73,10 @@ if (format === "set") {
           </ul>
         )
       }
-      <span class="arrow" aria-hidden="true"><ChevronIcon /></span>
+      <span class="arrow" aria-hidden="true">
+        <span class="pass leaving"><ChevronIcon /></span>
+        <span class="pass coming"><ChevronIcon /></span>
+      </span>
     </div>
   </div>
 </article>
@@ -191,16 +194,38 @@ if (format === "set") {
     outline-offset: var(--space-1);
   }
 
+  /*
+   * Two chevrons in one place, the box clipping them: under the pointer the one shown passes on
+   * forward and out, and the other comes in from behind to take its place. The arrow moves, but
+   * never out of the frame of the card. Forward is to the left in Arabic.
+   */
   .arrow {
-    display: flex;
+    --forward: 1;
+
+    display: grid;
     flex: none;
+    overflow: clip;
     font-size: var(--font-size-4);
   }
 
+  .arrow:dir(rtl) {
+    --forward: -1;
+  }
+
+  .pass {
+    display: flex;
+    grid-area: 1 / 1;
+    transition: translate var(--motion-duration-slow) var(--motion-easing-standard);
+  }
+
+  /* Past the box by half its width again, so the thin line does not show at its edge. */
+  .coming {
+    translate: calc(-150% * var(--forward)) 0;
+  }
+
   /*
-   * Under the pointer, as a link of the site: the title is underlined, the chevron grows into an
-   * arrow, and the work comes a little closer. The arrow does not lean forward, as the one of the
-   * newsletter does: its tip stays on the edge of the text, inside the frame of the card.
+   * Under the pointer, as a link of the site: the title is underlined, the chevron passes through,
+   * and the work comes a little closer.
    */
   .photo :global(img) {
     transition: scale var(--motion-duration-panel) var(--motion-easing-standard);
@@ -212,8 +237,12 @@ if (format === "set") {
       text-underline-offset: 0.2em;
     }
 
-    .card:hover .arrow {
-      --chevron-stem: 1;
+    .card:hover .leaving {
+      translate: calc(150% * var(--forward)) 0;
+    }
+
+    .card:hover .coming {
+      translate: 0 0;
     }
 
     .card:hover .photo :global(img) {
