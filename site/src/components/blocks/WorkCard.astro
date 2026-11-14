@@ -202,8 +202,13 @@ if (format === "set") {
     font-size: var(--font-size-4);
   }
 
-  /* The price a step larger than the text, as the mockups draw it; the price before stays small. */
+  /*
+   * The price a step larger than the text, and the price before the discount small under it, as
+   * the mockups draw them.
+   */
   .about :global(.price) {
+    flex-direction: column;
+    align-items: flex-start;
     font-size: var(--font-size-1);
   }
 
