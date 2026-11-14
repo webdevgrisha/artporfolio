@@ -97,6 +97,8 @@ if (format === "set") {
     padding: var(--padding);
     container-type: inline-size;
     border: var(--line-width) solid var(--color-line);
+    /* Its own layers: the cover rises over the text of the card, never over the header. */
+    isolation: isolate;
   }
 
   /*
