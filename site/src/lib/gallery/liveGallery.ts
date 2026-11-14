@@ -89,7 +89,12 @@ export function startLiveGallery(gallery: HTMLElement, status: HTMLElement): voi
     };
 
     if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      document.startViewTransition(replace);
+      // Each card is named by its work while the list changes (GalleryWorks): a work in both lists
+      // moves to its new place, the others fade out and in.
+      gallery.setAttribute("data-gallery-moving", "");
+      document
+        .startViewTransition(replace)
+        .finished.finally(() => gallery.removeAttribute("data-gallery-moving"));
     } else {
       replace();
     }

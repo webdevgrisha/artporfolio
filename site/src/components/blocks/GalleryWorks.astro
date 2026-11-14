@@ -96,6 +96,23 @@ const { hrefOf, language, next, previous, resetHref, works } = Astro.props;
     flex: 1;
   }
 
+  /*
+   * While the list changes without a new page (liveGallery), each card is named by its work: the
+   * browser moves a work that stays in the list to its new place, and fades out the works that
+   * leave it and in those that come. Named only then: a work keeps no name on the way to another
+   * page, which fades as a whole.
+   */
+  :global([data-gallery-moving]) .grid > li > :global(*) {
+    view-transition-name: var(--work-transition-name);
+    view-transition-class: gallery;
+  }
+
+  /* The parts of the gallery move as the cards do (see also the page of the gallery). */
+  :global(::view-transition-group(*.gallery)) {
+    animation-duration: var(--motion-duration-panel);
+    animation-timing-function: var(--motion-easing-standard);
+  }
+
   .empty {
     display: flex;
     flex-direction: column;

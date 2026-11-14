@@ -285,6 +285,21 @@ const workPath = (work: WorkSummary) => localizedPath(language, `${path}/${work.
     grid-column: 1 / -1;
   }
 
+  /*
+   * While the list changes (liveGallery), the bar and the filters each move as a whole, as the
+   * cards do (GalleryWorks): when the values chosen push the filters down, they slide there rather
+   * than show twice, the old place fading over the new one.
+   */
+  .gallery[data-gallery-moving] .bar {
+    view-transition-name: gallery-bar;
+    view-transition-class: gallery;
+  }
+
+  .gallery[data-gallery-moving] .panel {
+    view-transition-name: gallery-filters;
+    view-transition-class: gallery;
+  }
+
   .gallery[data-gallery-live]:not([data-filters-open]) .panel {
     display: none;
   }
