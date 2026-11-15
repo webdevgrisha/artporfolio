@@ -46,8 +46,8 @@ const ratio = photo.width / photo.height;
 const materials = materialIds.flatMap((id) => materialTitles.get(id) ?? []);
 const medium = materials.length > 0 ? formatMaterials(materials, tag) : null;
 
-/** «80 × 60 см · 2024»: the year in the digits of the language, without the grouping of a number. */
-const sizeAndYear = `${formatSize(size, "centimeter", tag)} · ${new Intl.NumberFormat(tag, { useGrouping: false }).format(year)}`;
+/** The year in the digits of the language, without the grouping of a number: «2024», not «2 024». */
+const yearText = new Intl.NumberFormat(tag, { useGrouping: false }).format(year);
 
 /**
  * Whether the work is sold or reserved: it can no longer be bought, the first thing to know of it,
@@ -84,7 +84,10 @@ if (format === "set") {
     <div class="details">
       <div class="label">
         {medium && <p class="medium" dir="auto">{medium}</p>}
-        <p class="size">{sizeAndYear}</p>
+        <p class="number">{formatSize(size, "centimeter", tag)}</p>
+        <p class="number">
+          <time datetime={String(year)}>{yearText}</time>
+        </p>
       </div>
       {isOnSale && price && <Price class="price" language={language} price={price} />}
     </div>
@@ -278,8 +281,8 @@ if (format === "set") {
   }
 
   /*
-   * The label of a museum, small and quiet under the title: what the work is made of, then how
-   * large it is, whether it suits a wall, and its year. Its lines close together, read as one.
+   * The label of a museum, small and quiet under the title, a line for each: what the work is made
+   * of, how large it is, whether it suits a wall, and its year. Its lines close together, read as one.
    */
   .label {
     display: flex;
@@ -299,8 +302,8 @@ if (format === "set") {
     line-clamp: 2;
   }
 
-  /* Digits as wide as one another, so the sizes of the cards line up. */
-  .size {
+  /* Digits as wide as one another, so the sizes and the years of the cards line up. */
+  .number {
     margin: 0;
     font-variant-numeric: tabular-nums;
   }
