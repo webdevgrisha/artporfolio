@@ -1,6 +1,7 @@
 ---
 /**
- * What the menu of the site holds: the switches of the page at the top, the pages large, the ways
+ * What the menu of the site holds: the switches of the page at the top (the home page keeps only
+ * the language and the theme: it shows no prices or sizes), the pages large, the ways
  * to reach the artist, the name of the artist and the year, as in the mockups. The year stands
  * alone: the sign of copyright is the footer's.
  *
@@ -27,7 +28,7 @@ import { menu } from "@/lib/site/menu";
 import { longestWordLength } from "@/lib/text/longestWord";
 
 interface Props {
-  /** The codes of the currencies in use, for the switch of currencies. */
+  /** The codes of the currencies in use, for the switch of currencies; unused on the home page. */
   currencies: string[];
   /** The heroes of the pages by their id: each fills the plate of its page under the pointer. */
   heroes: Record<string, Image>;
@@ -58,8 +59,14 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
 <Container class="panel" data-place={place}>
   <div class="top">
     <div class="settings">
-      <CurrencySwitch currencies={currencies} id="menu-currency" language={language} />
-      <UnitSwitch id="menu-unit" language={language} />
+      {
+        place === "dialog" && (
+          <>
+            <CurrencySwitch currencies={currencies} id="menu-currency" language={language} />
+            <UnitSwitch id="menu-unit" language={language} />
+          </>
+        )
+      }
       {path !== undefined && <LanguageSwitch id="menu-language" language={language} path={path} />}
       <ThemeToggle id="menu-theme" language={language} />
     </div>
