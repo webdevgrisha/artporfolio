@@ -191,24 +191,14 @@ const searchData = jsonLd(
 
 <script>
   /*
-   * Back to the list the visitor came from, never to the hero of the gallery. Straight from the
-   * gallery, the link steps back in the history, as the button of the browser does: the list comes
-   * back where it was, with its filters and its page, and the work shrinks back into its card.
-   * Otherwise it opens the gallery at its works (its address), with the filters the visitor came
-   * with if they came from the gallery in a new tab.
+   * Back to the list the visitor came from, never to the hero of the gallery. From the gallery,
+   * straight or through works opened under other works, the link steps back in the history to it,
+   * as the button of the browser does: the list comes back where it was, with its filters and its
+   * page, and the work shrinks back into its card. Otherwise it opens the gallery at its works
+   * (its address), with the filters the visitor came with if they came from the gallery in a new
+   * tab.
    */
   const back = document.querySelector<HTMLAnchorElement>("[data-back-to-gallery]");
-
-  /** The page before this one in the history of the tab, or null when none or it is unknown. */
-  function previousPage(): string | null {
-    if ("navigation" in window) {
-      const index = navigation.currentEntry?.index ?? 0;
-
-      return index > 0 ? (navigation.entries()[index - 1]?.url ?? null) : null;
-    }
-
-    return history.length > 1 && document.referrer !== "" ? document.referrer : null;
-  }
 
   /** Whether `address` is the gallery this page leads back to, filtered or not. */
   function isGallery(address: string, link: HTMLAnchorElement): boolean {
@@ -217,10 +207,41 @@ const searchData = jsonLd(
     return url.origin === location.origin && url.pathname === link.pathname;
   }
 
-  if (back) {
-    const previous = previousPage();
+  /** Whether `address` is the page of a work of that gallery. */
+  function isWork(address: string, link: HTMLAnchorElement): boolean {
+    const url = new URL(address);
 
-    if (previous !== null && isGallery(previous, back)) {
+    return url.origin === location.origin && url.pathname.startsWith(`${link.pathname}/`);
+  }
+
+  /**
+   * How to step back to the gallery the visitor came from, through the pages of works they opened
+   * after it, or null when they did not come from it in this tab or it is unknown.
+   */
+  function stepBackToGallery(link: HTMLAnchorElement): (() => void) | null {
+    if ("navigation" in window) {
+      const entries = navigation.entries();
+
+      for (let index = (navigation.currentEntry?.index ?? 0) - 1; index >= 0; index -= 1) {
+        const { key, url } = entries[index] ?? {};
+
+        if (key === undefined || !url) return null;
+        if (isGallery(url, link)) return () => void navigation.traverseTo(key);
+        if (!isWork(url, link)) return null;
+      }
+
+      return null;
+    }
+
+    return history.length > 1 && document.referrer !== "" && isGallery(document.referrer, link)
+      ? () => history.back()
+      : null;
+  }
+
+  if (back) {
+    const stepBack = stepBackToGallery(back);
+
+    if (stepBack) {
       back.addEventListener("click", (event) => {
         // A click that opens a new tab or window keeps the link.
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -228,7 +249,7 @@ const searchData = jsonLd(
         }
 
         event.preventDefault();
-        history.back();
+        stepBack();
       });
     } else if (document.referrer !== "" && isGallery(document.referrer, back)) {
       const from = new URL(document.referrer);
