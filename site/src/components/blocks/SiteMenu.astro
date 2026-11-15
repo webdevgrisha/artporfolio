@@ -189,6 +189,20 @@ const { currencies, heroes, id, language, links, path } = Astro.props;
     white-space: nowrap;
   }
 
+  /*
+   * On a phone only the cross, as in the mockup: the row is the switches', and a cross needs no
+   * word there. The word still names the button for screen readers.
+   */
+  @media (width < 48rem) {
+    .close-text {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
   @media (hover: hover) {
     .close:hover {
       opacity: 0.6;
