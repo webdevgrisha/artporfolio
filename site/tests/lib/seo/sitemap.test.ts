@@ -13,7 +13,7 @@ describe("buildSitemap", () => {
 
   it("names the other languages of each page", () => {
     expect(sitemap).toContain(
-      '<xhtml:link rel="alternate" hreflang="ar" href="https://example.com/ar/"/>',
+      '<xhtml:link rel="alternate" hreflang="ar" href="https://example.com/ar"/>',
     );
   });
 });

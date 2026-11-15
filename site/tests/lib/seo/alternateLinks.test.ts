@@ -16,7 +16,7 @@ describe("alternateLinks", () => {
 
   it("sends a visitor of another language to English", () => {
     expect(alternateLinks("/", siteUrl)).toContainEqual({
-      href: "https://example.com/en/",
+      href: "https://example.com/en",
       hreflang: "x-default",
     });
   });

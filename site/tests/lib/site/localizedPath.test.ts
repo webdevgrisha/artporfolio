@@ -4,7 +4,7 @@ import { localizedPath } from "@/lib/site/localizedPath";
 
 describe("localizedPath", () => {
   it("puts the home page at the root of its language", () => {
-    expect(localizedPath("pl", "/")).toBe("/pl/");
+    expect(localizedPath("pl", "/")).toBe("/pl");
   });
 
   it("puts another page under its language", () => {
