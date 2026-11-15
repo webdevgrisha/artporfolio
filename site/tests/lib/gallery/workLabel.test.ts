@@ -56,7 +56,7 @@ describe("workLabel", () => {
     const status = (saleStatus: "available" | "reserved" | "sold" | "notForSale") =>
       workLabel(workFixture({ saleStatus }), materialTitles, "en").status;
 
-    expect(status("sold")).toBe("Sold");
+    expect(status("sold")).toBe("Sold out");
     expect(status("reserved")).toBe("Reserved");
     expect(status("available")).toBeNull();
     expect(status("notForSale")).toBeNull();
