@@ -57,19 +57,23 @@ export function startLiveGallery(gallery: HTMLElement, status: HTMLElement): voi
       return;
     }
 
-    const opened = new Set(
-      [...gallery.querySelectorAll<HTMLDetailsElement>("details[data-facet][open]")].map(
-        (facet) => facet.dataset.facet,
-      ),
-    );
-
-    // The filters the visitor opened stay open: opened before they are in the page, so they are
-    // there at once rather than slide open again (GalleryFilters).
-    for (const facet of fresh.querySelectorAll<HTMLDetailsElement>("details[data-facet]")) {
-      if (opened.has(facet.dataset.facet)) facet.open = true;
-    }
-
     const replace = () => {
+      // A later choice came while this one waited to be drawn: the gallery, its address and its
+      // state of loading are that choice's. A skipped view transition still calls this.
+      if (signal.aborted) return;
+
+      const opened = new Set(
+        [...gallery.querySelectorAll<HTMLDetailsElement>("details[data-facet][open]")].map(
+          (facet) => facet.dataset.facet,
+        ),
+      );
+
+      // The filters the visitor opened stay open, as they are now: opened before they are in the
+      // page, so they are there at once rather than slide open again (GalleryFilters).
+      for (const facet of fresh.querySelectorAll<HTMLDetailsElement>("details[data-facet]")) {
+        if (opened.has(facet.dataset.facet)) facet.open = true;
+      }
+
       gallery.replaceChildren(...fresh.childNodes);
       gallery.removeAttribute("aria-busy");
 
