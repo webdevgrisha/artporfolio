@@ -154,6 +154,9 @@ const { chosen, found, language, open, orders, panelId, resetHref, sort } = Astr
     background: none;
     border: 0;
     transition: opacity var(--motion-duration-slow) var(--motion-easing-standard);
+    /* In a layer of its own all the time: Safari makes one only while the fade runs, and the
+       letters shift by a fraction of a pixel as it starts and ends. */
+    will-change: opacity;
   }
 
   /* With the panel open, the sliders of the icon are pushed across (FiltersIcon). */
