@@ -22,6 +22,7 @@ import {
   workFormats,
   worksSchema,
 } from "@/lib/api/gallery";
+import { getEveryPage } from "@/lib/api/getEveryPage";
 import { getJson } from "@/lib/api/getJson";
 import { type FacetValue, facetOptions } from "@/lib/gallery/facetOptions";
 import { filterableWorks } from "@/lib/gallery/filterableWorks";
@@ -64,10 +65,10 @@ if (parsed === null) {
 
 const query: GalleryQuery = parsed;
 
-const [intro, { works }, { sections }, { materials }, { colors }, { palettes }] =
+const [intro, works, { sections }, { materials }, { colors }, { palettes }] =
   await Promise.all([
     getJson("gallery/intro", galleryIntroSchema, { language }),
-    getJson("gallery/works", worksSchema, { language }),
+    getEveryPage("gallery/works", worksSchema, (page) => page.works, { language }),
     getJson("gallery/sections", sectionsSchema, { language }),
     getJson("gallery/materials", materialsSchema, { language }),
     getJson("gallery/colors", colorsSchema, { language }),

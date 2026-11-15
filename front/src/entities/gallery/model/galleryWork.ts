@@ -135,7 +135,10 @@ const galleryWorkSummarySchema = galleryWorkSchema.omit({
 
 export type GalleryWorkSummary = z.infer<typeof galleryWorkSummarySchema>;
 
+/** A page of the list of works. */
 export const galleryWorksResponseSchema = z.object({
   /** In the order the site shows them: the latest first. */
   works: z.array(galleryWorkSummarySchema),
+  /** The works on every page. */
+  total: z.number().int().nonnegative(),
 });

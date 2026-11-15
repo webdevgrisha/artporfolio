@@ -62,9 +62,11 @@ const workSummarySchema = z.object({
   price: priceSchema.nullable(),
 });
 
-/** The published works as `GET /api/gallery/works` returns them, the latest first. */
+/** A page of the published works as `GET /api/gallery/works` returns it, the latest first. */
 export const worksSchema = z.object({
   works: z.array(workSummarySchema),
+  /** The works that pass the filters asked for, on every page. */
+  total: z.number().int().nonnegative(),
 });
 
 /** One work as `GET /api/gallery/works/by-slug/:slug` returns it. */

@@ -27,6 +27,7 @@ import {
   workSchema,
   worksSchema,
 } from "@/lib/api/gallery";
+import { getEveryPage } from "@/lib/api/getEveryPage";
 import { getJson } from "@/lib/api/getJson";
 import { galleryAnchor } from "@/lib/gallery/galleryAnchor";
 import { relatedWorks } from "@/lib/gallery/relatedWorks";
@@ -63,9 +64,9 @@ async function loadWork(): Promise<Work | null> {
   }
 }
 
-const [work, { works }, { sections }, { materials }, { collections }, links] = await Promise.all([
+const [work, works, { sections }, { materials }, { collections }, links] = await Promise.all([
   loadWork(),
-  getJson("gallery/works", worksSchema, { language }),
+  getEveryPage("gallery/works", worksSchema, (page) => page.works, { language }),
   getJson("gallery/sections", sectionsSchema, { language }),
   getJson("gallery/materials", materialsSchema, { language }),
   getJson("gallery/collections", collectionsSchema, { language }),

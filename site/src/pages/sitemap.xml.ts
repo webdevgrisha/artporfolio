@@ -2,7 +2,7 @@ import { SITE_URL } from "astro:env/server";
 import type { APIRoute } from "astro";
 
 import { worksSchema } from "@/lib/api/gallery";
-import { getJson } from "@/lib/api/getJson";
+import { getEveryPage } from "@/lib/api/getEveryPage";
 import { defaultLanguage } from "@/lib/i18n/languages";
 import { buildSitemap } from "@/lib/seo/sitemap";
 import { pagePaths } from "@/lib/site/pagePaths";
@@ -13,7 +13,9 @@ import { pagePaths } from "@/lib/site/pagePaths";
  * leave the works out: a crawler tries again later and keeps the last good one meanwhile.
  */
 export const GET: APIRoute = async () => {
-  const { works } = await getJson("gallery/works", worksSchema, { language: defaultLanguage });
+  const works = await getEveryPage("gallery/works", worksSchema, (page) => page.works, {
+    language: defaultLanguage,
+  });
   const workPaths = works.map(({ slug }) => `/gallery/${slug}`);
 
   return new Response(buildSitemap([...pagePaths, ...workPaths], SITE_URL), {
