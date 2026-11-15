@@ -7,7 +7,7 @@
  */
 import { SITE_URL } from "astro:env/server";
 
-import GalleryWorks from "@/components/blocks/GalleryWorks.astro";
+import RelatedWorks from "@/components/blocks/RelatedWorks.astro";
 import TextSection from "@/components/blocks/TextSection.astro";
 import WorkOverview from "@/components/blocks/WorkOverview.astro";
 import BackToTop from "@/components/ui/BackToTop.astro";
@@ -78,8 +78,8 @@ function paragraphsOf(source: string): string[] {
 
 const materialTitles = new Map(materials.map(({ id, title }) => [id, title]));
 const label = workLabel(work, materialTitles, language);
-/** How many works lead on from the bottom of the page: a row of the gallery on a laptop. */
-const relatedCount = 4;
+/** How many works lead on from the bottom of the page: two rows of a laptop to swipe through. */
+const relatedCount = 8;
 const related = relatedWorks(work, works, sections, relatedCount);
 const workPath = ({ slug: other }: WorkSummary) => localizedPath(language, `${galleryPath}/${other}`);
 const about = paragraphsOf(work.description);
@@ -153,13 +153,12 @@ const description = summary(work.description);
     {
       related.length > 0 && (
         <TextSection heading={t(language, "work.more")} id="more" paragraphs={[]}>
-          <GalleryWorks
+          <RelatedWorks
             hrefOf={workPath}
             language={language}
             materialTitles={materialTitles}
-            next={null}
-            previous={null}
-            resetHref={null}
+            next={t(language, "carousel.next")}
+            previous={t(language, "carousel.previous")}
             works={related}
           />
         </TextSection>

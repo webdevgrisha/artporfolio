@@ -14,6 +14,7 @@ const image = {
 export function workFixture(changes: Partial<WorkSummary> = {}): WorkSummary {
   return {
     city: "",
+    collectionId: null,
     colorIds: [],
     country: null,
     format: "single",

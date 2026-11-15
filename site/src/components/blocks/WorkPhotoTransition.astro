@@ -1,0 +1,45 @@
+---
+/**
+ * The work a visitor opens grows from its card into its place on its page, and shrinks back into
+ * its card when they come back: on the way out of a list of cards and on the way back in, the
+ * photo of its card alone has the name of the photo on the page of a work (WorkOverview), for the
+ * time of the change. Under a work's own page, whose photo has that name already, its photo gives
+ * the name up for that time: a name twice on a page cancels the change.
+ *
+ * Inline, before the cards, so it listens before the page is first shown, as the way back needs:
+ * a bundled script runs too late. One on a page: the gallery or the works under a work. Where the
+ * browser carries nothing from page to page, the pages change as they always did.
+ */
+---
+
+<script is:inline>
+  (() => {
+    const photoOf = (url) => {
+      const { pathname } = new URL(url);
+      const link = [...document.querySelectorAll("[data-work-link]")].find(
+        (candidate) => candidate.pathname === pathname,
+      );
+
+      return link?.closest("[data-work-card]")?.querySelector("[data-card-photo]") ?? null;
+    };
+    const name = (url, transition) => {
+      const photo = url && transition ? photoOf(url) : null;
+
+      if (!photo) return;
+
+      const pagePhoto = document.querySelector("[data-page-photo]");
+
+      if (pagePhoto) pagePhoto.style.viewTransitionName = "none";
+      photo.style.viewTransitionName = "work-photo";
+      transition.finished.finally(() => {
+        photo.style.viewTransitionName = "";
+        if (pagePhoto) pagePhoto.style.viewTransitionName = "";
+      });
+    };
+
+    addEventListener("pageswap", (event) => name(event.activation?.entry.url, event.viewTransition));
+    addEventListener("pagereveal", (event) =>
+      name(window.navigation?.activation?.from?.url, event.viewTransition),
+    );
+  })();
+</script>

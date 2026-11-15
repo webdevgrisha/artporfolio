@@ -52,6 +52,8 @@ const workSummarySchema = z.object({
   materialIds: z.array(z.string()),
   colorIds: z.array(z.string()),
   paletteIds: z.array(z.string()),
+  /** The collection, or series, the work was painted for, or null for a work on its own. */
+  collectionId: z.string().nullable(),
   format: z.enum(workFormats),
   /** How many works a set has; null for any other format. */
   partCount: z.number().int().nullable(),

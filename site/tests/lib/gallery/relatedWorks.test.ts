@@ -26,6 +26,21 @@ describe("relatedWorks", () => {
     expect(ids(4)).toEqual(["lion", "frog", "elephant", "latest"]);
   });
 
+  it("puts the works of its collection first, and those on sale before those that are not", () => {
+    const series = workFixture({ ...work, collectionId: "series" });
+    const others = [
+      workFixture({ id: "sold", sectionIds: ["cats"], saleStatus: "sold" }),
+      workFixture({ id: "available", sectionIds: ["cats"] }),
+      workFixture({ collectionId: "series", id: "sibling", sectionIds: [] }),
+    ];
+
+    expect(relatedWorks(series, others, sections, 3).map(({ id }) => id)).toEqual([
+      "sibling",
+      "available",
+      "sold",
+    ]);
+  });
+
   it("leaves the work itself out and gives as many as asked", () => {
     expect(ids(2)).toEqual(["lion", "frog"]);
     expect(ids(10)).not.toContain("tiger");
