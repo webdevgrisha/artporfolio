@@ -72,7 +72,16 @@ const wallViewId = "wall-view";
   </div>
   <div class="details">
     <p class="heading">{heading}</p>
-    {status && <p class="mark status">{status}</p>}
+    {
+      (status || formatMarks.length > 0) && (
+        <ul class="marks">
+          {status && <li class="mark status">{status}</li>}
+          {formatMarks.map(({ text }) => (
+            <li class="mark">{text}</li>
+          ))}
+        </ul>
+      )
+    }
     <div class="summary">
       {collection && <p class="collection" dir="auto">{collection}</p>}
       <h1 class="title" dir="auto" id="work-title">{title}</h1>
@@ -92,17 +101,10 @@ const wallViewId = "wall-view";
       </button>
     </div>
     {
-      (isOnSale || formatMarks.length > 0) && (
+      isOnSale && (price || ask) && (
         <div class="purchase">
-          {isOnSale && price && <Price class="price" language={language} price={price} showPercent />}
-          {formatMarks.length > 0 && (
-            <ul class="marks">
-              {formatMarks.map(({ text }) => (
-                <li class="mark">{text}</li>
-              ))}
-            </ul>
-          )}
-          {isOnSale && ask && (
+          {price && <Price class="price" language={language} price={price} showPercent />}
+          {ask && (
             <FramedButton as="a" class="ask" href={ask.href}>
               {ask.text}
               <span aria-hidden="true" class="plate">
@@ -296,7 +298,7 @@ const wallViewId = "wall-view";
     }
   }
 
-  /* The price, its marks and the button close together, as one thing. */
+  /* The price and the button close together, as one thing. */
   .purchase {
     display: flex;
     flex-direction: column;
@@ -328,10 +330,8 @@ const wallViewId = "wall-view";
     border: var(--line-width) solid currentColor;
   }
 
-  /* Filled, over the title, as on its card: the frame takes the width of its word. */
+  /* Filled, as on its card, first in the row over the title. */
   .mark.status {
-    align-self: flex-start;
-    margin: 0;
     color: var(--color-surface);
     background: var(--color-text);
     border-color: var(--color-text);
