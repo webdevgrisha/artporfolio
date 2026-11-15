@@ -43,13 +43,20 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
 );
 ---
 
-<article class="card" style={`--work-transition-name: work-${work.id}; --photo-ratio: ${ratio}`}>
-  <Picture alt={photo.alt} class="photo" image={photo} priority={priority} sizes={sizes} />
+<article class="card" data-work-card style={`--work-transition-name: work-${work.id}; --photo-ratio: ${ratio}`}>
+  <Picture
+    alt={photo.alt}
+    class="photo"
+    data-card-photo
+    image={photo}
+    priority={priority}
+    sizes={sizes}
+  />
   <div class="text">
     <div class="heading">
       {status && <p class="mark status">{status}</p>}
       <h3 class="title" dir="auto">
-        <a class="link" href={href}>{title}</a>
+        <a class="link" data-work-link href={href}>{title}</a>
       </h3>
     </div>
     <div class="details">

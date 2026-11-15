@@ -151,6 +151,11 @@ const { isOnSale, marks, medium, size, status, year } = label;
     view-transition-name: work-photo;
   }
 
+  :global(::view-transition-group(work-photo)) {
+    animation-duration: var(--motion-duration-panel);
+    animation-timing-function: var(--motion-easing-standard);
+  }
+
   /* Its parts down the column; the way to buy it at the foot, level with the foot of the work. */
   .details {
     display: flex;
