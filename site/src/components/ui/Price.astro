@@ -1,7 +1,8 @@
 ---
 /**
- * The price of a work: what the visitor pays, and before it, struck out, the price before the
- * discount, as in the mockup. The page shows it in the currency the prices are set in; the script
+ * The price of a work: what the visitor pays, and after it, struck out, the price before the
+ * discount, as in the mockup, with the percent taken off when `showPercent` asks for it, as the
+ * page of a work shows it. The page shows it in the currency the prices are set in; the script
  * changes it to the currency the visitor picked (CurrencySwitch), here and as they pick another.
  */
 import type { WorkPrice } from "@/lib/api/gallery";
@@ -16,9 +17,11 @@ interface Props {
   class?: string;
   language: Language;
   price: WorkPrice;
+  /** Whether the percent of the discount follows the price before it: «(−20%)». */
+  showPercent?: boolean;
 }
 
-const { class: className, language, price } = Astro.props;
+const { class: className, language, price, showPercent = false } = Astro.props;
 const tag = languageTag(language);
 const discounted = price.discountPercent !== null;
 // The amounts in every currency, the one the prices are set in too.
@@ -38,10 +41,18 @@ const amounts = {
   </span>
   {
     discounted && (
-      <s class="original">
-        <VisuallyHidden>{t(language, "price.before")}</VisuallyHidden>
-        <span data-amount="amount">{formatPrice(price.amount, price.currency, tag)}</span>
-      </s>
+      <span class="before">
+        <s class="original">
+          <VisuallyHidden>{t(language, "price.before")}</VisuallyHidden>
+          <span data-amount="amount">{formatPrice(price.amount, price.currency, tag)}</span>
+        </s>
+        {showPercent && (
+          <>
+            {" "}
+            <span class="percent">(−{price.discountPercent}%)</span>
+          </>
+        )}
+      </span>
     )
   }
 </p>
@@ -94,8 +105,15 @@ const amounts = {
     color: var(--color-sale);
   }
 
-  .original {
+  .before {
     font-size: var(--font-size-small);
+  }
+
+  .original {
     color: var(--color-text-muted);
+  }
+
+  .percent {
+    color: var(--color-sale);
   }
 </style>
