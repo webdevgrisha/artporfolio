@@ -429,20 +429,27 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
   }
 
   /*
-   * The ways to reach the artist: the icons of the networks, then the address, which on a phone
-   * goes under them rather than break.
+   * The ways to reach the artist: the icons of the networks, and the address on a line of its own
+   * under them, as in the mockup of a tablet. In the middle on a phone, at the start of the column
+   * from a tablet on.
    */
   .contacts {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     grid-area: contacts;
-    gap: 0 var(--layout-space-4);
+    gap: var(--space-2);
     align-items: center;
-    justify-content: center;
   }
 
+  /*
+   * The icons large, as in the mockups, a step of the type scale that grows with the screen: an
+   * icon draws at 1.25 times its text, about 30px on a phone and 34px on a tablet. Their frames for
+   * a finger stand side by side, so the icons are as close as in the mockups.
+   */
   .networks {
     --icon-size: 1.25em;
+
+    font-size: var(--font-size-2);
   }
 
   /*
@@ -451,7 +458,7 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
    */
   @media (width >= 48rem) {
     .contacts {
-      justify-content: start;
+      align-items: start;
     }
 
     .networks {
