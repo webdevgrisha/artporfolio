@@ -90,13 +90,12 @@ const fullTitle = title ? `${title} — ${siteName}` : siteName;
 const noHeroes: Record<string, Image> = {};
 
 // What the hero, the menu, the header and the footer show of the API, asked for together: the
-// links of the artist (menu and footer), the currencies of the switch of the header (the home page
-// has none), and the heroes of the pages.
+// links of the artist (menu and footer), the currencies of the switch, and the heroes of the pages.
 const [links, currencies, heroes] = frame === "none"
   ? [undefined, [], noHeroes]
   : await Promise.all([
       pageLinks ?? loadContactLinks(language),
-      frame === "page" ? availableCurrencies(language) : [],
+      availableCurrencies(language),
       pageHeroes(language),
     ]);
 
