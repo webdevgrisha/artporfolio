@@ -1,12 +1,12 @@
 import { lineShifts } from "@/lib/gallery/lineShifts";
 
 /** The lines of a card, in their order, as WorkCard marks them with `data-card-line`. */
-const lineNames = ["title", "medium", "size", "year", "price"] as const;
+const lineNames = ["title", "medium", "size", "year", "price", "marks"] as const;
 
 /**
  * Brings the same line of the cards of each row of `grid` to the same height (lineShifts): a title
- * of two lines moves the materials, sizes, years and prices of its whole row down with its own,
- * and the prices stand level. Each card is measured from its own top, so a card risen under the
+ * of two lines moves the materials, sizes, years, prices and marks of its whole row down with its
+ * own, and the prices stand level. Each card is measured from its own top, so a card risen under the
  * pointer is measured as the others. A card alone in its row, as on a phone, keeps its lines.
  */
 export function alignCardLines(grid: HTMLElement): void {

@@ -1,9 +1,9 @@
 ---
 /**
  * A work in the gallery, in a frame as in the mockups: its photo, under it its title, then as the
- * label beside a work in a museum what it is made of, its size and its year, then on one line its
- * price, or in its place whether it is sold or reserved, and its marks, and at the foot of the card
- * the arrow to its page. Every card has the same lines, so those of a row stand level
+ * label beside a work in a museum what it is made of, its size and its year, then its price, under
+ * it on a line of their own its marks, whether it is sold or reserved first, and at the foot of the
+ * card the arrow to its page. Every card has the same lines, so those of a row stand level
  * (fitGalleryRows).
  * The whole card leads to the page: the link is the title, stretched over the card, so a screen
  * reader reads the title alone as the link.
@@ -38,7 +38,7 @@ interface Props {
 const { href, language, materialTitles, priority = false, sizes, work } = Astro.props;
 const { photo, price, title, year } = work;
 const ratio = photo.width / photo.height;
-// The status stands where the price would, the marks beside either.
+// The status leads the marks, on their line under the price.
 const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
   work,
   materialTitles,
@@ -68,18 +68,20 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
         </p>
       </div>
       {
-        ((isOnSale && price) || status || marks.length > 0) && (
-          <div class="offer" data-card-line="price">
-            {isOnSale && price && <Price class="price" language={language} price={price} />}
-            {status && <p class="mark status">{status}</p>}
-            {marks.length > 0 && (
-              <ul class="marks">
-                {marks.map(({ kind, text }) => (
-                  <li class:list={["mark", kind]}>{text}</li>
-                ))}
-              </ul>
-            )}
+        isOnSale && price && (
+          <div data-card-line="price">
+            <Price class="price" language={language} price={price} />
           </div>
+        )
+      }
+      {
+        (status || marks.length > 0) && (
+          <ul class="marks" data-card-line="marks">
+            {status && <li class="mark status">{status}</li>}
+            {marks.map(({ kind, text }) => (
+              <li class:list={["mark", kind]}>{text}</li>
+            ))}
+          </ul>
         )
       }
     </div>
@@ -130,8 +132,8 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
   }
 
   /*
-   * The title across the whole card, so a long word has all its width; under it the label and the
-   * price, and beside these the arrow, at the foot of the card: as in the mockups, the arrow takes
+   * The title across the whole card, so a long word has all its width; under it the label, the
+   * price and the marks, and beside these the arrow, at the foot of the card: as in the mockups, the arrow takes
    * no line of its own.
    */
   .text {
@@ -145,18 +147,7 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
     gap: var(--space-2) var(--space-4);
   }
 
-  /*
-   * The price, or whether the work is sold, and its marks on one line, which wraps in a narrow
-   * card; the marks in the middle of the height of the price.
-   */
-  .offer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-3);
-    align-items: center;
-  }
-
-  /* Small capitals in frames, as in the mockups: the status filled, the others drawn. */
+  /* Small capitals in frames, as in the mockups, on one line: the status filled, the others drawn. */
   .marks {
     display: flex;
     flex-wrap: wrap;
@@ -175,9 +166,7 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
     border: var(--line-width) solid currentColor;
   }
 
-  /* Filled, in the place of the price. */
   .mark.status {
-    margin: 0;
     color: var(--color-surface);
     background: var(--color-text);
     border-color: var(--color-text);

@@ -1,6 +1,6 @@
 /**
  * How far to move down each line of each card of a row, so the same line of every card starts at
- * the same height: the titles together, then the materials, the sizes, the years and the prices.
+ * the same height: the titles together, then the materials, the sizes, the years, the prices and the marks.
  *
  * `tops` gives, for each card, where each of its lines starts below the top of the card, in the
  * same order for all, or null for a line the card lacks (a work with no material known). Moving a
