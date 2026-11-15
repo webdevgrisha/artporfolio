@@ -103,7 +103,7 @@ describe("reading the collections", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("ETag")).toBe(etag);
     await expect(response.json()).resolves.toEqual({ collections: [collection] });
-    expect(service.listCollections).toHaveBeenCalledWith("visitor");
+    expect(service.listCollections).toHaveBeenCalledWith("visitor", "ru");
     expect(response.headers.get("Vary")).toBe("Cookie");
     expect(response.headers.get("Cache-Control")).toBeNull();
     expect(auth.verifySession).not.toHaveBeenCalled();
@@ -113,7 +113,7 @@ describe("reading the collections", () => {
     const response = await send("GET", "", { Cookie: adminSessionCookie });
 
     expect(response.status).toBe(200);
-    expect(service.listCollections).toHaveBeenCalledWith("admin");
+    expect(service.listCollections).toHaveBeenCalledWith("admin", "ru");
     expect(response.headers.get("Vary")).toBe("Cookie");
     expect(response.headers.get("Cache-Control")).toBe("private, no-cache");
   });
@@ -127,13 +127,21 @@ describe("reading the collections", () => {
     expect(service.getCollection).not.toHaveBeenCalled();
   });
 
+  it("reads the texts in the language asked, and refuses one the site does not have", async () => {
+    expect((await send("GET", "?lang=de")).status).toBe(200);
+    expect(service.listCollections).toHaveBeenCalledWith("visitor", "de");
+    expect((await send("GET", `/${id}?lang=de`)).status).toBe(200);
+    expect(service.getCollection).toHaveBeenCalledWith(id, "visitor", "de");
+    expect((await send("GET", "?lang=xx")).status).toBe(400);
+  });
+
   it("returns one collection with its ETag", async () => {
     const response = await send("GET", `/${id}`);
 
     expect(response.status).toBe(200);
     expect(response.headers.get("ETag")).toBe(etag);
     await expect(response.json()).resolves.toEqual(collection);
-    expect(service.getCollection).toHaveBeenCalledWith(id, "visitor");
+    expect(service.getCollection).toHaveBeenCalledWith(id, "visitor", "ru");
   });
 
   it("returns 404 for a collection that does not exist or an id that is not one", async () => {

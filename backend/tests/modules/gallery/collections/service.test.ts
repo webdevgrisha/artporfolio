@@ -16,6 +16,15 @@ const uploads = vi.hoisted(() => ({
   publishUpload: vi.fn(),
 }));
 
+/** The translations of each collection by its resource; none by default. */
+const translations = vi.hoisted(() => new Map<string, Record<string, unknown>>());
+
+vi.mock("#shared/i18n/translated-text", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  readEachTranslations: async (resources: string[]) =>
+    resources.map((resource) => translations.get(resource) ?? {}),
+  readTranslations: async (resource: string) => translations.get(resource) ?? {},
+}));
 vi.mock("#shared/i18n/translation-requests", () => ({
   deleteTranslations: vi.fn(),
   requestTranslations: vi.fn(),
@@ -216,6 +225,7 @@ async function readTag(id: string): Promise<string> {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  translations.clear();
   collections.clear();
   collections.set(animalsId, storedCollection(animalsId, "Звери", 2022, 2023));
   collections.set(seaId, storedCollection(seaId, "Море", 2024));
@@ -401,6 +411,30 @@ describe("getCollection", () => {
 
   it("returns 404 for a collection that does not exist", async () => {
     await expect(getCollection(newId, "admin")).rejects.toBeInstanceOf(NotFoundError);
+  });
+});
+
+describe("the texts of a collection in the language of the page", () => {
+  const translation = (text: string) => ({ edited: false, source: "", text });
+
+  beforeEach(() => {
+    translations.set(`gallery-collection-${animalsId}`, {
+      de: { description: translation("Tiere."), title: translation("Tiere") },
+      en: { title: translation("Beasts") },
+    });
+  });
+
+  it("lists the titles in the language asked, else in English, else as saved", async () => {
+    const german = (await listCollections("visitor", "de")).data.find(({ id }) => id === animalsId);
+    const polish = (await listCollections("visitor", "pl")).data.find(({ id }) => id === animalsId);
+
+    expect(german).toMatchObject({ description: "Tiere.", title: "Tiere" });
+    expect(polish?.title).toBe("Beasts");
+  });
+
+  it("gives one collection in the language asked, and the admin the saved texts", async () => {
+    expect((await getCollection(animalsId, "visitor", "de")).data.title).toBe("Tiere");
+    expect((await getCollection(animalsId, "admin")).data.title).toBe("Звери");
   });
 });
 
