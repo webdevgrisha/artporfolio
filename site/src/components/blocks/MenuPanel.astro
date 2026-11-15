@@ -68,8 +68,9 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
         )
       }
       {path !== undefined && <LanguageSwitch id="menu-language" language={language} path={path} />}
-      <ThemeToggle id="menu-theme" language={language} />
+      {place === "dialog" && <ThemeToggle id="menu-theme" language={language} />}
     </div>
+    {place === "page" && <ThemeToggle id="menu-theme" language={language} />}
     <slot name="close" />
   </div>
   <nav aria-label={t(language, "header.menu")} class="pages" {...focusStart}>
@@ -194,8 +195,8 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
   }
 
   /*
-   * The switches, then the button that closes the menu at the end of the row. As the page, without
-   * the button, the switches stand in the middle of a phone, as everything else there.
+   * The switches, then the button that closes the menu at the end of the row. As the page, which has
+   * no such button, the theme takes its place at the end of the row.
    */
   .top {
     display: flex;
@@ -204,16 +205,6 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
     align-items: center;
     justify-content: space-between;
     justify-self: stretch;
-  }
-
-  [data-place="page"] .top {
-    justify-content: center;
-  }
-
-  @media (width >= 48rem) {
-    [data-place="page"] .top {
-      justify-content: start;
-    }
   }
 
   /* Where the row is short, the switches wrap; the cross beside them keeps its place. */
