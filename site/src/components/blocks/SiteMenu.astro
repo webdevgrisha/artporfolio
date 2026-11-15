@@ -190,10 +190,10 @@ const { currencies, heroes, id, language, links, path } = Astro.props;
   }
 
   /*
-   * On a phone only the cross, as in the mockup: the row is the switches', and a cross needs no
-   * word there. The word still names the button for screen readers.
+   * On a phone and a tablet only the cross, as in their mockups: the row is the switches', and a
+   * cross needs no word there. The word still names the button for screen readers.
    */
-  @media (width < 48rem) {
+  @media (width < 75rem) {
     .close-text {
       position: absolute;
       inline-size: 1px;
