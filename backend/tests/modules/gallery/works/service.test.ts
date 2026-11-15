@@ -398,34 +398,35 @@ describe("a hidden work", () => {
   });
 });
 
-describe("a sold work", () => {
+describe("the price of a work a visitor cannot buy", () => {
   const price = { amount: 500, currency: "USD", discountPercent: null } as const;
 
-  beforeEach(() => {
-    works.set(elephantId, {
-      ...storedWork(elephantId, "Слон", 2023, 5),
-      saleStatus: "sold",
-      price,
-    });
-  });
+  function withStatus(saleStatus: "available" | "reserved" | "sold" | "notForSale") {
+    works.set(elephantId, { ...storedWork(elephantId, "Слон", 2023, 5), saleStatus, price });
+  }
 
-  it("keeps its price from a visitor, in the list, by id and by slug", async () => {
-    const listed = (await listWorks("visitor")).data.find(({ id }) => id === elephantId);
+  it.each(["reserved", "sold", "notForSale"] as const)(
+    "is kept from a visitor for a %s work, in the list, by id and by slug",
+    async (saleStatus) => {
+      withStatus(saleStatus);
+      const listed = (await listWorks("visitor")).data.find(({ id }) => id === elephantId);
 
-    expect(listed?.price).toBeNull();
-    expect((await getWork(elephantId, "visitor")).data.price).toBeNull();
-    expect((await getWorkBySlug("slon", "visitor", "de")).data.price).toBeNull();
-  });
+      expect(listed?.price).toBeNull();
+      expect((await getWork(elephantId, "visitor")).data.price).toBeNull();
+      expect((await getWorkBySlug("slon", "visitor", "de")).data.price).toBeNull();
+    },
+  );
 
-  it("shows its price to the admin", async () => {
+  it("is shown to the admin whatever the status", async () => {
+    withStatus("sold");
     const listed = (await listWorks("admin")).data.find(({ id }) => id === elephantId);
 
     expect(listed?.price).toMatchObject({ amount: 500 });
     expect((await getWork(elephantId, "admin")).data.price).toMatchObject({ amount: 500 });
   });
 
-  it("shows a visitor the price of a reserved work", async () => {
-    works.set(elephantId, { ...works.get(elephantId), saleStatus: "reserved" });
+  it("is shown to a visitor for a work on sale", async () => {
+    withStatus("available");
 
     expect((await getWork(elephantId, "visitor")).data.price).toMatchObject({ amount: 500 });
   });

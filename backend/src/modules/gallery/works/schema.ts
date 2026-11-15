@@ -288,7 +288,7 @@ export interface Work {
   /** How many works the set has; null for any other format. */
   partCount: number | null;
   saleStatus: (typeof workSaleStatuses)[number];
-  /** Null for a work without a price, and for a visitor, for a sold work: what it went for is private. */
+  /** Null for a work without a price, and for a visitor, for a work that cannot be bought now. */
   price: WorkPrice | null;
   /** ISO 8601. */
   createdAt: string;

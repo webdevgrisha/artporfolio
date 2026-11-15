@@ -7,9 +7,10 @@ export function isVisibleTo(work: StoredWork, reader: Reader): boolean {
 }
 
 /**
- * The work as `reader` sees it: what it was sold for is the artist's own, so a visitor gets a sold
- * work without its price; the admin keeps it, to remember it.
+ * The work as `reader` sees it: a price is public only while the work can be bought. A visitor gets
+ * a reserved, sold or not-for-sale work without its price, which is then the artist's own, as the
+ * price agreed with a buyer; the admin keeps it, to remember it. A work back on sale shows it again.
  */
 export function shownTo<T extends WorkSummary>(work: T, reader: Reader): T {
-  return reader === "visitor" && work.saleStatus === "sold" ? { ...work, price: null } : work;
+  return reader === "visitor" && work.saleStatus !== "available" ? { ...work, price: null } : work;
 }

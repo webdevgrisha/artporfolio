@@ -56,7 +56,7 @@ const workSummarySchema = z.object({
   /** How many works a set has; null for any other format. */
   partCount: z.number().int().nullable(),
   saleStatus: z.enum(saleStatuses),
-  /** Null for a work without a price, and for a sold one, whose price the API keeps private. */
+  /** Null for a work without a price, and for one that cannot be bought now: its price is private. */
   price: priceSchema.nullable(),
 });
 
