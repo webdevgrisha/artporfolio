@@ -45,8 +45,11 @@ const { heading, id, paragraphs } = Astro.props;
     gap: var(--layout-space-10) var(--grid-gap);
   }
 
-  .heading,
   .wide {
+    grid-column: 1 / -1;
+  }
+
+  .heading {
     grid-column: 1 / -1;
     padding-block-end: var(--space-2);
     margin: 0;
