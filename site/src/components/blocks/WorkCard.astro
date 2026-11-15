@@ -55,19 +55,21 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
     sizes={sizes}
   />
   <div class="text">
-    <h3 class="title" dir="auto">
+    <h3 class="title" data-card-line="title" dir="auto">
       <a class="link" data-work-link href={href}>{title}</a>
     </h3>
     <div class="details">
       <div class="label">
-        {medium && <p class="medium" dir="auto">{medium}</p>}
-        <p class="number"><UnitText text={size} /></p>
-        <p class="number">
+        {medium && <p class="medium" data-card-line="medium" dir="auto">{medium}</p>}
+        <p class="number" data-card-line="size"><UnitText text={size} /></p>
+        <p class="number" data-card-line="year">
           <time datetime={String(year)}>{yearText}</time>
         </p>
       </div>
-      {isOnSale && price && <Price class="price" language={language} price={price} />}
-      {status && <p class="mark status">{status}</p>}
+      {isOnSale && price && (
+          <Price class="price" data-card-line="price" language={language} price={price} />
+        )}
+      {status && <p class="mark status" data-card-line="price">{status}</p>}
     </div>
     {
       marks.length > 0 && (

@@ -6,6 +6,8 @@
  * changes it to the currency of the visitor (visitorCurrency): the one they picked
  * (CurrencySwitch), else the one of their region, here and as they pick another.
  */
+import type { HTMLAttributes } from "astro/types";
+
 import type { WorkPrice } from "@/lib/api/gallery";
 import type { Language } from "@/lib/i18n/languages";
 import { languageTag } from "@/lib/i18n/languageTag";
@@ -14,15 +16,15 @@ import { formatPrice } from "@/lib/text/formatPrice";
 
 import VisuallyHidden from "./VisuallyHidden.astro";
 
-interface Props {
-  class?: string;
+/** Attributes of its own, such as `data-*`, go to the price as a whole. */
+interface Props extends HTMLAttributes<"p"> {
   language: Language;
   price: WorkPrice;
   /** Whether the percent of the discount follows the price before it: «(−20%)». */
   showPercent?: boolean;
 }
 
-const { class: className, language, price, showPercent = false } = Astro.props;
+const { class: className, language, price, showPercent = false, ...attributes } = Astro.props;
 const tag = languageTag(language);
 const discounted = price.discountPercent !== null;
 // The amounts in every currency, the one the prices are set in too.
@@ -33,6 +35,7 @@ const amounts = {
 ---
 
 <p
+  {...attributes}
   class:list={["price", className]}
   data-base-currency={price.currency}
   data-prices={JSON.stringify(amounts)}

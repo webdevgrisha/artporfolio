@@ -1,3 +1,4 @@
+import { alignCardLines } from "@/lib/gallery/alignCardLines";
 import { justifiedRows } from "@/lib/gallery/justifiedRows";
 import { contentUpdateEvent } from "@/lib/site/contentUpdate";
 
@@ -5,10 +6,11 @@ import { contentUpdateEvent } from "@/lib/site/contentUpdate";
  * Breaks the works of the gallery into rows nearest their target height (justifiedRows) and gives
  * each card the height of its row, which the list turns into its width (GalleryWorks). Without it
  * the list lays out the works that fit, row after row, which can leave a work alone in its row.
+ * Then it brings the lines of the cards of each row level (alignCardLines).
  *
  * Again when the width of the list changes, as the filters open beside it or the screen turns, and
  * when the list is replaced (liveGallery): there, before the change is drawn, so the works move to
- * their new rows at once.
+ * their new rows at once. And once the fonts have come, as they change how the titles break.
  */
 export function fitGalleryRows(): void {
   const observer = new ResizeObserver((entries) => {
@@ -30,6 +32,11 @@ export function fitGalleryRows(): void {
 
   observe();
   document.addEventListener(contentUpdateEvent, observe);
+  void document.fonts.ready.then(() => {
+    const grid = document.querySelector<HTMLElement>("[data-gallery-grid]");
+
+    if (grid) alignCardLines(grid);
+  });
 }
 
 /** The width each list was last fitted to, so a change of its height alone does nothing. */
@@ -64,4 +71,5 @@ function fitRows(grid: HTMLElement): void {
   }
 
   grid.setAttribute("data-justified", "");
+  alignCardLines(grid);
 }
