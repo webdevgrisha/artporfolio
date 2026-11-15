@@ -1,8 +1,10 @@
 ---
 /**
- * A section of the About page, such as «Biography»: its name, small, over a line across the page,
- * and its text under it, from a third of the page on a tablet and wider, as in the mockups. On a
- * phone the text takes the whole width: a third of it would leave a narrow column.
+ * A section of a page, such as «Biography» of the About page or «Process» of a work: its name,
+ * small, over a line across the page, and its text under it, from a third of the page on a tablet
+ * and wider, as in the mockups. On a phone the text takes the whole width: a third of it would
+ * leave a narrow column. What the slot holds, such as a row of photos, stands across the page
+ * between the line and the text.
  *
  * A text of the artist takes its own direction (`dir="auto"`): one not yet translated, in English
  * or Russian, reads from the left on an Arabic page, its full stops at its end.
@@ -13,7 +15,7 @@ interface Props {
   /** The id of its heading, which names the section. */
   id: string;
   heading: string;
-  /** At least one. */
+  /** At least one, unless the slot holds what the section shows. */
   paragraphs: string[];
 }
 
@@ -22,11 +24,18 @@ const { heading, id, paragraphs } = Astro.props;
 
 <Reveal as="section" aria-labelledby={id} class="section">
   <h2 class="heading" id={id}>{heading}</h2>
-  <div class="text">
-    {paragraphs.map((paragraph) => (
-      <p dir="auto">{paragraph}</p>
-    ))}
-  </div>
+  {Astro.slots.has("default") && (
+    <div class="wide">
+      <slot />
+    </div>
+  )}
+  {paragraphs.length > 0 && (
+    <div class="text">
+      {paragraphs.map((paragraph) => (
+        <p dir="auto">{paragraph}</p>
+      ))}
+    </div>
+  )}
 </Reveal>
 
 <style>
@@ -36,7 +45,8 @@ const { heading, id, paragraphs } = Astro.props;
     gap: var(--layout-space-10) var(--grid-gap);
   }
 
-  .heading {
+  .heading,
+  .wide {
     grid-column: 1 / -1;
     padding-block-end: var(--space-2);
     margin: 0;

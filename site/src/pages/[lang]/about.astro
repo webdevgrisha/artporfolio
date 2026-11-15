@@ -1,7 +1,7 @@
 ---
 import AboutIntro from "@/components/blocks/AboutIntro.astro";
-import AboutSection from "@/components/blocks/AboutSection.astro";
 import ProcessGallery from "@/components/blocks/ProcessGallery.astro";
+import TextSection from "@/components/blocks/TextSection.astro";
 import Container from "@/components/ui/Container.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { aboutSchema } from "@/lib/api/about";
@@ -43,7 +43,7 @@ const sections = [
 >
   <Container class="about">
     {(photo || intro.length > 0) && <AboutIntro paragraphs={intro} photo={photo} />}
-    {sections.map((section) => <AboutSection {...section} />)}
+    {sections.map((section) => <TextSection {...section} />)}
     {
       processPhotos.length > 0 && (
         <ProcessGallery
