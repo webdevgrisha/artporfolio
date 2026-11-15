@@ -6,6 +6,7 @@ import PageHero from "@/components/blocks/PageHero.astro";
 import SiteFooter from "@/components/blocks/SiteFooter.astro";
 import SiteHeader from "@/components/blocks/SiteHeader.astro";
 import SkipLink from "@/components/ui/SkipLink.astro";
+import VisuallyHidden from "@/components/ui/VisuallyHidden.astro";
 import { availableCurrencies } from "@/lib/api/availableCurrencies";
 import { loadContactLinks } from "@/lib/api/contactLinks";
 import type { ContactLinks } from "@/lib/api/contacts";
@@ -37,8 +38,8 @@ interface Props {
    */
   image?: Image;
   /**
-   * Whether the page opens on its hero, the default. The page of a work opens on the work itself,
-   * as in the mockups, and names itself with a heading of its own.
+   * Whether the page opens on its hero, the default, when the admin gave the page one. The page of
+   * a work opens on the work itself, as in the mockups, and names itself with a heading of its own.
    */
   hero?: boolean;
   /**
@@ -99,14 +100,13 @@ const [links, currencies, heroes] = frame === "none"
       pageHeroes(language),
     ]);
 
-// The page of the admin this one is, whose hero a link card shows when the page gives no picture.
+// The page of the admin this one is: its hero opens the page, and a link card shows it when the
+// page gives no picture. What the admin left empty the site does not show: a page without a hero
+// in the admin opens on its header, never on the hero of another page.
 const page = path === "/" ? "home" : menu.find((entry) => entry.path === path)?.page;
-const ownHero = page === undefined ? undefined : heroes[page];
-const cardImage = image ?? ownHero;
-
-// A page always opens on a work: its own, else one of another page, a new one at each visit.
-const otherHeroes = Object.values(heroes);
-const hero = ownHero ?? otherHeroes[Math.floor(Math.random() * otherHeroes.length)];
+const hero = page === undefined ? undefined : heroes[page];
+const cardImage = image ?? hero;
+const name = title ?? artistName;
 ---
 
 <!doctype html>
@@ -213,13 +213,13 @@ const hero = ownHero ?? otherHeroes[Math.floor(Math.random() * otherHeroes.lengt
   <body>
     <SkipLink label={t(language, "layout.skipToContent")} target="content" />
     {
-      frame !== "none" && hasHero && (
+      frame !== "none" && hasHero && hero && (
         <PageHero
           image={hero}
           lang={title === undefined ? "en" : undefined}
           language={language}
           menuBelow={frame === "menu"}
-          name={title ?? artistName}
+          name={name}
         />
       )
     }
@@ -236,6 +236,14 @@ const hero = ownHero ?? otherHeroes[Math.floor(Math.random() * otherHeroes.lengt
         )
       }
       <main class:list={{ framed: frame === "page" }} id="content">
+        {
+          /* Without its hero, the page keeps the name the hero gave it, for screen readers. */
+          frame !== "none" && hasHero && !hero && (
+            <VisuallyHidden as="h1" lang={title === undefined ? "en" : undefined}>
+              {name}
+            </VisuallyHidden>
+          )
+        }
         {
           frame === "menu" && (
             <MenuPanel

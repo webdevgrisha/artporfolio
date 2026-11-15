@@ -12,7 +12,6 @@
  * The scroll drives it all in CSS (a scroll-driven animation); the script fits the line to the
  * width. The scroll itself stays the visitor's own: nothing snaps or slides it. Without the script,
  * or with less motion, the hero is a still screen with the line across its middle.
- * Without a photo, the letters are in the color of the text, on the page.
  *
  * The name is the heading of the page for screen readers; the line on the screen is drawing.
  * The header stands under the hero, as in the mockup, so the hero has the button of the menu; where
@@ -25,7 +24,8 @@ import type { Language } from "@/lib/i18n/languages";
 import { t } from "@/lib/i18n/translate";
 
 interface Props {
-  image: Image | undefined;
+  /** The hero of the page in the admin: a page without one has no hero. */
+  image: Image;
   /** The language of the name when it is not the language of the page, as the name of the artist. */
   lang?: string | undefined;
   /** The language of the page. */
@@ -41,30 +41,23 @@ const { image, lang, language, menuBelow = false, name } = Astro.props;
 // The largest file of the work: the letters show it sharp across the whole screen, so even a phone
 // held upright, which crops the work to its height, needs it. The blurred work is the same file,
 // so it is loaded once. Its preview, under it, shows at once.
-const avif = image?.sources.avif.at(-1)?.url;
-const webp = image?.sources.webp.at(-1)?.url;
-const style =
-  image &&
-  [
-    `--hero-image: image-set(url("${avif}") type("image/avif"), url("${webp}") type("image/webp")), url("${image.placeholder}")`,
-    `--hero-ratio: ${image.width / image.height}`,
-  ].join("; ");
+const avif = image.sources.avif.at(-1)?.url;
+const webp = image.sources.webp.at(-1)?.url;
+const style = [
+  `--hero-image: image-set(url("${avif}") type("image/avif"), url("${webp}") type("image/webp")), url("${image.placeholder}")`,
+  `--hero-ratio: ${image.width / image.height}`,
+].join("; ");
 ---
 
-{image && <link as="image" fetchpriority="high" href={avif} rel="preload" type="image/avif" />}
-<section
-  aria-labelledby="page-title"
-  class:list={["page-hero", { photographed: image }]}
-  data-page-hero
-  style={style}
->
+<link as="image" fetchpriority="high" href={avif} rel="preload" type="image/avif" />
+<section aria-labelledby="page-title" class="page-hero" data-page-hero style={style}>
   <script is:inline>
     // Set the initial scroll state before the title is parsed. Waiting for the module would
     // briefly show the static, unfitted title while its dependencies download.
     document.currentScript.parentElement.setAttribute("data-live", "");
   </script>
   <div class="stage">
-    {image && <div class="photo" />}
+    <div class="photo" />
     <div aria-hidden="true" class="line" data-name={name} lang={lang}>
       <span class="copy">{name}</span>
     </div>
@@ -174,8 +167,8 @@ const style =
   .photo,
   .line,
   .window::before {
-    --cover-width: calc(max(100cqw, 100cqh * var(--hero-ratio, 1)) * var(--hero-zoom));
-    --cover-height: calc(var(--cover-width) / var(--hero-ratio, 1));
+    --cover-width: calc(max(100cqw, 100cqh * var(--hero-ratio)) * var(--hero-zoom));
+    --cover-height: calc(var(--cover-width) / var(--hero-ratio));
     --cover-x: calc((100cqw - var(--cover-width)) / 2);
     --cover-y: calc((100cqh - var(--cover-height)) / 2);
 
@@ -290,7 +283,7 @@ const style =
   }
 
   /* The letters show the work itself, sharp. */
-  .photographed .line {
+  .line {
     color: transparent;
     /*
      * A hairline of light along the edge of each letter, as of glass: where the work is as dark in
@@ -406,20 +399,16 @@ const style =
 
   .window {
     --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 134 72'%3E%3Cpolygon points='10.07,2.71 67.00,55.84 123.93,2.71 130.07,9.29 67.00,68.16 3.93,9.29'/%3E%3C/svg%3E");
-
-    background-color: var(--color-text);
   }
 
-  /* The work, as large as the stage and placed as it is there, moving against the chevron. */
-  .photographed .window {
-    background-color: transparent;
-  }
-
-  /* As large as the window and the reach of its nod, not the whole screen: a full-screen layer
-     behind the mask would be drawn and moved for the nod forever. The work in it is offset to
-     match the work under it. Placed by top and left, as the chevron is, whatever the direction
-     of the text. */
-  .photographed .window::before {
+  /*
+   * The work, as large as the stage and placed as it is there, moving against the chevron.
+   * As large as the window and the reach of its nod, not the whole screen: a full-screen layer
+   * behind the mask would be drawn and moved for the nod forever. The work in it is offset to
+   * match the work under it. Placed by top and left, as the chevron is, whatever the direction
+   * of the text.
+   */
+  .window::before {
     position: absolute;
     top: 0;
     left: 0;
@@ -457,9 +446,13 @@ const style =
     inline-size: fit-content;
     margin-inline: auto;
     font-size: var(--font-size-1);
+    color: var(--color-on-photo);
     text-align: center;
     text-decoration: underline 1px transparent;
     text-underline-offset: 0.3em;
+    text-shadow:
+      0 0 0.25em rgb(0 0 0 / 0.5),
+      0 0 1em rgb(0 0 0 / 0.4);
     transition: text-decoration-color var(--motion-duration-standard) var(--motion-easing-standard);
   }
 
@@ -474,13 +467,6 @@ const style =
     }
   }
 
-  .photographed .hint-text {
-    color: var(--color-on-photo);
-    text-shadow:
-      0 0 0.25em rgb(0 0 0 / 0.5),
-      0 0 1em rgb(0 0 0 / 0.4);
-  }
-
   /* At the top of the screen, where the header has it. */
   .menu {
     position: absolute;
@@ -490,9 +476,6 @@ const style =
       (100% - var(--page-max-inline-size)) / 2 + var(--page-gutter)
     );
     font-size: var(--font-size-body);
-  }
-
-  .photographed .menu {
     color: var(--color-on-photo);
     filter: drop-shadow(0 0 0.5rem rgb(0 0 0 / 0.35));
   }
@@ -503,17 +486,17 @@ const style =
    * be about as light as what is around them.
    */
   @media (prefers-contrast: more) {
-    .photographed .line {
+    .line {
       color: var(--color-on-photo);
       -webkit-text-stroke: 0;
       background-image: none;
     }
 
-    .photographed .window {
+    .window {
       background-color: var(--color-on-photo);
     }
 
-    .photographed .window::before,
+    .window::before,
     .chevron::after {
       display: none;
     }
@@ -528,20 +511,18 @@ const style =
       display: none;
     }
 
-    .line,
-    .photographed .line {
+    .line {
       color: CanvasText;
       -webkit-text-stroke: 0;
       background-image: none;
     }
 
-    .window,
-    .photographed .window {
+    .window {
       forced-color-adjust: none;
       background-color: CanvasText;
     }
 
-    .photographed .window::before,
+    .window::before,
     .chevron::after {
       display: none;
     }
