@@ -105,6 +105,10 @@ const wallViewId = "wall-view";
           {isOnSale && ask && (
             <FramedButton as="a" class="ask" href={ask.href}>
               {ask.text}
+              <span aria-hidden="true" class="plate">
+                <Picture alt="" class="plate-photo" image={photo} sizes="10vw" />
+                <span class="plate-text">{ask.text}</span>
+              </span>
             </FramedButton>
           )}
         </div>
@@ -337,6 +341,71 @@ const wallViewId = "wall-view";
   @media (width >= 40rem) {
     .ask {
       align-self: flex-start;
+    }
+  }
+
+  /*
+   * Under the pointer, or the focus of the keyboard, the button fills with the work itself,
+   * blurred and darkened, its words in white over it, as in the mockup of the buttons: the same
+   * stroke of a brush from the start of the words to their end as the pages of the menu
+   * (MenuPanel), and back. Each work colors its own button. The blur hides the detail, so the
+   * smallest file is enough; without a pointer, on a phone, the plate is hidden and never loaded.
+   */
+  .plate {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .ask {
+      position: relative;
+    }
+
+    .plate {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: inherit;
+      container-type: size;
+      overflow: hidden;
+      color: var(--color-on-photo);
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path var(--motion-duration-panel) var(--motion-easing-standard);
+      /* The stroke clips a cached plate rather than repainting its photo and text each frame. */
+      will-change: clip-path;
+    }
+
+    .plate:dir(rtl) {
+      clip-path: inset(0 0 0 100%);
+    }
+
+    .ask:is(:hover, :focus-visible) .plate {
+      clip-path: inset(0);
+    }
+
+    /* Blurred once, on a layer of its own, then only cut; a little larger, so no edge shows. */
+    .plate :global(.plate-photo) {
+      position: absolute;
+      inset: 0;
+      max-inline-size: none;
+      will-change: transform;
+    }
+
+    /*
+     * Darker than the plates of the menu: these words are smaller, and white must read over the
+     * lightest work, a drawing on white paper, at 4.5:1.
+     */
+    .plate :global(.plate-photo img) {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      filter: blur(1.5cqmax) brightness(0.5);
+      scale: 1.1;
+    }
+
+    .plate-text {
+      position: relative;
     }
   }
 
