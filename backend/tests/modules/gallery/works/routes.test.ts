@@ -40,6 +40,7 @@ const work = {
   description: "Масло, холст.",
   id,
   photo: { ...apiImage("elephant.png"), alt: "Слон на закате" },
+  processDescription: "Сначала набросок.",
   processPhotos: [{ ...apiImage("sketch.png"), alt: "Набросок", id: otherId }],
   sectionIds: [otherId],
   materialIds: [otherId],
@@ -65,11 +66,17 @@ const work = {
   country: "PL",
   city: "Варшава",
 };
-// The list returns each work without its description and process photos.
-const { description: _description, processPhotos: _processPhotos, ...workSummary } = work;
+// The list returns each work without its description and process.
+const {
+  description: _description,
+  processDescription: _processDescription,
+  processPhotos: _processPhotos,
+  ...workSummary
+} = work;
 const body = {
   description: "Масло, холст.",
   photo: { alt: "Слон на закате", uploadId },
+  processDescription: "Сначала набросок.",
   processPhotos: [{ alt: "Набросок", id: otherId }],
   sectionIds: [otherId],
   materialIds: [otherId],

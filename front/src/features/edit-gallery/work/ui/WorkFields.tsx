@@ -110,6 +110,16 @@ export function WorkFields({
           isSaving={isSaving}
           savedPhotos={savedProcessPhotos}
         />
+        <Textarea
+          label="О процессе"
+          hint={`Необязательно. До ${String(workMaxLengths.processDescription)} символов. Абзацы разделяйте пустой строкой`}
+          placeholder="Как шла работа: наброски, пробы, что менялось"
+          rows={6}
+          disabled={isSaving}
+          error={errors.processDescription?.message}
+          isModified={Boolean(dirtyFields.processDescription)}
+          {...register("processDescription")}
+        />
       </WorkFieldGroup>
     </div>
   );

@@ -203,6 +203,7 @@ function storedWork(id: string, title: string, year: number, month: number, crea
     description: "",
     month,
     photo: storedPhoto(id),
+    processDescription: "",
     processPhotos: [storedProcessPhoto(id)],
     sectionIds: [animalsId, deletedSectionId],
     materialIds: [oilId, deletedMaterialId],
@@ -244,6 +245,7 @@ function publishedImage(folder: string) {
 const body: WorkBody = {
   description: "Масло, холст.",
   photo: { alt: "Новое фото", uploadId },
+  processDescription: "Сначала набросок.",
   processPhotos: [],
   sectionIds: [birdsId],
   materialIds: [canvasId],
@@ -318,6 +320,7 @@ describe("listWorks", () => {
 
     expect(data[0]).not.toHaveProperty("description");
     expect(data[0]).not.toHaveProperty("processPhotos");
+    expect(data[0]).not.toHaveProperty("processDescription");
     expect((await getWork(tigerId, "admin")).data.processPhotos).toHaveLength(1);
   });
 
@@ -821,6 +824,7 @@ describe("the texts of a work in the language of the page", () => {
       de: {
         alt: translation("Altes Foto"),
         description: translation("Öl."),
+        processDescription: translation("Erst eine Skizze."),
         [processPhotoId]: translation("Skizze"),
         title: translation("Elefant"),
       },
@@ -836,10 +840,14 @@ describe("the texts of a work in the language of the page", () => {
     expect(polish).toMatchObject({ photo: { alt: "Старое фото" }, title: "Elephant" });
   });
 
-  it("gives one work with its description and process photos in the language asked", async () => {
+  it("gives one work with its description and process in the language asked", async () => {
     const { data } = await getWorkBySlug("slon", "visitor", "de");
 
-    expect(data).toMatchObject({ description: "Öl.", title: "Elefant" });
+    expect(data).toMatchObject({
+      description: "Öl.",
+      processDescription: "Erst eine Skizze.",
+      title: "Elefant",
+    });
     expect(data.processPhotos[0]?.alt).toBe("Skizze");
   });
 
@@ -878,6 +886,7 @@ describe("createWork", () => {
     expect(uploads.publishUpload).toHaveBeenCalledWith(uploadId, `galleryWorks/${newId}/photo`);
     expect(data).toMatchObject({
       description: body.description,
+      processDescription: body.processDescription,
       photo: { alt: "Новое фото", version: "new-version" },
       size: body.size,
       title: "Жираф",

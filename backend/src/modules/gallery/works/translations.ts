@@ -16,12 +16,13 @@ export function translatedSummary(work: WorkSummary, textIn: TextIn): WorkSummar
   };
 }
 
-/** The work with its texts by `textIn`: those of its summary, its description and process photos. */
+/** The work with its texts by `textIn`: those of its summary, its description and its process. */
 export function translatedWork(work: Work, textIn: TextIn): Work {
   return {
     ...work,
     ...translatedSummary(work, textIn),
     description: textIn("description", work.description),
+    processDescription: textIn("processDescription", work.processDescription),
     processPhotos: work.processPhotos.map((photo) => ({
       ...photo,
       alt: textIn(photo.id, photo.alt),

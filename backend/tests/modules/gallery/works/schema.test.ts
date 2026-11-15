@@ -30,6 +30,7 @@ const work = {
   country: null,
   city: "",
   photo: { alt: "Слон на закате", uploadId: randomUUID() },
+  processDescription: "",
   processPhotos: [],
   sectionIds: [randomUUID()],
   materialIds: [randomUUID()],
@@ -58,6 +59,15 @@ describe("work body", () => {
     expect(isValid({ ...work, title: "  " })).toBe(false);
     expect(isValid({ ...work, title: "a".repeat(100) })).toBe(true);
     expect(isValid({ ...work, title: "a".repeat(101) })).toBe(false);
+  });
+
+  it("allows no process description, trims it and limits it", () => {
+    expect(workBodySchema.parse({ ...work, processDescription: " Набросок. " })).toMatchObject({
+      processDescription: "Набросок.",
+    });
+    expect(isValid({ ...work, processDescription: "a".repeat(2_000) })).toBe(true);
+    expect(isValid({ ...work, processDescription: "a".repeat(2_001) })).toBe(false);
+    expect(isValid({ ...work, processDescription: undefined })).toBe(false);
   });
 
   it("needs a description and limits it", () => {

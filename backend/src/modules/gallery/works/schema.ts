@@ -140,6 +140,11 @@ export const workBodySchema = z
     /** How the work was made, in the order the site shows them; a saved photo left out is deleted. */
     processPhotos: photoListBodySchema(maxWorkProcessPhotos),
     /**
+     * How the work was made, which the visitor reads under the process photos; an empty string for
+     * none. Plain text, its paragraphs separated by a blank line, as the description.
+     */
+    processDescription: z.string().trim().max(2_000),
+    /**
      * The sections and subsections the work is shown in, by id; at least one, so a visitor finds
      * it. A subsection is named alone: the site shows its works in its section too.
      */
@@ -189,6 +194,7 @@ export const storedWorkSchema = z.object({
   city: z.string(),
   photo: storedPhotoSchema,
   processPhotos: z.array(storedListPhotoSchema),
+  processDescription: z.string(),
   /** May name a section deleted since; the API leaves such ids out. */
   sectionIds: z.array(z.string()),
   /** May name a material deleted since; the API leaves such ids out. */
@@ -266,6 +272,8 @@ export interface Work {
   photo: Photo;
   /** In the order the site shows them. */
   processPhotos: ListPhoto[];
+  /** How the work was made, in words; an empty string for none. */
+  processDescription: string;
   /** The sections and subsections the work is shown in; a deleted one is left out. */
   sectionIds: string[];
   /** The materials the work is made of; a deleted one is left out. */
@@ -289,10 +297,10 @@ export interface Work {
 }
 
 /**
- * A work in the list of works: everything but its description and its process photos, the heavy
- * parts that only the page of one work needs. A list of many works stays light.
+ * A work in the list of works: everything but its description and its process, the heavy parts that
+ * only the page of one work needs. A list of many works stays light.
  */
-export type WorkSummary = Omit<Work, "description" | "processPhotos">;
+export type WorkSummary = Omit<Work, "description" | "processDescription" | "processPhotos">;
 
 export interface WorksResponse {
   /** In the order the site shows them: the latest first. */

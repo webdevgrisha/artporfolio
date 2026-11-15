@@ -73,6 +73,7 @@ function storedWork(
       width,
     },
     price: null,
+    processDescription: "",
     processPhotos: [],
     published,
     saleStatus: "available",

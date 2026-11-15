@@ -15,6 +15,7 @@ import { WorkFields } from "./WorkFields";
 const languageFields = [
   { key: "title", label: "Название" },
   { key: "description", label: "Описание", multiline: true },
+  { key: "processDescription", label: "О процессе", multiline: true },
   { key: "city", label: "Город" },
   { key: "alt", label: "Описание фото" },
 ];

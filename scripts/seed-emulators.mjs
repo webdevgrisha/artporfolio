@@ -875,6 +875,12 @@ async function seedGallery(api) {
       month: (index % 12) + 1,
       photo: { alt: work.title, uploadId },
       processPhotos,
+      // Told in words beside its photos.
+      processDescription:
+        processPhotos.length === 0
+          ? ""
+          : "Сначала наброски карандашом: поза, свет, место на листе.\n\nПотом цветовые " +
+            "пробы на отдельных листах, пока палитра не сложится, и только тогда — работа.",
       // A work is in a subsection, or a section without them; some are in a second one too.
       sectionIds: [
         workSections[index % workSections.length],

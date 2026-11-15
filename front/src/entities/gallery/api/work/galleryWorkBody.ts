@@ -19,6 +19,8 @@ export interface GalleryWorkBody {
   photo: PhotoBody;
   /** In the order the site shows them; a saved photo left out is deleted. */
   processPhotos: readonly ListPhotoItem[];
+  /** How the work was made, in words; an empty string for none. */
+  processDescription: string;
   /** The sections and subsections the work is shown in, at least one. */
   sectionIds: readonly string[];
   /** The materials the work is made of, at least one. */

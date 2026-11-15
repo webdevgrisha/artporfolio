@@ -97,6 +97,8 @@ export const galleryWorkSchema = z.object({
   photo: photoSchema,
   /** How the work was made, in the order the site shows them. */
   processPhotos: z.array(listPhotoSchema),
+  /** How the work was made, in words, under the process photos; an empty string for none. */
+  processDescription: z.string(),
   /** The ids of the sections and subsections the work is shown in. */
   sectionIds: z.array(z.string()),
   /** The ids of the materials the work is made of. */
@@ -122,11 +124,12 @@ export const galleryWorkSchema = z.object({
 export type GalleryWork = z.infer<typeof galleryWorkSchema>;
 
 /**
- * A work in the list of works: everything but its description and its process photos, which only
- * the page of one work loads.
+ * A work in the list of works: everything but its description and its process, which only the page
+ * of one work loads.
  */
 const galleryWorkSummarySchema = galleryWorkSchema.omit({
   description: true,
+  processDescription: true,
   processPhotos: true,
 });
 

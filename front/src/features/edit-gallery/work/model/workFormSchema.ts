@@ -19,6 +19,7 @@ import { sideSchema } from "./workSide";
 // Mirror the server rules in backend/src/modules/gallery/works/schema.ts.
 export const workMaxLengths = {
   description: 2_000,
+  processDescription: 2_000,
   city: maxWorkCityLength,
   title: 100,
 } as const;
@@ -53,6 +54,14 @@ export const workFormSchema = z
      * `photos` field.
      */
     photos: photoListRowsSchema(maxWorkProcessPhotos),
+    /** How the work was made, in words, under the process photos; may be empty. */
+    processDescription: z
+      .string()
+      .trim()
+      .max(
+        workMaxLengths.processDescription,
+        `Не длиннее ${String(workMaxLengths.processDescription)} символов`,
+      ),
     /** The sections and subsections, by id. */
     sectionIds: z
       .array(z.string())

@@ -71,11 +71,12 @@ export function toWorkSummary(
   };
 }
 
-/** The stored work as the API returns it alone: its summary, its description and process photos. */
+/** The stored work as the API returns it alone: its summary, its description and its process. */
 export function toWork(id: string, work: StoredWork, known: KnownData): Work {
   return {
     ...toWorkSummary(id, work, known),
     description: work.description,
+    processDescription: work.processDescription,
     processPhotos: work.processPhotos.map(toListPhoto),
   };
 }

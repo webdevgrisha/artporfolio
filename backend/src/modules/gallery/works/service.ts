@@ -66,11 +66,19 @@ function processPhotosFolder(id: string): string {
  * The texts of a work the site shows in every language: the alt text of a process photo goes by the
  * id of the photo. No form shows those: they are translated and stay as made.
  */
-function workTexts({ city, description, photo, processPhotos, title }: StoredWork) {
+function workTexts({
+  city,
+  description,
+  photo,
+  processDescription,
+  processPhotos,
+  title,
+}: StoredWork) {
   return {
     alt: photo.alt,
     city,
     description,
+    processDescription,
     title,
     ...textsById(processPhotos, ({ alt }) => alt),
   };

@@ -167,6 +167,7 @@ function storedWork(year: number, month: number, collectionId: string | null) {
     saleStatus: "available",
     price: null,
     photo: storedCover("work"),
+    processDescription: "",
     processPhotos: [],
     sectionIds: [],
     size: { height: 70, width: 50 },
