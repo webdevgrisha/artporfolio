@@ -17,7 +17,11 @@ describe("workLabel", () => {
       "ru",
     );
 
-    expect(label).toMatchObject({ medium: "Холст, масло", size: "80 × 60 см", year: "2025" });
+    expect(label).toMatchObject({
+      medium: "Холст, масло",
+      size: { centimeter: "80 × 60 см", inch: "31½ × 23⅝ дюйм." },
+      year: "2025",
+    });
   });
 
   it("names the place, its country in the language of the page", () => {

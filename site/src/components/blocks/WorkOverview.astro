@@ -20,6 +20,7 @@
 import FramedButton from "@/components/ui/FramedButton.astro";
 import Picture from "@/components/ui/Picture.astro";
 import Price from "@/components/ui/Price.astro";
+import UnitText from "@/components/ui/UnitText.astro";
 import type { Work } from "@/lib/api/gallery";
 import type { WorkLabel } from "@/lib/gallery/workLabel";
 import type { Language } from "@/lib/i18n/languages";
@@ -76,7 +77,7 @@ const formatMarks = marks.filter(({ kind }) => kind === "format");
         <p class="number"><time datetime={String(work.year)}>{year}</time></p>
         {place && <p dir="auto">{place}</p>}
         {medium && <p dir="auto">{medium}</p>}
-        <p class="number">{size}</p>
+        <p class="number"><UnitText text={size} /></p>
       </div>
     </div>
     {isOnSale && price && <Price class="price" language={language} price={price} showPercent />}

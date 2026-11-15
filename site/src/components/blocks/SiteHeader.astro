@@ -9,6 +9,7 @@ import CurrencySwitch from "@/components/controls/CurrencySwitch.astro";
 import LanguageSwitch from "@/components/controls/LanguageSwitch.astro";
 import MenuButton from "@/components/controls/MenuButton.astro";
 import ThemeToggle from "@/components/controls/ThemeToggle.astro";
+import UnitSwitch from "@/components/controls/UnitSwitch.astro";
 import Container from "@/components/ui/Container.astro";
 import HomeLink from "@/components/ui/HomeLink.astro";
 import TextLink from "@/components/ui/TextLink.astro";
@@ -51,6 +52,7 @@ const { currencies, heroes, language, links, path } = Astro.props;
         id="header-currency"
         language={language}
       />
+      <UnitSwitch align="end" id="header-unit" language={language} />
       {
         path !== undefined && (
           <LanguageSwitch align="end" id="header-language" language={language} path={path} />

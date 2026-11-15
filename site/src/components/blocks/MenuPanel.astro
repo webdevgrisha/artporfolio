@@ -13,6 +13,7 @@ import NetworkLinks from "@/components/blocks/NetworkLinks.astro";
 import CurrencySwitch from "@/components/controls/CurrencySwitch.astro";
 import LanguageSwitch from "@/components/controls/LanguageSwitch.astro";
 import ThemeToggle from "@/components/controls/ThemeToggle.astro";
+import UnitSwitch from "@/components/controls/UnitSwitch.astro";
 import Container from "@/components/ui/Container.astro";
 import HomeLink from "@/components/ui/HomeLink.astro";
 import Picture from "@/components/ui/Picture.astro";
@@ -58,6 +59,7 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
   <div class="top">
     <div class="settings">
       <CurrencySwitch currencies={currencies} id="menu-currency" language={language} />
+      <UnitSwitch id="menu-unit" language={language} />
       {path !== undefined && <LanguageSwitch id="menu-language" language={language} path={path} />}
       <ThemeToggle id="menu-theme" language={language} />
     </div>

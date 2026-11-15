@@ -4,7 +4,7 @@ import { languageTag } from "@/lib/i18n/languageTag";
 import { t } from "@/lib/i18n/translate";
 import { withValues } from "@/lib/i18n/withValues";
 import { formatMaterials } from "@/lib/text/formatMaterials";
-import { formatSize } from "@/lib/text/formatSize";
+import { formatSize, type SizeUnit } from "@/lib/text/formatSize";
 
 /** A mark of what is offered: its discount, or how many works it is. */
 export interface WorkMark {
@@ -19,8 +19,11 @@ export interface WorkMark {
 export interface WorkLabel {
   /** What the work is made of, «Холст, масло», or null when the list knows none of its materials. */
   medium: string | null;
-  /** «80 × 60 см». */
-  size: string;
+  /**
+   * In each unit, «80 × 60 см» and «31½ × 23⅝ дюйм.», of which the page shows the one of the
+   * visitor (UnitText).
+   */
+  size: Record<SizeUnit, string>;
   /** In the digits of the language, without the grouping of a number: «2024», not «2 024». */
   year: string;
   /**
@@ -41,7 +44,18 @@ export interface WorkLabel {
 
 /** The label of `work`; `materialTitles` names each material of the gallery by its id. */
 export function workLabel(
-  { city, country, format, materialIds, partCount, price, saleStatus, size, year }: WorkSummary,
+  {
+    city,
+    country,
+    format,
+    materialIds,
+    partCount,
+    price,
+    saleStatus,
+    size,
+    sizeInches,
+    year,
+  }: WorkSummary,
   materialTitles: ReadonlyMap<string, string>,
   language: Language,
 ): WorkLabel {
@@ -75,7 +89,10 @@ export function workLabel(
     marks,
     medium: materials.length > 0 ? formatMaterials(materials, tag) : null,
     place: placeParts.length > 0 ? placeParts.join(", ") : null,
-    size: formatSize(size, "centimeter", tag),
+    size: {
+      centimeter: formatSize(size, "centimeter", tag),
+      inch: formatSize(sizeInches, "inch", tag),
+    },
     status:
       saleStatus === "sold" || saleStatus === "reserved" ? t(language, `work.${saleStatus}`) : null,
     year: new Intl.NumberFormat(tag, { useGrouping: false }).format(year),

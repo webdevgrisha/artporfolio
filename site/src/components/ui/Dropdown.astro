@@ -17,8 +17,11 @@ interface Props extends Omit<HTMLAttributes<"div">, "id"> {
   align?: "start" | "end" | undefined;
   /** The id of the panel, unique on the page; the button opens the panel by it. */
   id: string;
-  /** What the button shows, such as «EN». */
-  label: string;
+  /**
+   * What the button shows, such as «EN»; or the `label` slot, for a label of more than a text, such
+   * as one in each unit of size (UnitSwitch).
+   */
+  label?: string;
   /**
    * What the button chooses, such as «Language»: screen readers say it before the label, which
    * alone would not tell.
@@ -34,7 +37,7 @@ const { align = "start", class: className, id, label, name, ...attributes } = As
     <VisuallyHidden>{name}</VisuallyHidden>
     <slot name="icon" />
     {/* A script may change it, such as to the currency the visitor picked. */}
-    <span class="label" data-dropdown-label>{label}</span>
+    <span class="label" data-dropdown-label><slot name="label">{label}</slot></span>
     <ChevronDownIcon />
   </button>
   <div class="panel" data-align={align} id={id} popover style={`position-anchor: --${id}`}>

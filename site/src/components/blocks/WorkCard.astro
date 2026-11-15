@@ -15,6 +15,7 @@
 import ChevronIcon from "@/components/ui/icons/ChevronIcon.astro";
 import Picture from "@/components/ui/Picture.astro";
 import Price from "@/components/ui/Price.astro";
+import UnitText from "@/components/ui/UnitText.astro";
 import type { WorkSummary } from "@/lib/api/gallery";
 import { workLabel } from "@/lib/gallery/workLabel";
 import type { Language } from "@/lib/i18n/languages";
@@ -62,7 +63,7 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
     <div class="details">
       <div class="label">
         {medium && <p class="medium" dir="auto">{medium}</p>}
-        <p class="number">{size}</p>
+        <p class="number"><UnitText text={size} /></p>
         <p class="number">
           <time datetime={String(year)}>{yearText}</time>
         </p>
