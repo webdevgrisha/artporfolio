@@ -17,13 +17,16 @@
  * A text of the artist takes its own direction (`dir="auto"`): one not yet translated, in English
  * or Russian, reads from the left on an Arabic page.
  */
+import WallView from "@/components/blocks/WallView.astro";
 import FramedButton from "@/components/ui/FramedButton.astro";
+import WallIcon from "@/components/ui/icons/WallIcon.astro";
 import Picture from "@/components/ui/Picture.astro";
 import Price from "@/components/ui/Price.astro";
 import UnitText from "@/components/ui/UnitText.astro";
 import type { Work } from "@/lib/api/gallery";
 import type { WorkLabel } from "@/lib/gallery/workLabel";
 import type { Language } from "@/lib/i18n/languages";
+import { t } from "@/lib/i18n/translate";
 import { srcset } from "@/lib/images/srcset";
 import type { ViewerLabels } from "@/lib/site/photoViewer";
 
@@ -45,6 +48,7 @@ const { photo, price, title } = work;
 const { isOnSale, marks, medium, place, size, status, year } = label;
 // The discount stands by the price, as in the mockups; how many works it is, as a mark.
 const formatMarks = marks.filter(({ kind }) => kind === "format");
+const wallViewId = "wall-view";
 ---
 
 <section class="overview" aria-labelledby="work-title">
@@ -79,6 +83,15 @@ const formatMarks = marks.filter(({ kind }) => kind === "format");
         {medium && <p dir="auto">{medium}</p>}
         <p class="number"><UnitText text={size} /></p>
       </div>
+      <button
+        class="wall-open"
+        command="show-modal"
+        commandfor={wallViewId}
+        type="button"
+      >
+        <WallIcon />
+        <span class="wall-open-text">{t(language, "wall.open")}</span>
+      </button>
     </div>
     {isOnSale && price && <Price class="price" language={language} price={price} showPercent />}
     {
@@ -98,6 +111,7 @@ const formatMarks = marks.filter(({ kind }) => kind === "format");
       )
     }
   </div>
+  <WallView id={wallViewId} language={language} size={size} work={work} />
 </section>
 
 <script>
@@ -226,6 +240,44 @@ const formatMarks = marks.filter(({ kind }) => kind === "format");
 
   .number {
     font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * Under the size it shows, as quiet as a link: the work on a wall beside a person (WallView).
+   * The box a finger can hit reaches past the text, so the text keeps the line of the label.
+   */
+  .wall-open {
+    display: inline-flex;
+    gap: 0.75em;
+    align-items: center;
+    align-self: flex-start;
+    min-block-size: var(--min-tap-target-size);
+    padding: 0;
+    margin-block: calc((var(--min-tap-target-size) - 1lh) / -2);
+    font: inherit;
+    color: var(--color-text);
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .wall-open-text {
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--line-width);
+    text-decoration-color: transparent;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+
+  .wall-open:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-1);
+  }
+
+  @media (hover: hover) {
+    .wall-open:hover .wall-open-text {
+      text-decoration-color: currentColor;
+    }
   }
 
   /* A step larger than the label, the price before the discount small under it. */

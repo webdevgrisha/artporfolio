@@ -1,0 +1,297 @@
+---
+/**
+ * The work on a wall at its real size, beside things everyone knows the size of: hung over a sofa
+ * at the height of the eyes, a person standing beside it (wallScene). A visitor sees at a glance
+ * how large it is before writing about it. A screen cannot show a work 1:1, as a page knows no
+ * real size of its pixels, so the sizes are true to one another, not to the screen.
+ *
+ * A modal dialog the browser runs, on the whole screen: it opens from a button of the page
+ * (`commandfor` this id, `show-modal`), and closes by its cross, by Escape or by a click on the
+ * floor beside the wall's caption. The page under it is inert and stays where it was. Its photo
+ * loads only when it first opens, as a closed dialog shows nothing.
+ *
+ * The scene is drawn in centimetres and shown in percents of the wall in sight, so it keeps its
+ * shape at any size: as large as the screen lets it, the floor at its foot. In a language read
+ * from the right, it stands mirrored, the person on the left.
+ */
+import PersonFigure from "@/components/ui/figures/PersonFigure.astro";
+import SofaFigure from "@/components/ui/figures/SofaFigure.astro";
+import CloseIcon from "@/components/ui/icons/CloseIcon.astro";
+import Picture from "@/components/ui/Picture.astro";
+import UnitText from "@/components/ui/UnitText.astro";
+import type { Work } from "@/lib/api/gallery";
+import { type WallBox, wallScene } from "@/lib/gallery/wallScene";
+import type { Language } from "@/lib/i18n/languages";
+import { languageTag } from "@/lib/i18n/languageTag";
+import { t } from "@/lib/i18n/translate";
+import { withValues } from "@/lib/i18n/withValues";
+import { formatLength } from "@/lib/text/formatLength";
+import type { SizeUnit } from "@/lib/text/formatSize";
+
+interface Props {
+  /** The id the button that opens it names in `commandfor`. */
+  id: string;
+  language: Language;
+  /** The size of the work as its label writes it, in each unit. */
+  size: Record<SizeUnit, string>;
+  work: Work;
+}
+
+const { id, language, size, work } = Astro.props;
+const scene = wallScene(work.size);
+const tag = languageTag(language);
+const titleId = `${id}-title`;
+
+/** Where a box stands, in percents of the wall in sight, for the style of what it holds. */
+function place({ bottom, height, start, width }: WallBox): string {
+  const percent = (part: number, whole: number) => `${String((part / whole) * 100)}%`;
+
+  return [
+    `--start: ${percent(start, scene.width)}`,
+    `--bottom: ${percent(bottom, scene.height)}`,
+    `--width: ${percent(width, scene.width)}`,
+    `--height: ${percent(height, scene.height)}`,
+  ].join("; ");
+}
+
+/** «Beside a person 170 cm tall, over a sofa 200 cm wide», in each unit. */
+function scaleIn(unit: SizeUnit): string {
+  return withValues(t(language, "wall.scale"), {
+    height: formatLength(scene.person.height, unit, tag),
+    width: formatLength(scene.sofa.width, unit, tag),
+  });
+}
+
+const scale = { centimeter: scaleIn("centimeter"), inch: scaleIn("inch") };
+/** About as wide as the work shows on a screen as wide as the scene. */
+const photoSizes = `${String(Math.ceil((scene.work.width / scene.width) * 100))}vw`;
+---
+
+<dialog aria-labelledby={titleId} class="wall-view" closedby="any" data-wall-view id={id}>
+  <div class="bar">
+    <h2 class="heading" id={titleId}>{t(language, "wall.title")}</h2>
+    <button
+      aria-label={t(language, "viewer.close")}
+      autofocus
+      class="close"
+      command="request-close"
+      commandfor={id}
+      type="button"
+    >
+      <CloseIcon />
+    </button>
+  </div>
+  <div class="stage">
+    <div class="scene" style={`--scene-ratio: ${String(scene.width / scene.height)}`}>
+      <div class="thing light" style={place(scene.work)}></div>
+      <div class="thing figure" style={place(scene.sofa)}><SofaFigure /></div>
+      <div class="thing figure" style={place(scene.person)}><PersonFigure /></div>
+      <div class="thing work" style={place(scene.work)}>
+        <Picture alt={work.photo.alt} image={work.photo} sizes={photoSizes} />
+      </div>
+    </div>
+  </div>
+  <div class="caption">
+    <p class="title" dir="auto">{work.title}</p>
+    <p class="size"><UnitText text={size} /></p>
+    <p class="scale"><UnitText text={scale} /></p>
+  </div>
+</dialog>
+
+<style>
+  /*
+   * The whole screen is the wall, in the tone of the placeholder of a photo, as the walk along
+   * the wall of the prototype: the floor under it, the caption on the floor.
+   */
+  .wall-view {
+    --wall: var(--color-placeholder);
+    --floor: color-mix(in srgb, var(--color-text) 6%, var(--wall));
+    --figure: color-mix(in srgb, var(--color-text) 16%, var(--wall));
+
+    inset: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100dvh;
+    max-block-size: none;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--color-text);
+    background: var(--wall);
+    border: 0;
+    opacity: 0;
+    transition:
+      opacity var(--motion-duration-slow) var(--motion-easing-standard),
+      overlay var(--motion-duration-slow) allow-discrete,
+      display var(--motion-duration-slow) allow-discrete;
+  }
+
+  /* It fades in over the page as it opens, and out as it closes. */
+  .wall-view[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    opacity: 1;
+  }
+
+  @starting-style {
+    .wall-view[open] {
+      opacity: 0;
+    }
+  }
+
+  .wall-view::backdrop {
+    background: none;
+  }
+
+  /* The page under it does not scroll. */
+  :global(html:has(.wall-view[open])) {
+    overflow: hidden;
+  }
+
+  /* Its name at the start, the cross at the end, at the margins of the page. */
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2) var(--page-gutter);
+  }
+
+  .heading {
+    margin: 0;
+    font-size: var(--font-size-small);
+    font-weight: inherit;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  .close {
+    display: grid;
+    place-items: center;
+    inline-size: var(--min-tap-target-size);
+    block-size: var(--min-tap-target-size);
+    padding: 0;
+    margin-inline-end: calc((var(--min-tap-target-size) - 1.25em) / -2);
+    font: inherit;
+    font-size: var(--font-size-1);
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .close:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: calc(-1 * var(--space-1));
+  }
+
+  /*
+   * The wall in sight, as large as the room between the bar and the caption lets it, in its
+   * middle: on a phone held upright, the floor then takes the lower part of the screen.
+   */
+  .stage {
+    display: grid;
+    place-items: center;
+    padding-block-start: var(--layout-space-4);
+    padding-inline: var(--page-gutter);
+    container-type: size;
+  }
+
+  .scene {
+    position: relative;
+    inline-size: min(100cqi, 100cqb * var(--scene-ratio));
+    aspect-ratio: var(--scene-ratio);
+  }
+
+  /* The floor from the foot of the wall to the foot of the screen, past the sides of the scene. */
+  .scene::after {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: -100vw;
+    block-size: 100dvh;
+    content: "";
+    background: var(--floor);
+    border-block-start: var(--line-width) solid var(--color-line);
+  }
+
+  /* Each thing at its place on the wall, by `place()`. */
+  .thing {
+    position: absolute;
+    inset-block-end: var(--bottom);
+    inset-inline-start: var(--start);
+    inline-size: var(--width);
+    block-size: var(--height);
+  }
+
+  /* The drawings fill their places, a little darker than the wall, parted by its tone. */
+  .figure {
+    --figure-gap: var(--wall);
+
+    color: var(--figure);
+  }
+
+  .figure :global(svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* A soft light on the wall over the work, faded out before its own edges, as in a gallery. */
+  .light {
+    pointer-events: none;
+    background: radial-gradient(
+      closest-side,
+      light-dark(rgb(255 255 255 / 80%), rgb(255 255 255 / 8%)),
+      transparent
+    );
+    scale: 2.2 1.8;
+    translate: 0 -12%;
+  }
+
+  /* The work off the wall by its stretcher: its shadow on the wall under it. */
+  .work {
+    box-shadow:
+      0 0.6rem 1.4rem -0.6rem rgb(0 0 0 / 45%),
+      0 0.1rem 0.25rem rgb(0 0 0 / 12%);
+  }
+
+  .work :global(.picture) {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* On the floor, as the label of the work beside it. */
+  .caption {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--layout-space-4) var(--page-gutter) var(--layout-space-6);
+  }
+
+  .caption p {
+    margin: 0;
+  }
+
+  .title {
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  .size,
+  .scale {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+</style>
+
+<script>
+  import { returnFocusQuietly } from "@/lib/site/returnFocusQuietly";
+  import { standInDialogControls } from "@/lib/site/standInDialogControls";
+
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>("[data-wall-view]")) {
+    returnFocusQuietly(dialog);
+    standInDialogControls(dialog);
+  }
+</script>
