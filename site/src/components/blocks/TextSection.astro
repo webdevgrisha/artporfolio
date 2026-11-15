@@ -1,14 +1,10 @@
 ---
 /**
  * A section of a page, such as «Biography» of the About page or «Process» of a work: its name,
- * small, over a line across the page, and its text under it. What the slot holds, such as a row of
- * photos, stands across the page between the line and the text.
- *
- * Where the text starts is a line of the page it is on: on the About page from a third of the page
- * on a tablet and wider, the edge of the portrait above, as in the mockups (`indented`); on the
- * page of a work from its edge, the edge of the work, of the headings and of the cards, where a
- * text of a line or two does not hang alone in the middle. On a phone it always takes the whole
- * width: a third of it would leave a narrow column.
+ * small, over a line across the page, and its text under it, from a third of the page on a tablet
+ * and wider, as in the mockups. On a phone the text takes the whole width: a third of it would
+ * leave a narrow column. What the slot holds, such as a row of photos, stands across the page
+ * between the line and the text.
  *
  * A text of the artist takes its own direction (`dir="auto"`): one not yet translated, in English
  * or Russian, reads from the left on an Arabic page, its full stops at its end.
@@ -19,13 +15,11 @@ interface Props {
   /** The id of its heading, which names the section. */
   id: string;
   heading: string;
-  /** Whether the text starts from a third of the page, on a tablet and wider. */
-  indented?: boolean;
   /** At least one, unless the slot holds what the section shows. */
   paragraphs: string[];
 }
 
-const { heading, id, indented = false, paragraphs } = Astro.props;
+const { heading, id, paragraphs } = Astro.props;
 ---
 
 <Reveal as="section" aria-labelledby={id} class="section">
@@ -36,7 +30,7 @@ const { heading, id, indented = false, paragraphs } = Astro.props;
     </div>
   )}
   {paragraphs.length > 0 && (
-    <div class:list={["text", { indented }]}>
+    <div class="text">
       {paragraphs.map((paragraph) => (
         <p dir="auto">{paragraph}</p>
       ))}
@@ -85,16 +79,13 @@ const { heading, id, indented = false, paragraphs } = Astro.props;
 
   @media (width >= 40rem) {
     .text {
-      font-size: var(--font-size-2);
-    }
-
-    .text.indented {
       grid-column: 4 / -1;
+      font-size: var(--font-size-2);
     }
   }
 
   @media (width >= 75rem) {
-    .text.indented {
+    .text {
       grid-column: 5 / -1;
     }
   }
