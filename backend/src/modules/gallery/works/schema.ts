@@ -1,7 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { z } from "zod";
-
 import { discountedAmount } from "#modules/currencies/discounted-amount";
+import type { WorkFacets } from "#modules/gallery/works/facets";
 import { latestToday } from "#shared/dates/latest-today";
 import { countryCodes } from "#shared/geo/countries";
 import { type Photo, photoBodySchema, storedPhotoSchema } from "#shared/images/photo";
@@ -305,9 +305,14 @@ export interface Work {
  */
 export type WorkSummary = Omit<Work, "description" | "processDescription" | "processPhotos">;
 
+/** A page of the list of works: the works that pass the filters asked for, in the order asked for. */
 export interface WorksResponse {
-  /** In the order the site shows them: the latest first. */
+  /** Without a sort, in the order the site shows them: the latest first. */
   works: WorkSummary[];
+  /** The works that pass the filters, on every page. */
+  total: number;
+  /** The values of each filter, counted over every work the reader sees. */
+  facets: WorkFacets;
 }
 
 /** How the works use one item of a gallery list, such as a material or a section. */

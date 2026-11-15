@@ -134,6 +134,19 @@ import {
 } from "#shared/http/errors";
 import { entityTag } from "#shared/http/etag";
 
+const noFilters = {
+  color: [],
+  format: [],
+  material: [],
+  orientation: [],
+  palette: [],
+  saleStatus: [],
+  section: [],
+  size: [],
+};
+/** One page that holds every work of a test, in their own order. */
+const everyWork = { filters: noFilters, page: 1, perPage: 100, sort: undefined };
+
 const elephantId = "11111111-1111-4111-8111-111111111111";
 const tigerId = "22222222-2222-4222-8222-222222222222";
 const uploadId = "44444444-4444-4444-8444-444444444444";
@@ -306,8 +319,16 @@ beforeEach(() => {
 });
 
 describe("listWorks", () => {
+  it("gives one page of the works that pass the filters, with how many there are", async () => {
+    const { data } = await listWorks("admin", { ...everyWork, page: 2, perPage: 1 });
+
+    expect(data.works.map((work) => work.title)).toEqual(["Слон"]);
+    expect(data.total).toBe(2);
+    expect(data.facets.format).toEqual([{ count: 2, value: "single" }]);
+  });
+
   it("lists the latest year first, with download URLs", async () => {
-    const { data } = await listWorks("admin");
+    const { works: data } = (await listWorks("admin", everyWork)).data;
 
     expect(data.map((work) => work.title)).toEqual(["Тигр", "Слон"]);
     expect(data[0]?.photo.sources.avif[0]?.url).toBe(
@@ -316,7 +337,7 @@ describe("listWorks", () => {
   });
 
   it("lists each work without its description and process photos, which only a work alone has", async () => {
-    const { data } = await listWorks("admin");
+    const { works: data } = (await listWorks("admin", everyWork)).data;
 
     expect(data[0]).not.toHaveProperty("description");
     expect(data[0]).not.toHaveProperty("processPhotos");
@@ -327,7 +348,7 @@ describe("listWorks", () => {
   it("lists the works of one year by month, the latest first", async () => {
     works.set(newId, storedWork(newId, "Жираф", 2024, 7));
 
-    const { data } = await listWorks("admin");
+    const { works: data } = (await listWorks("admin", everyWork)).data;
 
     expect(data.map((work) => work.title)).toEqual(["Жираф", "Тигр", "Слон"]);
   });
@@ -338,7 +359,7 @@ describe("listWorks", () => {
       storedWork(newId, "Жираф", 2024, 2, Timestamp.fromMillis(seededAt.toMillis() + 1)),
     );
 
-    const { data } = await listWorks("admin");
+    const { works: data } = (await listWorks("admin", everyWork)).data;
 
     expect(data.map((work) => work.title)).toEqual(["Жираф", "Тигр", "Слон"]);
   });
@@ -380,8 +401,13 @@ describe("a hidden work", () => {
   });
 
   it("is listed to the admin and not to a visitor", async () => {
-    expect((await listWorks("admin")).data.map((work) => work.title)).toEqual(["Тигр", "Слон"]);
-    expect((await listWorks("visitor")).data.map((work) => work.title)).toEqual(["Тигр"]);
+    expect((await listWorks("admin", everyWork)).data.works.map((work) => work.title)).toEqual([
+      "Тигр",
+      "Слон",
+    ]);
+    expect((await listWorks("visitor", everyWork)).data.works.map((work) => work.title)).toEqual([
+      "Тигр",
+    ]);
   });
 
   it("is returned to the admin and not found for a visitor", async () => {
@@ -390,11 +416,11 @@ describe("a hidden work", () => {
   });
 
   it("does not change the tag of the list a visitor reads", async () => {
-    const before = (await listWorks("visitor")).etag;
+    const before = (await listWorks("visitor", everyWork)).etag;
 
     works.set(elephantId, { ...storedWork(elephantId, "Слоник", 2023, 5), published: false });
 
-    expect((await listWorks("visitor")).etag).toBe(before);
+    expect((await listWorks("visitor", everyWork)).etag).toBe(before);
   });
 });
 
@@ -409,7 +435,9 @@ describe("the price of a work a visitor cannot buy", () => {
     "is kept from a visitor for a %s work, in the list, by id and by slug",
     async (saleStatus) => {
       withStatus(saleStatus);
-      const listed = (await listWorks("visitor")).data.find(({ id }) => id === elephantId);
+      const listed = (await listWorks("visitor", everyWork)).data.works.find(
+        ({ id }) => id === elephantId,
+      );
 
       expect(listed?.price).toBeNull();
       expect((await getWork(elephantId, "visitor")).data.price).toBeNull();
@@ -417,9 +445,28 @@ describe("the price of a work a visitor cannot buy", () => {
     },
   );
 
+  it("does not show through the place a visitor's list sorted by price gives the work", async () => {
+    withStatus("sold");
+    works.set(tigerId, {
+      ...storedWork(tigerId, "Тигр", 2024, 2),
+      price: { amount: 900, currency: "USD", discountPercent: null },
+    });
+    const byPrice = { ...everyWork, sort: "-price" as const };
+
+    // Sorted by its hidden 500 the elephant would come after the tiger either way; as a work
+    // without a price it comes last in both directions.
+    for (const sort of ["price", "-price"] as const) {
+      const { works: listed } = (await listWorks("visitor", { ...byPrice, sort })).data;
+
+      expect(listed.map(({ id }) => id)).toEqual([tigerId, elephantId]);
+    }
+  });
+
   it("is shown to the admin whatever the status", async () => {
     withStatus("sold");
-    const listed = (await listWorks("admin")).data.find(({ id }) => id === elephantId);
+    const listed = (await listWorks("admin", everyWork)).data.works.find(
+      ({ id }) => id === elephantId,
+    );
 
     expect(listed?.price).toMatchObject({ amount: 500 });
     expect((await getWork(elephantId, "admin")).data.price).toMatchObject({ amount: 500 });
@@ -437,7 +484,7 @@ describe("the sections of a work", () => {
     const { data } = await getWork(elephantId, "admin");
 
     expect(data.sectionIds).toEqual([animalsId]);
-    expect((await listWorks("admin")).data[0]?.sectionIds).toEqual([animalsId]);
+    expect((await listWorks("admin", everyWork)).data.works[0]?.sectionIds).toEqual([animalsId]);
   });
 
   it("saves the sections and subsections named by id", async () => {
@@ -476,7 +523,7 @@ describe("the materials of a work", () => {
     const { data } = await getWork(elephantId, "admin");
 
     expect(data.materialIds).toEqual([oilId]);
-    expect((await listWorks("admin")).data[0]?.materialIds).toEqual([oilId]);
+    expect((await listWorks("admin", everyWork)).data.works[0]?.materialIds).toEqual([oilId]);
   });
 
   it("saves the materials named by id", async () => {
@@ -522,7 +569,7 @@ describe("the colors of a work", () => {
     const { data } = await getWork(elephantId, "admin");
 
     expect(data.colorIds).toEqual([blackId]);
-    expect((await listWorks("admin")).data[0]?.colorIds).toEqual([blackId]);
+    expect((await listWorks("admin", everyWork)).data.works[0]?.colorIds).toEqual([blackId]);
   });
 
   it("saves the colors named by id", async () => {
@@ -557,7 +604,7 @@ describe("the palettes of a work", () => {
     const { data } = await getWork(elephantId, "admin");
 
     expect(data.paletteIds).toEqual([pastelId]);
-    expect((await listWorks("admin")).data[0]?.paletteIds).toEqual([pastelId]);
+    expect((await listWorks("admin", everyWork)).data.works[0]?.paletteIds).toEqual([pastelId]);
   });
 
   it("saves the palettes named by id", async () => {
@@ -703,7 +750,9 @@ describe("whether the site shows a work", () => {
 
     expect(data.published).toBe(false);
     expect(works.get(newId)?.published).toBe(false);
-    expect((await listWorks("admin")).data.map((work) => work.id)).toContain(newId);
+    expect((await listWorks("admin", everyWork)).data.works.map((work) => work.id)).toContain(
+      newId,
+    );
   });
 });
 
@@ -867,8 +916,12 @@ describe("the texts of a work in the language of the page", () => {
   });
 
   it("lists the titles and alt texts in the language asked, else in English, else as saved", async () => {
-    const german = (await listWorks("visitor", "de")).data.find(({ id }) => id === elephantId);
-    const polish = (await listWorks("visitor", "pl")).data.find(({ id }) => id === elephantId);
+    const german = (await listWorks("visitor", everyWork, "de")).data.works.find(
+      ({ id }) => id === elephantId,
+    );
+    const polish = (await listWorks("visitor", everyWork, "pl")).data.works.find(
+      ({ id }) => id === elephantId,
+    );
 
     expect(german).toMatchObject({ photo: { alt: "Altes Foto" }, title: "Elefant" });
     expect(polish).toMatchObject({ photo: { alt: "Старое фото" }, title: "Elephant" });

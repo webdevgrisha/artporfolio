@@ -1,7 +1,7 @@
-import { type WorkFacets, workFacets } from "#modules/gallery/works/facets";
+import { workFacets } from "#modules/gallery/works/facets";
 import { filterableWorks, filterWorks, type WorkFilters } from "#modules/gallery/works/filters";
 import type { KnownData } from "#modules/gallery/works/references";
-import type { WorkSummary } from "#modules/gallery/works/schema";
+import type { WorkSummary, WorksResponse } from "#modules/gallery/works/schema";
 import { sortWorks, type WorkSort } from "#modules/gallery/works/sorting";
 import { type PageQuery, pageItems } from "#shared/http/pagination";
 
@@ -9,14 +9,6 @@ import { type PageQuery, pageItems } from "#shared/http/pagination";
 export interface WorkListQuery extends PageQuery {
   filters: WorkFilters;
   sort: WorkSort | undefined;
-}
-
-/** A page of the works that pass the filters, with what a client needs to show the rest. */
-export interface WorkListing {
-  works: WorkSummary[];
-  /** The works that pass the filters, on every page. */
-  total: number;
-  facets: WorkFacets;
 }
 
 /**
@@ -27,7 +19,7 @@ export function workListing(
   works: readonly WorkSummary[],
   sections: KnownData["sections"],
   query: WorkListQuery,
-): WorkListing {
+): WorksResponse {
   const filterable = filterableWorks(works, sections);
   const found = sortWorks(filterWorks(filterable, query.filters), query.sort);
 

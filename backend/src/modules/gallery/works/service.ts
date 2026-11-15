@@ -2,6 +2,7 @@ import { Timestamp } from "firebase-admin/firestore";
 
 import type { Reader } from "#modules/auth/schema";
 import { readWork, workDocument, worksCollection } from "#modules/gallery/works/document";
+import { type WorkListQuery, workListing } from "#modules/gallery/works/listing";
 import { worksInOrder } from "#modules/gallery/works/order";
 import {
   assertReferencesExist,
@@ -14,6 +15,7 @@ import type {
   Work,
   WorkBody,
   WorkSummary,
+  WorksResponse,
   WorkUsage,
 } from "#modules/gallery/works/schema";
 import {
@@ -129,20 +131,23 @@ async function toWorkIn(
 }
 
 /**
- * Every work `reader` sees in the order the site shows them, each by its summary with its texts in
- * `language`, tagged by what is returned.
+ * The page of the works `reader` sees that `query` asks for, each by its summary with its texts in
+ * `language`, with how many pass the filters and the values of each filter counted, tagged by what
+ * is returned.
  */
 export async function listWorks(
   reader: Reader,
+  query: WorkListQuery,
   language: Language = sourceLanguage,
-): Promise<Tagged<WorkSummary[]>> {
+): Promise<Tagged<WorksResponse>> {
   const [{ docs }, known] = await Promise.all([worksCollection().get(), readKnownData()]);
   const works = worksInOrder(docs).filter(({ work }) => isVisibleTo(work, reader));
   const translations = await readEachTranslations(
     works.map(({ id }) => workTranslations(id)),
     language,
   );
-  const data = works.map(({ id, work }, index) =>
+  // As the reader sees them before they are sorted: a price hidden from a visitor sorts as none.
+  const shown = works.map(({ id, work }, index) =>
     shownTo(
       translatedSummary(
         toWorkSummary(id, work, known),
@@ -151,6 +156,7 @@ export async function listWorks(
       reader,
     ),
   );
+  const data = workListing(shown, known.sections, query);
 
   // Tagged by what is returned: deleting an item of a list a work refers to, such as a section, or
   // changing a rate, changes the list without changing a work.

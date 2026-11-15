@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 
 import { readerOf } from "#modules/auth/middleware";
-
+import type { WorkListQueryParams } from "#modules/gallery/works/list-query";
 import type {
   Work,
   WorkBody,
@@ -19,16 +19,22 @@ import {
   listWorks,
   replaceWork,
 } from "#modules/gallery/works/service";
+import { pageLinks } from "#shared/http/pagination";
 import type { LanguageQuery } from "#shared/i18n/language-query";
 import { ifMatchHeader, isCreateOnly } from "#shared/middleware/preconditions";
 
-export const readWorks: RequestHandler<object, WorksResponse, unknown, LanguageQuery> = async (
-  request,
-  response,
-) => {
-  const { data, etag } = await listWorks(readerOf(response.locals), request.query.lang);
+export const readWorks: RequestHandler<object, WorksResponse> = async (request, response) => {
+  // Checked by validateQuery (routes.ts). Express types a query as strings only, and this one has
+  // numbers, so its type is named here rather than in the handler.
+  const { lang, page, perPage, sort, ...filters } = request.query as unknown as WorkListQueryParams;
+  const query = { filters, page, perPage, sort };
+  const { data, etag } = await listWorks(readerOf(response.locals), query, lang);
+  const search = new URL(request.originalUrl, "http://localhost").searchParams;
 
-  response.status(200).set("ETag", etag).json({ works: data });
+  response
+    .status(200)
+    .set({ ETag: etag, Link: pageLinks(search, query, data.total) })
+    .json(data);
 };
 
 export const readWorkUsage: RequestHandler<object, WorkUsage> = async (_request, response) => {

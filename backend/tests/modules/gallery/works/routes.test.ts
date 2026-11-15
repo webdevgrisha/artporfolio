@@ -73,6 +73,23 @@ const {
   processPhotos: _processPhotos,
   ...workSummary
 } = work;
+const listing = {
+  facets: { format: [{ count: 30, value: "single" }] },
+  total: 30,
+  works: [workSummary],
+};
+const noFilters = {
+  color: [],
+  format: [],
+  material: [],
+  orientation: [],
+  palette: [],
+  saleStatus: [],
+  section: [],
+  size: [],
+};
+/** What a request without a query asks of the list: its first page, in its own order. */
+const firstPage = { filters: noFilters, page: 1, perPage: 24, sort: undefined };
 const body = {
   description: "Масло, холст.",
   photo: { alt: "Слон на закате", uploadId },
@@ -135,7 +152,7 @@ beforeAll(async () => {
 beforeEach(() => {
   vi.clearAllMocks();
   auth.verifySession.mockResolvedValue(admin);
-  service.listWorks.mockResolvedValue({ data: [workSummary], etag });
+  service.listWorks.mockResolvedValue({ data: listing, etag });
   service.getWork.mockResolvedValue({ data: work, etag, id });
   service.getWorkBySlug.mockResolvedValue({ data: work, etag });
   service.getWorkUsage.mockResolvedValue({ data: usage, etag });
@@ -152,8 +169,8 @@ describe("reading the works", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("ETag")).toBe(etag);
-    await expect(response.json()).resolves.toEqual({ works: [workSummary] });
-    expect(service.listWorks).toHaveBeenCalledWith("visitor", "ru");
+    await expect(response.json()).resolves.toEqual(listing);
+    expect(service.listWorks).toHaveBeenCalledWith("visitor", firstPage, "ru");
     expect(response.headers.get("Vary")).toBe("Cookie");
     expect(response.headers.get("Cache-Control")).toBeNull();
     expect(auth.verifySession).not.toHaveBeenCalled();
@@ -163,7 +180,7 @@ describe("reading the works", () => {
     const response = await send("GET", "", { Cookie: adminSessionCookie });
 
     expect(response.status).toBe(200);
-    expect(service.listWorks).toHaveBeenCalledWith("admin", "ru");
+    expect(service.listWorks).toHaveBeenCalledWith("admin", firstPage, "ru");
     expect(response.headers.get("Vary")).toBe("Cookie");
     expect(response.headers.get("Cache-Control")).toBe("private, no-cache");
   });
@@ -223,11 +240,59 @@ describe("reading the works", () => {
 
   it("reads the works in the language of the page", async () => {
     expect((await send("GET", "?lang=de")).status).toBe(200);
-    expect(service.listWorks).toHaveBeenCalledWith("visitor", "de");
+    expect(service.listWorks).toHaveBeenCalledWith("visitor", firstPage, "de");
     expect((await send("GET", `/${id}?lang=de`)).status).toBe(200);
     expect(service.getWork).toHaveBeenCalledWith(id, "visitor", "de");
     expect((await send("GET", "/by-slug/slon?lang=de")).status).toBe(200);
     expect(service.getWorkBySlug).toHaveBeenCalledWith("slon", "visitor", "de");
+  });
+
+  it("asks for the filters, the order and the page of the query, a filter repeated for several values", async () => {
+    const query = `?material=${id}&material=${otherId}&size=large&sort=-price&page=2&perPage=10`;
+
+    expect((await send("GET", query)).status).toBe(200);
+    expect(service.listWorks).toHaveBeenCalledWith(
+      "visitor",
+      {
+        filters: { ...noFilters, material: [id, otherId], size: ["large"] },
+        page: 2,
+        perPage: 10,
+        sort: "-price",
+      },
+      "ru",
+    );
+  });
+
+  it("names the other pages in the Link header, keeping the query", async () => {
+    const response = await send("GET", "?size=large&page=2&perPage=10");
+
+    expect(response.headers.get("Link")).toBe(
+      [
+        '<?size=large&page=1&perPage=10>; rel="first"',
+        '<?size=large&page=1&perPage=10>; rel="prev"',
+        '<?size=large&page=3&perPage=10>; rel="next"',
+        '<?size=large&page=3&perPage=10>; rel="last"',
+      ].join(", "),
+    );
+  });
+
+  it("returns 400 for a value a filter, an order or a page cannot have", async () => {
+    for (const query of [
+      "?material=oil",
+      "?size=huge",
+      "?saleStatus=gone",
+      "?sort=title",
+      "?page=0",
+      "?page=1.5",
+      "?page=1&page=2",
+      "?perPage=101",
+    ]) {
+      const response = await send("GET", query);
+
+      expect(response.status, query).toBe(400);
+    }
+
+    expect(service.listWorks).not.toHaveBeenCalled();
   });
 
   it("returns 400 for a language the site does not have", async () => {
