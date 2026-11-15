@@ -91,21 +91,23 @@ const wallViewId = "wall-view";
         <span class="wall-open-text">{t(language, "wall.open")}</span>
       </button>
     </div>
-    {isOnSale && price && <Price class="price" language={language} price={price} showPercent />}
     {
-      formatMarks.length > 0 && (
-        <ul class="marks">
-          {formatMarks.map(({ text }) => (
-            <li class="mark">{text}</li>
-          ))}
-        </ul>
-      )
-    }
-    {
-      isOnSale && ask && (
-        <FramedButton as="a" class="ask" href={ask.href}>
-          {ask.text}
-        </FramedButton>
+      (isOnSale || formatMarks.length > 0) && (
+        <div class="purchase">
+          {isOnSale && price && <Price class="price" language={language} price={price} showPercent />}
+          {formatMarks.length > 0 && (
+            <ul class="marks">
+              {formatMarks.map(({ text }) => (
+                <li class="mark">{text}</li>
+              ))}
+            </ul>
+          )}
+          {isOnSale && ask && (
+            <FramedButton as="a" class="ask" href={ask.href}>
+              {ask.text}
+            </FramedButton>
+          )}
+        </div>
       )
     }
   </div>
@@ -178,7 +180,11 @@ const wallViewId = "wall-view";
     animation-timing-function: var(--motion-easing-standard);
   }
 
-  /* Its parts down the column; the way to buy it at the foot, level with the foot of the work. */
+  /*
+   * Its parts down the column in two groups: what the work is at the top, level with the top of
+   * the work, and how to get it at the foot, level with the foot of the work, the price over the
+   * button, read as one step. The wall between them is room, as between a label and the work.
+   */
   .details {
     display: flex;
     flex-direction: column;
@@ -286,6 +292,13 @@ const wallViewId = "wall-view";
     }
   }
 
+  /* The price, its marks and the button close together, as one thing. */
+  .purchase {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
   /* A step larger than the label, the price before the discount small under it. */
   .details :global(.price) {
     flex-direction: column;
@@ -320,11 +333,7 @@ const wallViewId = "wall-view";
     border-color: var(--color-text);
   }
 
-  /*
-   * Across the column on a phone and a laptop, as wide as its words on a tablet; on a laptop at
-   * the foot of the column, level with the foot of the work.
-   */
-
+  /* Across the column on a phone and a laptop, as wide as its words on a tablet. */
   @media (width >= 40rem) {
     .ask {
       align-self: flex-start;
@@ -332,9 +341,12 @@ const wallViewId = "wall-view";
   }
 
   @media (width >= 75rem) {
+    .purchase {
+      margin-block-start: auto;
+    }
+
     .ask {
       align-self: stretch;
-      margin-block-start: auto;
     }
   }
 </style>
