@@ -185,9 +185,8 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
   }
 
   /*
-   * The switches, then the button that closes the menu at the end of the row. Where they do not
-   * fit side by side, the button keeps only its cross (see SiteMenu). As the page, without the
-   * button, the switches stand in the middle of a phone, as everything else there.
+   * The switches, then the button that closes the menu at the end of the row. As the page, without
+   * the button, the switches stand in the middle of a phone, as everything else there.
    */
   .top {
     display: flex;
@@ -208,23 +207,29 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
     }
   }
 
-  /*
-   * Where the row is short, the button beside them gives up its word first: the switches keep
-   * their width, and wrap only where they alone are wider than the row.
-   */
+  /* Where the row is short, the switches wrap; the cross beside them keeps its place. */
   .settings {
     display: flex;
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     flex-wrap: wrap;
     gap: 0 var(--layout-space-6);
     align-items: center;
-    max-inline-size: 100%;
   }
 
   .pages {
     grid-area: pages;
     justify-self: stretch;
     container-type: inline-size;
+  }
+
+  /*
+   * In a column, the pages start a step further from the row of the name than the rest of the
+   * menu is apart, as in the mockups: the row above is of service, the pages are the menu.
+   */
+  @media (width >= 48rem) {
+    .pages {
+      margin-block-start: var(--layout-space-8);
+    }
   }
 
   /*
