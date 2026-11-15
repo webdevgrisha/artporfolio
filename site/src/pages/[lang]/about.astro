@@ -43,7 +43,7 @@ const sections = [
 >
   <Container class="about">
     {(photo || intro.length > 0) && <AboutIntro paragraphs={intro} photo={photo} />}
-    {sections.map((section) => <TextSection {...section} />)}
+    {sections.map((section) => <TextSection {...section} indented />)}
     {
       processPhotos.length > 0 && (
         <ProcessGallery
