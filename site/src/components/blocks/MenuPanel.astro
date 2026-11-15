@@ -1,13 +1,13 @@
 ---
 /**
- * What the menu of the site holds: the name of the artist, the pages large, the switches of the
- * page, the ways to reach the artist and the year, as in the mockup. The year stands alone: the
- * sign of copyright is the footer's.
+ * What the menu of the site holds: the switches of the page at the top, the pages large, the ways
+ * to reach the artist, the name of the artist and the year, as in the mockups. The year stands
+ * alone: the sign of copyright is the footer's.
  *
- * It stands in one of two places. In the menu the button of the header opens (`dialog`), where it
- * unrolls with the menu and the header keeps the switches from a tablet on. Or as the page itself
- * (`page`): the home page, under its hero, without a header, so the switches are here on every
- * screen, and the pages rise into place as the page slides in.
+ * It stands in one of two places, the same in both: in the menu the button of the header opens
+ * (`dialog`), with the button that closes it at the end of the row of the switches, or as the page
+ * itself (`page`): the home page, under its hero, without a header, where the pages rise into place
+ * as the page slides in.
  */
 import NetworkLinks from "@/components/blocks/NetworkLinks.astro";
 import CurrencySwitch from "@/components/controls/CurrencySwitch.astro";
@@ -55,8 +55,14 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
 ---
 
 <Container class="panel" data-place={place}>
-  <HomeLink class="name" current={path === "/"} language={language} />
-  <slot name="close" />
+  <div class="top">
+    <div class="settings">
+      <CurrencySwitch currencies={currencies} id="menu-currency" language={language} />
+      {path !== undefined && <LanguageSwitch id="menu-language" language={language} path={path} />}
+      <ThemeToggle id="menu-theme" language={language} />
+    </div>
+    <slot name="close" />
+  </div>
   <nav aria-label={t(language, "header.menu")} class="pages" {...focusStart}>
     <ul class="page-list" style={{ "--longest-word": longestWord }}>
       {
@@ -89,11 +95,6 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
       }
     </ul>
   </nav>
-  <div class="settings">
-    <CurrencySwitch currencies={currencies} id="menu-currency" language={language} />
-    {path !== undefined && <LanguageSwitch id="menu-language" language={language} path={path} />}
-    <ThemeToggle id="menu-theme" language={language} />
-  </div>
   {
     links && (
       <div class="contacts">
@@ -104,33 +105,35 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
       </div>
     )
   }
+  <HomeLink class="name" current={path === "/"} language={language} />
   <p class="year">{year}</p>
 </Container>
 
 <style>
   /*
-   * The name and the button that closes the menu, when it is one, at the top, where the header has
-   * its name and its button. Below, the pages, then the ways to reach the artist at the bottom.
+   * On a phone, as in the mockup, one column down the middle: the switches at the top, with the
+   * button that closes the menu at its end, the name at the bottom, and between them, in the middle
+   * of the screen, the pages with the ways to reach the artist under them.
    */
   .panel {
     --menu-font-size: var(--font-size-body);
-    /* The room of the name in the header, so the name here is as large and stands over it. */
-    --home-link-room: calc(100cqi - var(--grid-gap) - var(--min-tap-target-size));
     display: grid;
     grid-template-areas:
-      "name close"
-      "pages pages"
-      "settings settings"
-      "contacts contacts"
-      "year year";
-    grid-template-rows: auto 1fr auto auto auto;
-    /* The name as wide as it is, the button that closes the menu in the rest of the row. */
-    grid-template-columns: auto minmax(0, 1fr);
+      "top"
+      "."
+      "pages"
+      "contacts"
+      "."
+      "name";
+    grid-template-rows: auto 1fr auto auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--layout-space-8) var(--grid-gap);
+    justify-items: center;
     padding-block: var(--layout-space-6) var(--layout-space-8);
 
     container-type: inline-size;
     font-size: var(--menu-font-size);
+    text-align: center;
   }
 
   /* As tall as the menu that holds it. */
@@ -147,37 +150,80 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
   }
 
   /*
-   * On a laptop, as in the mockup: the name and the year in the first two thirds, everything else
-   * in the last third, from the button that closes the menu down to the ways to reach the artist.
-   * As a page, the switches stand in that third too, between the pages and the ways to reach.
+   * From a tablet on, as in the mockups: the name and the year in the first column, at the top and
+   * the bottom, everything else in the second, from the switches and the button that closes the
+   * menu down to the ways to reach the artist. Two halves on a tablet; on a laptop, the first two
+   * thirds and the last one.
    */
-  @media (width >= 75rem) {
+  @media (width >= 48rem) {
     .panel {
       grid-template-areas:
-        "name close"
+        "name top"
         ". pages"
         "year contacts";
       grid-template-rows: auto 1fr auto;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      justify-items: stretch;
+      text-align: start;
     }
+  }
 
-    .panel[data-place="page"] {
-      grid-template-areas:
-        "name close"
-        ". pages"
-        ". settings"
-        "year contacts";
-      grid-template-rows: auto 1fr auto auto;
+  @media (width >= 75rem) {
+    .panel {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     }
   }
 
   .name {
     grid-area: name;
-    justify-self: start;
+  }
+
+  @media (width >= 48rem) {
+    .name {
+      justify-self: start;
+    }
+  }
+
+  /*
+   * The switches, then the button that closes the menu at the end of the row. Where they do not
+   * fit side by side, the button keeps only its cross (see SiteMenu). As the page, without the
+   * button, the switches stand in the middle of a phone, as everything else there.
+   */
+  .top {
+    display: flex;
+    grid-area: top;
+    gap: var(--layout-space-6);
+    align-items: center;
+    justify-content: space-between;
+    justify-self: stretch;
+  }
+
+  [data-place="page"] .top {
+    justify-content: center;
+  }
+
+  @media (width >= 48rem) {
+    [data-place="page"] .top {
+      justify-content: start;
+    }
+  }
+
+  /*
+   * Where the row is short, the button beside them gives up its word first: the switches keep
+   * their width, and wrap only where they alone are wider than the row.
+   */
+  .settings {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 0 var(--layout-space-6);
+    align-items: center;
+    max-inline-size: 100%;
   }
 
   .pages {
     grid-area: pages;
+    justify-self: stretch;
     container-type: inline-size;
   }
 
@@ -189,22 +235,6 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
    */
   .pages:focus-visible {
     outline: none;
-  }
-
-  /* The switches of the page, under the pages. */
-  .settings {
-    display: flex;
-    flex-wrap: wrap;
-    grid-area: settings;
-    gap: 0 var(--layout-space-8);
-    align-items: center;
-  }
-
-  /* In the menu, only on a phone: the header shows them from 48rem. */
-  @media (width >= 48rem) {
-    [data-place="dialog"] .settings {
-      display: none;
-    }
   }
 
   .page-list {
@@ -227,6 +257,13 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
    */
   .page-list > li {
     display: flex;
+    justify-content: center;
+  }
+
+  @media (width >= 48rem) {
+    .page-list > li {
+      justify-content: start;
+    }
   }
 
   .page-list .page-link {
@@ -401,22 +438,42 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
     grid-area: contacts;
     gap: 0 var(--layout-space-4);
     align-items: center;
+    justify-content: center;
   }
 
-  /* The frame of the first icon, not the room a finger needs around it, starts at the edge. */
   .networks {
     --icon-size: 1.25em;
-
-    margin-inline-start: calc(
-      (var(--icon-size) - max(var(--min-tap-target-size), var(--icon-size))) / 2 -
-      var(--icon-size) / 12
-    );
   }
 
+  /*
+   * In a column, the frame of the first icon, not the room a finger needs around it, starts at the
+   * edge, under the pages.
+   */
+  @media (width >= 48rem) {
+    .contacts {
+      justify-content: start;
+    }
+
+    .networks {
+      margin-inline-start: calc(
+        (var(--icon-size) - max(var(--min-tap-target-size), var(--icon-size))) / 2 -
+        var(--icon-size) / 12
+      );
+    }
+  }
+
+  /* On a phone the name takes the place of the year at the bottom, as in the mockup. */
   .year {
+    display: none;
     grid-area: year;
     align-self: end;
     margin: 0;
     line-height: var(--min-tap-target-size);
+  }
+
+  @media (width >= 48rem) {
+    .year {
+      display: block;
+    }
   }
 </style>
