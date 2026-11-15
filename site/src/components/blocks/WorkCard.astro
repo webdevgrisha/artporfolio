@@ -1,8 +1,9 @@
 ---
 /**
- * A work in the gallery, in a frame as in the mockups: its photo, under it whether it is sold, its
- * title, then as the label beside a work in a museum what it is made of, its size and its year,
- * then its price, and at the foot of the card its marks and the arrow to its page.
+ * A work in the gallery, in a frame as in the mockups: its photo, under it its title, then as the
+ * label beside a work in a museum what it is made of, its size and its year, then its price, or in
+ * its place whether it is sold or reserved, and at the foot of the card its marks and the arrow to
+ * its page. Every card has the same lines, so those of a row stand level (fitGalleryRows).
  * The whole card leads to the page: the link is the title, stretched over the card, so a screen
  * reader reads the title alone as the link.
  *
@@ -36,7 +37,7 @@ interface Props {
 const { href, language, materialTitles, priority = false, sizes, work } = Astro.props;
 const { photo, price, title, year } = work;
 const ratio = photo.width / photo.height;
-// The status stands over the title, as in the mockups; the marks at the foot of the card.
+// The status stands where the price would, the marks at the foot of the card.
 const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
   work,
   materialTitles,
@@ -54,12 +55,9 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
     sizes={sizes}
   />
   <div class="text">
-    <div class="heading">
-      {status && <p class="mark status">{status}</p>}
-      <h3 class="title" dir="auto">
-        <a class="link" data-work-link href={href}>{title}</a>
-      </h3>
-    </div>
+    <h3 class="title" dir="auto">
+      <a class="link" data-work-link href={href}>{title}</a>
+    </h3>
     <div class="details">
       <div class="label">
         {medium && <p class="medium" dir="auto">{medium}</p>}
@@ -69,6 +67,7 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
         </p>
       </div>
       {isOnSale && price && <Price class="price" language={language} price={price} />}
+      {status && <p class="mark status">{status}</p>}
     </div>
     {
       marks.length > 0 && (
@@ -134,7 +133,7 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
     display: grid;
     flex: 1;
     grid-template-areas:
-      "heading heading"
+      "title title"
       "details arrow"
       "marks arrow";
     grid-template-rows: auto auto 1fr;
@@ -163,10 +162,10 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
     border: var(--line-width) solid currentColor;
   }
 
-  /* Filled, over the title: the frame takes the width of its word. */
+  /* Filled, in the place of the price: the frame takes the width of its word. */
   .mark.status {
     align-self: flex-start;
-    margin: 0 0 var(--space-2);
+    margin: 0;
     color: var(--color-surface);
     background: var(--color-text);
     border-color: var(--color-text);
@@ -174,14 +173,6 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
 
   .mark.sale {
     color: var(--color-sale);
-  }
-
-  .heading {
-    display: flex;
-    flex-direction: column;
-    grid-area: heading;
-    gap: var(--space-2);
-    min-inline-size: 0;
   }
 
   .details {
@@ -200,6 +191,7 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
   .title {
     display: -webkit-box;
     -webkit-box-orient: vertical;
+    grid-area: title;
     margin: 0;
     overflow: hidden;
     -webkit-line-clamp: 3;
