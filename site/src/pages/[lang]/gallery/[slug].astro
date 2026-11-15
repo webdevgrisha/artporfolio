@@ -1,13 +1,11 @@
 ---
 /**
  * The page of a work, as in the mockups: the work and its details, what it is about, then how it
- * was made, in photos and in words, and at the end more works of the gallery, the nearest first,
- * so the page leads on. It opens on the work itself, without the hero of the other
+ * was made, in photos and in words. It opens on the work itself, without the hero of the other
  * pages: a visitor comes here to see it. A link above leads back to the gallery.
  */
 import { SITE_URL } from "astro:env/server";
 
-import RelatedWorks from "@/components/blocks/RelatedWorks.astro";
 import TextSection from "@/components/blocks/TextSection.astro";
 import WorkOverview from "@/components/blocks/WorkOverview.astro";
 import BackToTop from "@/components/ui/BackToTop.astro";
@@ -21,16 +19,11 @@ import { loadContactLinks } from "@/lib/api/contactLinks";
 import {
   collectionsSchema,
   materialsSchema,
-  sectionsSchema,
   type Work,
-  type WorkSummary,
   workSchema,
-  worksSchema,
 } from "@/lib/api/gallery";
-import { getEveryPage } from "@/lib/api/getEveryPage";
 import { getJson } from "@/lib/api/getJson";
 import { galleryAnchor } from "@/lib/gallery/galleryAnchor";
-import { relatedWorks } from "@/lib/gallery/relatedWorks";
 import { workLabel } from "@/lib/gallery/workLabel";
 import { isLanguage } from "@/lib/i18n/languages";
 import { languageTag } from "@/lib/i18n/languageTag";
@@ -64,10 +57,8 @@ async function loadWork(): Promise<Work | null> {
   }
 }
 
-const [work, works, { sections }, { materials }, { collections }, links] = await Promise.all([
+const [work, { materials }, { collections }, links] = await Promise.all([
   loadWork(),
-  getEveryPage("gallery/works", worksSchema, (page) => page.works, { language }),
-  getJson("gallery/sections", sectionsSchema, { language }),
   getJson("gallery/materials", materialsSchema, { language }),
   getJson("gallery/collections", collectionsSchema, { language }),
   loadContactLinks(language),
@@ -89,10 +80,6 @@ const collectionTitle = collections.find(({ id }) => id === work.collectionId)?.
 const collection = collectionTitle
   ? withValues(t(language, "work.collection"), { title: collectionTitle })
   : null;
-/** How many works lead on from the bottom of the page: two rows of a laptop to swipe through. */
-const relatedCount = 8;
-const related = relatedWorks(work, works, sections, relatedCount);
-const workPath = ({ slug: other }: WorkSummary) => localizedPath(language, `${galleryPath}/${other}`);
 const about = paragraphsOf(work.description);
 const process = paragraphsOf(work.processDescription);
 const pageUrl = new URL(localizedPath(language, path), SITE_URL).href;
@@ -169,20 +156,6 @@ const searchData = jsonLd(
               viewer={viewer}
             />
           )}
-        </TextSection>
-      )
-    }
-    {
-      related.length > 0 && (
-        <TextSection heading={t(language, "work.more")} id="more" paragraphs={[]}>
-          <RelatedWorks
-            hrefOf={workPath}
-            language={language}
-            materialTitles={materialTitles}
-            next={t(language, "carousel.next")}
-            previous={t(language, "carousel.previous")}
-            works={related}
-          />
         </TextSection>
       )
     }
