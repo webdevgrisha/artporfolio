@@ -208,10 +208,21 @@ const workPath = (work: WorkSummary) => localizedPath(language, `${path}/${work.
     >
       {
         /* Before the gallery is drawn: with a script the panel shows only when opened, the columns
-           are set at once, without a jump, and the gallery follows the visitor (liveGallery). */
+           are set at once, without a jump, and the gallery follows the visitor (liveGallery). If
+           that script never starts, as when it fails to load, the gallery is as without one by the
+           time the page has loaded: the button of the panel applies the filters as a form. */
       }
       <script is:inline>
-        document.currentScript.parentElement.setAttribute("data-gallery-live", "");
+        {
+          const gallery = document.currentScript.parentElement;
+
+          gallery.setAttribute("data-gallery-live", "");
+          addEventListener("load", () => {
+            if (!gallery.hasAttribute("data-gallery-started")) {
+              gallery.removeAttribute("data-gallery-live");
+            }
+          });
+        }
       </script>
       {
         hasWorks && (

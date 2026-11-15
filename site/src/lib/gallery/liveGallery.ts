@@ -17,6 +17,8 @@ import { contentUpdateEvent } from "@/lib/site/contentUpdate";
 export function startLiveGallery(gallery: HTMLElement, status: HTMLElement): void {
   let request: AbortController | null = null;
 
+  // The page keeps its gallery live only if this script starts (the page of the gallery).
+  gallery.setAttribute("data-gallery-started", "");
   history.replaceState({ gallery: true }, "");
 
   async function show(url: URL, { push, toTop }: { push: boolean; toTop: boolean }) {
