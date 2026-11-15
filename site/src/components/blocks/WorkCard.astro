@@ -63,11 +63,13 @@ if (format === "set") {
 <article class="card" style={`--work-transition-name: work-${work.id}; --photo-ratio: ${ratio}`}>
   <Picture alt={photo.alt} class="photo" image={photo} priority={priority} sizes={sizes} />
   <div class="text">
-    <div class="about">
+    <div class="heading">
       {status && <p class="mark status">{status}</p>}
       <h3 class="title" dir="auto">
         <a class="link" href={href}>{title}</a>
       </h3>
+    </div>
+    <div class="details">
       <p class="size">{formatSize(size, "centimeter", languageTag(language))}</p>
       {isOnSale && price && <Price class="price" language={language} price={price} />}
     </div>
@@ -126,18 +128,20 @@ if (format === "set") {
   }
 
   /*
-   * The title and the price, under them the marks at the foot of the card, and beside them all the
-   * arrow, at the foot too: as in the mockups, the arrow takes no line of its own.
+   * The title across the whole card, so a long word has all its width; under it the size and the
+   * price, the marks at the foot of the card, and beside these the arrow, at the foot too: as in
+   * the mockups, the arrow takes no line of its own.
    */
   .text {
     display: grid;
     flex: 1;
     grid-template-areas:
-      "about arrow"
+      "heading heading"
+      "details arrow"
       "marks arrow";
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-4);
+    gap: var(--space-2) var(--space-4);
   }
 
   /* Small capitals in frames, as in the mockups: the status filled, the others drawn. */
@@ -174,10 +178,18 @@ if (format === "set") {
     color: var(--color-sale);
   }
 
-  .about {
+  .heading {
     display: flex;
     flex-direction: column;
-    grid-area: about;
+    grid-area: heading;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .details {
+    display: flex;
+    flex-direction: column;
+    grid-area: details;
     gap: var(--space-2);
     min-inline-size: 0;
   }
@@ -266,7 +278,7 @@ if (format === "set") {
    * The price a step larger than the text, and the price before the discount small under it, as
    * the mockups draw them.
    */
-  .about :global(.price) {
+  .details :global(.price) {
     flex-direction: column;
     align-items: flex-start;
     font-size: var(--font-size-1);
