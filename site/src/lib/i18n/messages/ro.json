@@ -50,6 +50,7 @@
   "work.process": "Proces",
   "work.ask": "Întrebați despre această lucrare",
   "work.askSubject": "Despre lucrarea „{title}”",
+  "work.more": "Mai multe lucrări",
   "gallery.found": "Lucrări găsite: {count}",
   "gallery.page": "Pagina {page} din {count}",
   "gallery.empty": "Nicio lucrare nu corespunde acestor filtre.",

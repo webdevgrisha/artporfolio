@@ -50,6 +50,7 @@
   "work.process": "Processo",
   "work.ask": "Pergunte sobre este trabalho",
   "work.askSubject": "Sobre a obra “{title}”",
+  "work.more": "Mais obras",
   "gallery.found": "Obras encontradas: {count}",
   "gallery.page": "Página {page} de {count}",
   "gallery.empty": "Nenhuma obra corresponde a esses filtros.",

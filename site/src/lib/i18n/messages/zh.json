@@ -50,6 +50,7 @@
   "work.process": "流程",
   "work.ask": "咨询此作品",
   "work.askSubject": "关于作品“{title}”",
+  "work.more": "更多作品",
   "gallery.found": "已找到的作品：{count}",
   "gallery.page": "第 {page} 页，共 {count} 页",
   "gallery.empty": "没有作品符合这些筛选条件。",

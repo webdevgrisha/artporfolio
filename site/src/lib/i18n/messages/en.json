@@ -50,6 +50,7 @@
   "work.process": "Process",
   "work.ask": "Ask about this work",
   "work.askSubject": "About the work “{title}”",
+  "work.more": "More works",
   "gallery.found": "Works found: {count}",
   "gallery.page": "Page {page} of {count}",
   "gallery.empty": "No works match these filters.",

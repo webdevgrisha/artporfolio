@@ -50,6 +50,7 @@
   "work.process": "Proces",
   "work.ask": "Zapytaj o tę pracę",
   "work.askSubject": "O dziele „{title}”",
+  "work.more": "Więcej prac",
   "gallery.found": "Znalezione prace: {count}",
   "gallery.page": "Strona {page} z {count}",
   "gallery.empty": "Żadne prace nie spełniają tych kryteriów.",

@@ -50,6 +50,7 @@
   "work.process": "Postup",
   "work.ask": "Opýtajte sa na túto prácu",
   "work.askSubject": "O diele „{title}“",
+  "work.more": "Ďalšie diela",
   "gallery.found": "Nájdené diela: {count}",
   "gallery.page": "Stránka {page} z {count}",
   "gallery.empty": "Žiadne diela nezodpovedajú týmto filtrom.",

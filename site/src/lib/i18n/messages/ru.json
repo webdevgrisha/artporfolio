@@ -50,6 +50,7 @@
   "work.process": "Процесс",
   "work.ask": "Спросить о работе",
   "work.askSubject": "О работе «{title}»",
+  "work.more": "Другие работы",
   "gallery.found": "Найденных работ: {count}",
   "gallery.page": "Страница {page} из {count}",
   "gallery.empty": "По этим фильтрам не найдено ни одной работы.",

@@ -50,6 +50,7 @@
   "work.process": "프로세스",
   "work.ask": "이 작품에 대해 문의하기",
   "work.askSubject": "작품 “{title}”에 대하여",
+  "work.more": "더 많은 작품",
   "gallery.found": "발견된 작품: {count}",
   "gallery.page": "{count} 중 {page} 페이지",
   "gallery.empty": "이 필터에 해당하는 작품이 없습니다.",

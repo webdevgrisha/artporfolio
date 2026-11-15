@@ -50,6 +50,7 @@
   "work.process": "العملية",
   "work.ask": "اسأل عن هذا العمل",
   "work.askSubject": "حول العمل «{title}»",
+  "work.more": "المزيد من الأعمال",
   "gallery.found": "الأعمال الموجودة: {count}",
   "gallery.page": "الصفحة {page} من {count}",
   "gallery.empty": "لا توجد أعمال تتطابق مع هذه المعايير.",

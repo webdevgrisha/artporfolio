@@ -50,6 +50,7 @@
   "work.process": "Quy trình",
   "work.ask": "Hỏi về tác phẩm này",
   "work.askSubject": "Về tác phẩm “{title}”",
+  "work.more": "Các tác phẩm khác",
   "gallery.found": "Các tác phẩm đã tìm thấy: {count}",
   "gallery.page": "Trang {page} trong số {count}",
   "gallery.empty": "Không có tác phẩm nào phù hợp với các bộ lọc này.",

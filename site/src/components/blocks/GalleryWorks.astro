@@ -41,7 +41,8 @@ const { hrefOf, language, materialTitles, next, previous, resetHref, works } = A
      * The work a visitor opens grows from its card into its place on its page, and shrinks back
      * into its card when they come back: on the way out of the gallery and on the way back in, the
      * photo of its card alone has the name of the photo on the page of a work (WorkOverview), for
-     * the time of the change. Inline, before the cards, so it listens before the page is first
+     * the time of the change. Under a work's own page, whose photo has that name already, its
+     * photo gives the name up for that time: a name twice on a page cancels the change. Inline, before the cards, so it listens before the page is first
      * shown, as the way back needs: a bundled script runs too late. Where the browser carries
      * nothing from page to page, the pages change as they always did.
      */
@@ -61,9 +62,13 @@ const { hrefOf, language, materialTitles, next, previous, resetHref, works } = A
 
         if (!photo) return;
 
+        const pagePhoto = document.querySelector("[data-page-photo]");
+
+        if (pagePhoto) pagePhoto.style.viewTransitionName = "none";
         photo.style.viewTransitionName = "work-photo";
         transition.finished.finally(() => {
           photo.style.viewTransitionName = "";
+          if (pagePhoto) pagePhoto.style.viewTransitionName = "";
         });
       };
 

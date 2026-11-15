@@ -1,11 +1,13 @@
 ---
 /**
  * The page of a work, as in the mockups: the work and its details, what it is about, then how it
- * was made, in photos and in words. It opens on the work itself, without the hero of the other
+ * was made, in photos and in words, and at the end more works of the gallery, the nearest first,
+ * so the page leads on. It opens on the work itself, without the hero of the other
  * pages: a visitor comes here to see it. A link above leads back to the gallery.
  */
 import { SITE_URL } from "astro:env/server";
 
+import GalleryWorks from "@/components/blocks/GalleryWorks.astro";
 import TextSection from "@/components/blocks/TextSection.astro";
 import WorkOverview from "@/components/blocks/WorkOverview.astro";
 import BackToTop from "@/components/ui/BackToTop.astro";
@@ -16,8 +18,16 @@ import TextLink from "@/components/ui/TextLink.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { isNotFound } from "@/lib/api/apiError";
 import { loadContactLinks } from "@/lib/api/contactLinks";
-import { materialsSchema, type Work, workSchema } from "@/lib/api/gallery";
+import {
+  materialsSchema,
+  sectionsSchema,
+  type Work,
+  type WorkSummary,
+  workSchema,
+  worksSchema,
+} from "@/lib/api/gallery";
 import { getJson } from "@/lib/api/getJson";
+import { relatedWorks } from "@/lib/gallery/relatedWorks";
 import { workLabel } from "@/lib/gallery/workLabel";
 import { isLanguage } from "@/lib/i18n/languages";
 import { t } from "@/lib/i18n/translate";
@@ -49,8 +59,10 @@ async function loadWork(): Promise<Work | null> {
   }
 }
 
-const [work, { materials }, links] = await Promise.all([
+const [work, { works }, { sections }, { materials }, links] = await Promise.all([
   loadWork(),
+  getJson("gallery/works", worksSchema, { language }),
+  getJson("gallery/sections", sectionsSchema, { language }),
   getJson("gallery/materials", materialsSchema, { language }),
   loadContactLinks(language),
 ]);
@@ -64,11 +76,12 @@ function paragraphsOf(source: string): string[] {
   return paragraphs(typeset(language, source));
 }
 
-const label = workLabel(
-  work,
-  new Map(materials.map(({ id, title }) => [id, title])),
-  language,
-);
+const materialTitles = new Map(materials.map(({ id, title }) => [id, title]));
+const label = workLabel(work, materialTitles, language);
+/** How many works lead on from the bottom of the page: a row of the gallery on a laptop. */
+const relatedCount = 4;
+const related = relatedWorks(work, works, sections, relatedCount);
+const workPath = ({ slug: other }: WorkSummary) => localizedPath(language, `${galleryPath}/${other}`);
 const about = paragraphsOf(work.description);
 const process = paragraphsOf(work.processDescription);
 const pageUrl = new URL(localizedPath(language, path), SITE_URL).href;
@@ -134,6 +147,21 @@ const description = summary(work.description);
               viewer={viewer}
             />
           )}
+        </TextSection>
+      )
+    }
+    {
+      related.length > 0 && (
+        <TextSection heading={t(language, "work.more")} id="more" paragraphs={[]}>
+          <GalleryWorks
+            hrefOf={workPath}
+            language={language}
+            materialTitles={materialTitles}
+            next={null}
+            previous={null}
+            resetHref={null}
+            works={related}
+          />
         </TextSection>
       )
     }

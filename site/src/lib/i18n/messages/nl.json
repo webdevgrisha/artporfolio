@@ -50,6 +50,7 @@
   "work.process": "Proces",
   "work.ask": "Vraag naar dit werk",
   "work.askSubject": "Over het werk “{title}”",
+  "work.more": "Meer werken",
   "gallery.found": "Gevonden werken: {count}",
   "gallery.page": "Pagina {page} van {count}",
   "gallery.empty": "Er zijn geen werken die aan deze filters voldoen.",
