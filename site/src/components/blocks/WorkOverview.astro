@@ -1,8 +1,10 @@
 ---
 /**
  * The top of the page of a work, as in the mockups: the work, and beside it on a laptop, under it
- * below, its details: whether it is sold, then in one large text its title, size, materials and
- * year, its price beside them (under them with a discount, or on a phone), and the way to buy it.
+ * below, its details: whether it is sold, its title, the only large text beside the work, then as
+ * the label beside a work in a museum, small and quiet, its year, what it is made of and its size,
+ * then its price and the way to buy it. The work speaks; its words stay out of its way, as on the
+ * pages of the galleries that sell such works.
  *
  * The work shows whole, in its own shape, as high as the screen at most; it opens on the whole
  * screen, where it can be zoomed to its brushstrokes. Without a script it opens as a file.
@@ -36,7 +38,6 @@ interface Props {
 const { ask, heading, label, language, viewer, work } = Astro.props;
 const { photo, price, title } = work;
 const { isOnSale, marks, medium, size, status, year } = label;
-const discounted = isOnSale && price?.discountPercent != null;
 // The discount stands by the price, as in the mockups; how many works it is, as a mark.
 const formatMarks = marks.filter(({ kind }) => kind === "format");
 ---
@@ -63,15 +64,15 @@ const formatMarks = marks.filter(({ kind }) => kind === "format");
   <div class="details">
     <p class="heading">{heading}</p>
     {status && <p class="mark status">{status}</p>}
-    <div class:list={["summary", { discounted }]}>
+    <div class="summary">
+      <h1 class="title" dir="auto" id="work-title">{title}</h1>
       <div class="label">
-        <h1 class="title" dir="auto" id="work-title">{title}</h1>
-        <p class="number">{size}</p>
-        {medium && <p dir="auto">{medium}</p>}
         <p class="number"><time datetime={String(work.year)}>{year}</time></p>
+        {medium && <p dir="auto">{medium}</p>}
+        <p class="number">{size}</p>
       </div>
-      {isOnSale && price && <Price class="price" language={language} price={price} showPercent />}
     </div>
+    {isOnSale && price && <Price class="price" language={language} price={price} showPercent />}
     {
       formatMarks.length > 0 && (
         <ul class="marks">
@@ -171,45 +172,30 @@ const formatMarks = marks.filter(({ kind }) => kind === "format");
     border-block-end: var(--line-width) solid var(--color-line);
   }
 
-  /*
-   * The title and the label as one large text, a line for each, as in the mockups; the price at
-   * the end of the line of the title. With a discount the price comes under them, the price before
-   * it smaller under it; on a phone it is always under them.
-   */
+  /* The title, then its label close under it. */
   .summary {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4) var(--layout-space-6);
-    align-items: flex-start;
-    justify-content: space-between;
-    font-size: var(--font-size-2);
-    line-height: var(--line-height-heading);
-  }
-
-  .summary.discounted {
     flex-direction: column;
-  }
-
-  @media (width < 40rem) {
-    .summary {
-      flex-direction: column;
-    }
-  }
-
-  .label {
-    display: flex;
-    flex-direction: column;
-    min-inline-size: 0;
+    gap: var(--space-4);
   }
 
   .title {
     margin: 0;
-    font-size: inherit;
+    font-size: var(--font-size-3);
     font-weight: inherit;
-    line-height: inherit;
+    line-height: var(--line-height-heading);
     text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
     hyphens: auto;
     overflow-wrap: break-word;
+  }
+
+  /* The label of a museum: small and quiet, a line for each fact, close together, read as one. */
+  .label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    color: var(--color-text-muted);
   }
 
   .label p {
@@ -220,18 +206,11 @@ const formatMarks = marks.filter(({ kind }) => kind === "format");
     font-variant-numeric: tabular-nums;
   }
 
-  /* The price before the discount a step smaller, as dark as the text, as in the mockups. */
-  .summary :global(.price) {
+  /* A step larger than the label, the price before the discount small under it. */
+  .details :global(.price) {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .summary :global(.before) {
     font-size: var(--font-size-1);
-  }
-
-  .summary :global(.original) {
-    color: inherit;
   }
 
   .marks {
@@ -262,13 +241,9 @@ const formatMarks = marks.filter(({ kind }) => kind === "format");
   }
 
   /*
-   * Large, as the text beside the work, as in the mockups: across the column on a phone and a
-   * laptop, as wide as its words on a tablet; on a laptop at the foot of the column, level with
-   * the foot of the work.
+   * Across the column on a phone and a laptop, as wide as its words on a tablet; on a laptop at
+   * the foot of the column, level with the foot of the work.
    */
-  .ask {
-    font-size: var(--font-size-2);
-  }
 
   @media (width >= 40rem) {
     .ask {
