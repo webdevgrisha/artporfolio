@@ -136,8 +136,13 @@ const labelsLength = graphemeCount(previous) + graphemeCount(next);
     gap: var(--layout-space-6);
   }
 
+  /*
+   * The slides beyond the column are cut off at its sides only: what leaves a slide upward or
+   * downward, as a card rising under the pointer with its shadow, still shows.
+   */
   .viewport {
-    overflow: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
   }
 
   /*
