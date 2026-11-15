@@ -176,11 +176,17 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
     color: var(--color-sale);
   }
 
+  /*
+   * The label, the price and the marks apart, measured by what is seen: the last line of the label
+   * is cut at its baseline and the price to its capitals and baseline (see them). The label stands
+   * further from what follows it (see it), so a mark under the label stands where the price of the
+   * next card does.
+   */
   .details {
     display: flex;
     flex-direction: column;
     grid-area: details;
-    gap: var(--space-2);
+    gap: var(--space-4);
     min-inline-size: 0;
   }
 
@@ -260,8 +266,22 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
+    /* With the gap of the details, a room of `--space-6` under the label. */
+    margin-block-end: calc(var(--space-6) - var(--space-4));
     font-size: var(--font-size-small);
     color: var(--color-text-muted);
+  }
+
+  /* The label ends on the baseline of its last line, so what follows is spaced from its letters. */
+  .label > :last-child {
+    text-box: trim-end cap alphabetic;
+  }
+
+  /* Firefox has no `text-box`: the same room is cut by the margin. */
+  @supports not (text-box: trim-both cap alphabetic) {
+    .label > :last-child {
+      margin-block-end: calc(-1 * var(--text-trim));
+    }
   }
 
   /* Many materials end in an ellipsis after two lines: the page of the work names them all. */
@@ -285,6 +305,22 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
    * the same line, as shops show it: the card gets no line taller for a discount.
    */
   .details :global(.price) {
+    row-gap: var(--space-2);
     font-size: var(--font-size-1);
+  }
+
+  /*
+   * Each part of the price cut to its capitals and baseline: the room of its large line would
+   * stand over it unseen and push it away from the label. The price before the discount, when it
+   * wraps, keeps a room under the price.
+   */
+  .details :global(.price > *) {
+    text-box: trim-both cap alphabetic;
+  }
+
+  @supports not (text-box: trim-both cap alphabetic) {
+    .details :global(.price > *) {
+      margin-block: calc(-1 * var(--text-trim));
+    }
   }
 </style>
