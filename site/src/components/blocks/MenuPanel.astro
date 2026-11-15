@@ -223,16 +223,6 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
   }
 
   /*
-   * In a column, the pages start a step further from the row of the name than the rest of the
-   * menu is apart, as in the mockups: the row above is of service, the pages are the menu.
-   */
-  @media (width >= 48rem) {
-    .pages {
-      margin-block-start: var(--layout-space-8);
-    }
-  }
-
-  /*
    * As the menu opens, the focus starts on its pages, not on its first button: Safari draws the
    * ring of the keyboard around a button focused so even after a click of the mouse, and Chrome
    * passes over a mark on the dialog itself. A screen reader names the list, Tab goes on to its
