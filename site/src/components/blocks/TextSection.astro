@@ -39,10 +39,14 @@ const { heading, id, paragraphs } = Astro.props;
 </Reveal>
 
 <style>
+  /*
+   * Its parts far under its line, as in the mockups (about 100px on a wide screen): the text keeps
+   * well away from its heading, which reads as the label of what follows.
+   */
   .section {
     display: grid;
     grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
-    gap: var(--layout-space-10) var(--grid-gap);
+    gap: var(--layout-space-16) var(--grid-gap);
   }
 
   .wide {
@@ -53,7 +57,7 @@ const { heading, id, paragraphs } = Astro.props;
     grid-column: 1 / -1;
     padding-block-end: var(--space-2);
     margin: 0;
-    font-size: var(--font-size-body);
+    font-size: var(--font-size-1);
     border-block-end: var(--line-width) solid var(--color-line);
   }
 
