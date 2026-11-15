@@ -1,5 +1,10 @@
-import type { FacetCounts } from "@/lib/gallery/filterWorks";
 import { type FacetKey, facetKeys, type Selection } from "@/lib/gallery/galleryQuery";
+
+/**
+ * How many works each value would show if the visitor chose it too, by filter and then by value: a
+ * value the published works have, or one chosen; none for a value no work has.
+ */
+export type FacetCounts = Record<FacetKey, Map<string, number>>;
 
 /** A value a filter can have, as the page names it, in the order the page lists them. */
 export interface FacetValue {
@@ -33,18 +38,18 @@ export interface Facet {
 export function facetOptions(
   values: Record<FacetKey, readonly FacetValue[]>,
   counts: FacetCounts,
-  totals: FacetCounts,
   selection: Selection,
 ): Facet[] {
   return facetKeys.flatMap((key) => {
     const options = values[key].flatMap((value) => {
       const checked = selection[key].includes(value.value);
+      const count = counts[key].get(value.value);
 
-      if (!checked && !totals[key].has(value.value)) {
+      if (!checked && count === undefined) {
         return [];
       }
 
-      return [{ ...value, checked, count: counts[key].get(value.value) ?? 0 }];
+      return [{ ...value, checked, count: count ?? 0 }];
     });
 
     return options.length > 0 ? [{ key, options }] : [];

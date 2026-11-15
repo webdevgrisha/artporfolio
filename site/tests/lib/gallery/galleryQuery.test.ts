@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { galleryQueryString, hasSelection, parseGalleryQuery } from "@/lib/gallery/galleryQuery";
+import {
+  galleryQueryString,
+  hasSelection,
+  knownSelection,
+  parseGalleryQuery,
+} from "@/lib/gallery/galleryQuery";
 
 function parse(query: string) {
   return parseGalleryQuery(new URLSearchParams(query));
@@ -56,5 +61,24 @@ describe("galleryQueryString", () => {
 
   it("is empty for the gallery as it opens", () => {
     expect(galleryQueryString(parsed(""))).toBe("");
+  });
+});
+
+describe("knownSelection", () => {
+  it("leaves out an id that is not in its list, and keeps the other filters", () => {
+    const parsed = parseGalleryQuery(
+      new URLSearchParams("medium=oil&medium=deleted&size=large&color=blue"),
+    );
+
+    expect(parsed).not.toBeNull();
+
+    const selection = knownSelection(parsed?.selection ?? ({} as never), {
+      color: new Set(["blue"]),
+      medium: new Set(["oil"]),
+    });
+
+    expect(selection.medium).toEqual(["oil"]);
+    expect(selection.color).toEqual(["blue"]);
+    expect(selection.size).toEqual(["large"]);
   });
 });

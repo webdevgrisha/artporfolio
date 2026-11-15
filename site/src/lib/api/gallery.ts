@@ -62,11 +62,35 @@ const workSummarySchema = z.object({
   price: priceSchema.nullable(),
 });
 
+/** A value of a filter with the number of works it would list with the other filters. */
+const facetValueSchema = z.object({ value: z.string(), count: z.number().int().nonnegative() });
+
+/**
+ * The values of each filter of the list of works: those the published works have, and those asked
+ * for, each counted by the other filters. A size class has the longer side of its works, in
+ * centimetres, over `min` and up to `max`.
+ */
+const workFacetsSchema = z.object({
+  section: z.array(facetValueSchema),
+  material: z.array(facetValueSchema),
+  color: z.array(facetValueSchema),
+  palette: z.array(facetValueSchema),
+  format: z.array(facetValueSchema),
+  saleStatus: z.array(facetValueSchema),
+  size: z.array(
+    facetValueSchema.extend({
+      longerSide: z.object({ min: z.number().nullable(), max: z.number().nullable() }),
+    }),
+  ),
+  orientation: z.array(facetValueSchema),
+});
+
 /** A page of the published works as `GET /api/gallery/works` returns it, the latest first. */
 export const worksSchema = z.object({
   works: z.array(workSummarySchema),
   /** The works that pass the filters asked for, on every page. */
   total: z.number().int().nonnegative(),
+  facets: workFacetsSchema,
 });
 
 /** One work as `GET /api/gallery/works/by-slug/:slug` returns it. */
@@ -119,6 +143,7 @@ export const palettesSchema = z.object({
 });
 
 export type WorkSummary = z.infer<typeof workSummarySchema>;
+export type WorkFacets = z.infer<typeof workFacetsSchema>;
 export type Work = z.infer<typeof workSchema>;
 export type WorkPrice = z.infer<typeof priceSchema>;
 export type WorkFormat = (typeof workFormats)[number];

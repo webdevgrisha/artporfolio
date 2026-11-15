@@ -2,8 +2,8 @@
 /**
  * The gallery: the text of the artist, then the works she published, latest first, twelve to a
  * page, with filters beside them, as in the mockups. What the visitor chose is in the address
- * (galleryQuery), so the server lists the works itself: a list can be shared and kept, and works
- * without a script.
+ * (galleryQuery), so the server renders the list the API gives for it (worksQuery): a list can be
+ * shared and kept, and works without a script.
  */
 import GalleryBar from "@/components/blocks/GalleryBar.astro";
 import GalleryFilters from "@/components/blocks/GalleryFilters.astro";
@@ -22,11 +22,8 @@ import {
   workFormats,
   worksSchema,
 } from "@/lib/api/gallery";
-import { getEveryPage } from "@/lib/api/getEveryPage";
 import { getJson } from "@/lib/api/getJson";
 import { type FacetValue, facetOptions } from "@/lib/gallery/facetOptions";
-import { filterableWorks } from "@/lib/gallery/filterableWorks";
-import { facetCounts, filterWorks } from "@/lib/gallery/filterWorks";
 import { galleryAnchor } from "@/lib/gallery/galleryAnchor";
 import {
   type FacetKey,
@@ -34,13 +31,13 @@ import {
   type GalleryQuery,
   galleryQueryString,
   hasSelection,
+  knownSelection,
   parseGalleryQuery,
   type Selection,
   sortOrders,
 } from "@/lib/gallery/galleryQuery";
-import { pageOf } from "@/lib/gallery/pageOfWorks";
-import { sortWorks } from "@/lib/gallery/sortWorks";
-import { orientations, sizeLimits } from "@/lib/gallery/workTraits";
+import { facetCounts, worksPerPage, worksQuery } from "@/lib/gallery/worksQuery";
+import { orientations, sizeClasses } from "@/lib/gallery/workTraits";
 import { isLanguage } from "@/lib/i18n/languages";
 import { languageTag } from "@/lib/i18n/languageTag";
 import { t } from "@/lib/i18n/translate";
@@ -63,24 +60,33 @@ if (parsed === null) {
   return Astro.rewrite("/404");
 }
 
-const query: GalleryQuery = parsed;
+const [intro, { sections }, { materials }, { colors }, { palettes }] = await Promise.all([
+  getJson("gallery/intro", galleryIntroSchema, { language }),
+  getJson("gallery/sections", sectionsSchema, { language }),
+  getJson("gallery/materials", materialsSchema, { language }),
+  getJson("gallery/colors", colorsSchema, { language }),
+  getJson("gallery/palettes", palettesSchema, { language }),
+]);
 
-const [intro, works, { sections }, { materials }, { colors }, { palettes }] =
-  await Promise.all([
-    getJson("gallery/intro", galleryIntroSchema, { language }),
-    getEveryPage("gallery/works", worksSchema, (page) => page.works, { language }),
-    getJson("gallery/sections", sectionsSchema, { language }),
-    getJson("gallery/materials", materialsSchema, { language }),
-    getJson("gallery/colors", colorsSchema, { language }),
-    getJson("gallery/palettes", palettesSchema, { language }),
-  ]);
-
-const filterable = filterableWorks(works, sections);
-const found = sortWorks(filterWorks(filterable, query.selection), query.sort);
-const page = pageOf(found, query.page);
+const idsOf = (items: readonly { id: string }[]) => new Set(items.map(({ id }) => id));
+// The lists come first: an id that is not in them, as of a material deleted since, is not asked for.
+const query: GalleryQuery = {
+  ...parsed,
+  selection: knownSelection(parsed.selection, {
+    color: idsOf(colors),
+    genre: idsOf(sections.flatMap((section) => [section, ...section.subsections])),
+    medium: idsOf(materials),
+    palette: idsOf(palettes),
+  }),
+};
+const { facets, total, works } = await getJson("gallery/works", worksSchema, {
+  language,
+  query: worksQuery(query),
+});
+const pageCount = Math.max(1, Math.ceil(total / worksPerPage));
 
 // A page past the last, such as of a list that has since lost works, has no address.
-if (page === null) {
+if (query.page > pageCount) {
   return Astro.rewrite("/404");
 }
 
@@ -111,27 +117,26 @@ const values: Record<FacetKey, FacetValue[]> = {
     label: t(language, `filter.${format}`),
     value: format,
   })),
-  size: [
-    {
-      label: withValues(t(language, "size.small"), {
-        max: centimetres.format(sizeLimits.small),
-      }),
-      value: "small",
-    },
-    {
-      label: withValues(t(language, "size.medium"), {
-        max: centimetres.format(sizeLimits.medium),
-        min: centimetres.format(sizeLimits.small),
-      }),
-      value: "medium",
-    },
-    {
-      label: withValues(t(language, "size.large"), {
-        min: centimetres.format(sizeLimits.medium),
-      }),
-      value: "large",
-    },
-  ],
+  // Each size class with the longer side the API gives its works, such as «50–100 cm».
+  size: sizeClasses.flatMap((sizeClass) => {
+    const facet = facets.size.find(({ value }) => value === sizeClass);
+
+    if (facet === undefined) {
+      return [];
+    }
+
+    const { max, min } = facet.longerSide;
+
+    return [
+      {
+        label: withValues(t(language, `size.${sizeClass}`), {
+          ...(max !== null && { max: centimetres.format(max) }),
+          ...(min !== null && { min: centimetres.format(min) }),
+        }),
+        value: sizeClass,
+      },
+    ];
+  }),
   orientation: orientations.map((orientation) => ({
     label: t(language, `filter.${orientation}`),
     value: orientation,
@@ -143,12 +148,7 @@ const values: Record<FacetKey, FacetValue[]> = {
 };
 
 const noSelection = Object.fromEntries(facetKeys.map((key) => [key, []])) as unknown as Selection;
-const facets = facetOptions(
-  values,
-  facetCounts(filterable, query.selection),
-  facetCounts(filterable, noSelection),
-  query.selection,
-);
+const filters = facetOptions(values, facetCounts(facets), query.selection);
 
 const path = "/gallery";
 // After a choice the page opens at the list, not the hero.
@@ -160,7 +160,7 @@ function hrefOf(changes: Partial<GalleryQuery>): string {
   return `${galleryPath}${galleryQueryString({ ...query, ...changes })}#${anchor}`;
 }
 
-const chosen = facets.flatMap(({ key, options }) =>
+const chosen = filters.flatMap(({ key, options }) =>
   options
     .filter(({ checked }) => checked)
     .map(({ label, value }) => ({
@@ -173,9 +173,9 @@ const chosen = facets.flatMap(({ key, options }) =>
 );
 
 const foundText = [
-  withValues(t(language, "gallery.found"), { count: found.length }),
-  ...(page.pageCount > 1
-    ? [withValues(t(language, "gallery.page"), { count: page.pageCount, page: page.page })]
+  withValues(t(language, "gallery.found"), { count: total }),
+  ...(pageCount > 1
+    ? [withValues(t(language, "gallery.page"), { count: pageCount, page: query.page })]
     : []),
 ].join(" · ");
 
@@ -183,7 +183,8 @@ const introParagraphs = paragraphs(typeset(language, intro.text));
 const description = summary(intro.text);
 const isFiltered = hasSelection(query.selection);
 // A gallery without a work yet has nothing to filter or sort: it shows only that works will come.
-const hasWorks = works.length > 0;
+// With a filter chosen, finding nothing shows the way back to every work instead.
+const hasWorks = total > 0 || isFiltered;
 const panelId = "gallery-filters";
 const workPath = (work: WorkSummary) => localizedPath(language, `${path}/${work.slug}`);
 ---
@@ -233,7 +234,7 @@ const workPath = (work: WorkSummary) => localizedPath(language, `${path}/${work.
           <div class="panel">
             <GalleryFilters
               action={`${galleryPath}#${anchor}`}
-              facets={facets}
+              facets={filters}
               id={panelId}
               language={language}
               sort={query.sort}
@@ -247,10 +248,10 @@ const workPath = (work: WorkSummary) => localizedPath(language, `${path}/${work.
           hrefOf={workPath}
           language={language}
           materialTitles={materialTitles}
-          next={page.page < page.pageCount ? hrefOf({ page: page.page + 1 }) : null}
-          previous={page.page > 1 ? hrefOf({ page: page.page - 1 }) : null}
+          next={query.page < pageCount ? hrefOf({ page: query.page + 1 }) : null}
+          previous={query.page > 1 ? hrefOf({ page: query.page - 1 }) : null}
           resetHref={isFiltered ? hrefOf({ page: 1, selection: noSelection }) : null}
-          works={page.items}
+          works={works}
         />
       </div>
     </section>

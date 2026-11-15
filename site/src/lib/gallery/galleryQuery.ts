@@ -52,8 +52,8 @@ function isSortOrder(value: string | null): value is SortOrder {
 
 /**
  * The query of the address of the gallery, or null for a page number that is not one, which no
- * link of the site makes. A value a filter cannot have is left out: an old link to a material
- * deleted since shows the works as if it was not chosen.
+ * link of the site makes. A value a filter of fixed values cannot have is left out, as is an id
+ * that is not in its list (knownSelection).
  */
 export function parseGalleryQuery(params: URLSearchParams): GalleryQuery | null {
   const page = params.get("page");
@@ -77,6 +77,24 @@ export function parseGalleryQuery(params: URLSearchParams): GalleryQuery | null 
     selection,
     sort: isSortOrder(sort) ? sort : "newest",
   };
+}
+
+/**
+ * `selection` without the values of a list the artist keeps that are not in it (`known`, the ids
+ * of each such list): an old link to a material deleted since shows the works as if it was not
+ * chosen.
+ */
+export function knownSelection(
+  selection: Selection,
+  known: Partial<Record<FacetKey, ReadonlySet<string>>>,
+): Selection {
+  return Object.fromEntries(
+    facetKeys.map((key) => {
+      const ids = known[key];
+
+      return [key, ids ? selection[key].filter((value) => ids.has(value)) : selection[key]];
+    }),
+  ) as Selection;
 }
 
 /** Whether any filter has a value chosen. */

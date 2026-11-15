@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { facetOptions } from "@/lib/gallery/facetOptions";
-import type { FacetCounts } from "@/lib/gallery/filterWorks";
+import { type FacetCounts, facetOptions } from "@/lib/gallery/facetOptions";
 import { type FacetKey, facetKeys, parseGalleryQuery } from "@/lib/gallery/galleryQuery";
 
 function counts(byKey: Partial<Record<FacetKey, Record<string, number>>>): FacetCounts {
@@ -36,11 +35,10 @@ const values = {
 };
 
 describe("facetOptions", () => {
-  it("gives each value its count and whether it is chosen, in the order of the page", () => {
+  it("gives each value a work has its count and whether it is chosen, in the order of the page", () => {
     const facets = facetOptions(
       values,
-      counts({ color: { blue: 1 }, medium: { oil: 2 } }),
-      counts({ color: { blue: 3, white: 1 }, medium: { oil: 3 } }),
+      counts({ color: { blue: 1, white: 0 }, medium: { oil: 2 } }),
       selection("color=blue"),
     );
 
@@ -60,7 +58,7 @@ describe("facetOptions", () => {
   });
 
   it("keeps a value no work has while it is chosen, and leaves out a filter without values", () => {
-    const facets = facetOptions(values, counts({}), counts({}), selection("color=red"));
+    const facets = facetOptions(values, counts({}), selection("color=red"));
 
     expect(facets).toEqual([
       {
