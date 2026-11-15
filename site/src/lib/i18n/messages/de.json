@@ -51,6 +51,7 @@
   "work.ask": "Nach diesem Werk fragen",
   "work.askSubject": "Über das Werk „{title}“",
   "work.more": "Weitere Werke",
+  "work.collection": "Sammlung „{title}“",
   "gallery.found": "Gefundene Werke: {count}",
   "gallery.page": "Seite {page} von {count}",
   "gallery.empty": "Es wurden keine Werke gefunden, die diesen Filtern entsprechen.",

@@ -51,6 +51,7 @@
   "work.ask": "Érdeklődjön erről a munkáról",
   "work.askSubject": "A „{title}” című műről",
   "work.more": "További művek",
+  "work.collection": "„{title}” gyűjtemény",
   "gallery.found": "Talált művek: {count}",
   "gallery.page": "{page} oldal a {count} közül",
   "gallery.empty": "Ezeknek a szűrőknek nem felel meg egyetlen mű sem.",

@@ -51,6 +51,7 @@
   "work.ask": "Запитайте про цю роботу",
   "work.askSubject": "Про роботу «{title}»",
   "work.more": "Більше робіт",
+  "work.collection": "Колекція «{title}»",
   "gallery.found": "Знайдено робіт: {count}",
   "gallery.page": "Сторінка {page} із {count}",
   "gallery.empty": "Жодна робота не відповідає цим фільтрам.",

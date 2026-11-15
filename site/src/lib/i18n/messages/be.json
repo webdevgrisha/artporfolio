@@ -51,6 +51,7 @@
   "work.ask": "Спытаць пра гэтую працу",
   "work.askSubject": "Пра працу «{title}»",
   "work.more": "Больш работ",
+  "work.collection": "Калекцыя «{title}»",
   "gallery.found": "Знойдзеных работ: {count}",
   "gallery.page": "Старонка {page} з {count}",
   "gallery.empty": "Па гэтых фільтрах адпаведных работ няма.",

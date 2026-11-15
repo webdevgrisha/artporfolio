@@ -51,6 +51,7 @@
   "work.ask": "Paklauskite apie šį darbą",
   "work.askSubject": "Apie kūrinį „{title}“",
   "work.more": "Daugiau kūrinių",
+  "work.collection": "Kolekcija „{title}“",
   "gallery.found": "Rasti kūriniai: {count}",
   "gallery.page": "{count} puslapis {page}",
   "gallery.empty": "Nėra kūrinių, atitinkančių šiuos filtrus.",

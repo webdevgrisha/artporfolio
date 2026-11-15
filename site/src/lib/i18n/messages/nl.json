@@ -51,6 +51,7 @@
   "work.ask": "Vraag naar dit werk",
   "work.askSubject": "Over het werk “{title}”",
   "work.more": "Meer werken",
+  "work.collection": "Collectie “{title}”",
   "gallery.found": "Gevonden werken: {count}",
   "gallery.page": "Pagina {page} van {count}",
   "gallery.empty": "Er zijn geen werken die aan deze filters voldoen.",

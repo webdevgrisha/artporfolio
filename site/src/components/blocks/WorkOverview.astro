@@ -1,7 +1,8 @@
 ---
 /**
  * The top of the page of a work, as in the mockups: the work, and beside it on a laptop, under it
- * below, its details: whether it is sold, its title, the only large text beside the work, then as
+ * below, its details: whether it is sold, the collection it was painted for, small over its title,
+ * its title, the only large text beside the work, then as
  * the label beside a work in a museum, small and quiet, its year, where it was made, what it is
  * made of and its size,
  * then its price and the way to buy it. The work speaks; its words stay out of its way, as on the
@@ -28,6 +29,8 @@ import type { ViewerLabels } from "@/lib/site/photoViewer";
 interface Props {
   /** A letter to the artist about the work, or null when the artist gives no address. */
   ask: { href: string; text: string } | null;
+  /** The collection the work was painted for, «Collection “Winter”», or null for none. */
+  collection: string | null;
   /** The name of the details, small over their line. */
   heading: string;
   label: WorkLabel;
@@ -36,7 +39,7 @@ interface Props {
   work: Work;
 }
 
-const { ask, heading, label, language, viewer, work } = Astro.props;
+const { ask, collection, heading, label, language, viewer, work } = Astro.props;
 const { photo, price, title } = work;
 const { isOnSale, marks, medium, place, size, status, year } = label;
 // The discount stands by the price, as in the mockups; how many works it is, as a mark.
@@ -67,6 +70,7 @@ const formatMarks = marks.filter(({ kind }) => kind === "format");
     <p class="heading">{heading}</p>
     {status && <p class="mark status">{status}</p>}
     <div class="summary">
+      {collection && <p class="collection" dir="auto">{collection}</p>}
       <h1 class="title" dir="auto" id="work-title">{title}</h1>
       <div class="label">
         <p class="number"><time datetime={String(work.year)}>{year}</time></p>
@@ -180,6 +184,16 @@ const formatMarks = marks.filter(({ kind }) => kind === "format");
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+  }
+
+  /* The series over the title, small in capitals, as a museum names it over a work. */
+  .collection {
+    margin: 0;
+    margin-block-end: calc(-1 * var(--space-2));
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
   }
 
   .title {

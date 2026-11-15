@@ -51,6 +51,7 @@
   "work.ask": "इस काम के बारे में पूछें",
   "work.askSubject": "कार्य \"{title}\" के बारे में",
   "work.more": "अधिक कृतियाँ",
+  "work.collection": "संग्रह \"{title}\"",
   "gallery.found": "मिले हुए कार्य: {count}",
   "gallery.page": "{count} का {page} पृष्ठ",
   "gallery.empty": "इन फ़िल्टरों से कोई कार्य मेल नहीं खाते।",

@@ -19,6 +19,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { isNotFound } from "@/lib/api/apiError";
 import { loadContactLinks } from "@/lib/api/contactLinks";
 import {
+  collectionsSchema,
   materialsSchema,
   sectionsSchema,
   type Work,
@@ -61,11 +62,12 @@ async function loadWork(): Promise<Work | null> {
   }
 }
 
-const [work, { works }, { sections }, { materials }, links] = await Promise.all([
+const [work, { works }, { sections }, { materials }, { collections }, links] = await Promise.all([
   loadWork(),
   getJson("gallery/works", worksSchema, { language }),
   getJson("gallery/sections", sectionsSchema, { language }),
   getJson("gallery/materials", materialsSchema, { language }),
+  getJson("gallery/collections", collectionsSchema, { language }),
   loadContactLinks(language),
 ]);
 
@@ -80,6 +82,11 @@ function paragraphsOf(source: string): string[] {
 
 const materialTitles = new Map(materials.map(({ id, title }) => [id, title]));
 const label = workLabel(work, materialTitles, language);
+/** The collection the work was painted for, «Collection “Winter”», or null for a work on its own. */
+const collectionTitle = collections.find(({ id }) => id === work.collectionId)?.title;
+const collection = collectionTitle
+  ? withValues(t(language, "work.collection"), { title: collectionTitle })
+  : null;
 /** How many works lead on from the bottom of the page: two rows of a laptop to swipe through. */
 const relatedCount = 8;
 const related = relatedWorks(work, works, sections, relatedCount);
@@ -141,6 +148,7 @@ const searchData = jsonLd(
     </TextLink>
     <WorkOverview
       ask={ask}
+      collection={collection}
       heading={t(language, "work.details")}
       label={label}
       language={language}

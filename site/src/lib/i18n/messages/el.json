@@ -51,6 +51,7 @@
   "work.ask": "Ρωτήστε για αυτό το έργο",
   "work.askSubject": "Σχετικά με το έργο «{title}»",
   "work.more": "Περισσότερα έργα",
+  "work.collection": "Συλλογή «{title}»",
   "gallery.found": "Βρέθηκαν έργα: {count}",
   "gallery.page": "Σελίδα {page} από {count}",
   "gallery.empty": "Δεν υπάρχουν έργα που να ανταποκρίνονται σε αυτά τα φίλτρα.",

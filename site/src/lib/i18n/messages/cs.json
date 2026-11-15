@@ -51,6 +51,7 @@
   "work.ask": "Zeptejte se na tuto práci",
   "work.askSubject": "O díle „{title}“",
   "work.more": "Další díla",
+  "work.collection": "Kolekce „{title}“",
   "gallery.found": "Nalezená díla: {count}",
   "gallery.page": "Stránka {page} z {count}",
   "gallery.empty": "Žádná díla neodpovídají těmto filtrům.",

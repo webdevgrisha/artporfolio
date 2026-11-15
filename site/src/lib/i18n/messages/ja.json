@@ -51,6 +51,7 @@
   "work.ask": "この作品についてお問い合わせください",
   "work.askSubject": "作品「{title}」について",
   "work.more": "その他の作品",
+  "work.collection": "コレクション「{title}」",
   "gallery.found": "見つかった作品：{count}",
   "gallery.page": "{count}ページ中の{page}ページ",
   "gallery.empty": "このフィルターに一致する作品はありません。",

@@ -51,6 +51,7 @@
   "work.ask": "Bu çalışma hakkında bilgi alın",
   "work.askSubject": "“{title}” adlı eser hakkında",
   "work.more": "Diğer eserler",
+  "work.collection": "“{title}” Koleksiyonu",
   "gallery.found": "Bulunan eserler: {count}",
   "gallery.page": "{count} sayfasının {page} sayfası",
   "gallery.empty": "Bu filtrelere uyan hiçbir eser bulunamadı.",

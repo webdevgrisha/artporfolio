@@ -103,6 +103,14 @@ export const colorsSchema = z.object({
   colors: z.array(titledSchema.extend({ hex: z.string() })),
 });
 
+/**
+ * As `GET /api/gallery/collections` returns them, with what the site needs of each: the title a
+ * work names its collection by.
+ */
+export const collectionsSchema = z.object({
+  collections: z.array(titledSchema),
+});
+
 /** As `GET /api/gallery/palettes` returns them. */
 export const palettesSchema = z.object({
   palettes: z.array(titledSchema),
