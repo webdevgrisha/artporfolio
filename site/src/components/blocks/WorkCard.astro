@@ -16,12 +16,8 @@ import ChevronIcon from "@/components/ui/icons/ChevronIcon.astro";
 import Picture from "@/components/ui/Picture.astro";
 import Price from "@/components/ui/Price.astro";
 import type { WorkSummary } from "@/lib/api/gallery";
+import { workLabel } from "@/lib/gallery/workLabel";
 import type { Language } from "@/lib/i18n/languages";
-import { languageTag } from "@/lib/i18n/languageTag";
-import { t } from "@/lib/i18n/translate";
-import { withValues } from "@/lib/i18n/withValues";
-import { formatMaterials } from "@/lib/text/formatMaterials";
-import { formatSize } from "@/lib/text/formatSize";
 
 interface Props {
   /** The address of the page of the work. */
@@ -37,39 +33,14 @@ interface Props {
 }
 
 const { href, language, materialTitles, priority = false, sizes, work } = Astro.props;
-const { format, materialIds, partCount, photo, price, saleStatus, size, title, year } = work;
-const tag = languageTag(language);
-const isOnSale = saleStatus === "available";
+const { photo, price, title, year } = work;
 const ratio = photo.width / photo.height;
-
-/** What the work is made of, «Холст, масло», or null when the list knows none of its materials. */
-const materials = materialIds.flatMap((id) => materialTitles.get(id) ?? []);
-const medium = materials.length > 0 ? formatMaterials(materials, tag) : null;
-
-/** The year in the digits of the language, without the grouping of a number: «2024», not «2 024». */
-const yearText = new Intl.NumberFormat(tag, { useGrouping: false }).format(year);
-
-/**
- * Whether the work is sold or reserved: it can no longer be bought, the first thing to know of it,
- * so it stands over the title, as in the mockups.
- */
-const status =
-  saleStatus === "sold" || saleStatus === "reserved" ? t(language, `work.${saleStatus}`) : null;
-
-/** The marks at the foot of the card, of what is offered: its discount and how many works it is. */
-const marks: { text: string; kind: "sale" | "format" }[] = [];
-
-if (isOnSale && price?.discountPercent) {
-  marks.push({ kind: "sale", text: `−${price.discountPercent}%` });
-}
-
-if (format === "diptych" || format === "triptych") {
-  marks.push({ kind: "format", text: t(language, `work.${format}`) });
-}
-
-if (format === "set") {
-  marks.push({ kind: "format", text: withValues(t(language, "work.set"), { count: partCount ?? 0 }) });
-}
+// The status stands over the title, as in the mockups; the marks at the foot of the card.
+const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
+  work,
+  materialTitles,
+  language,
+);
 ---
 
 <article class="card" style={`--work-transition-name: work-${work.id}; --photo-ratio: ${ratio}`}>
@@ -84,7 +55,7 @@ if (format === "set") {
     <div class="details">
       <div class="label">
         {medium && <p class="medium" dir="auto">{medium}</p>}
-        <p class="number">{formatSize(size, "centimeter", tag)}</p>
+        <p class="number">{size}</p>
         <p class="number">
           <time datetime={String(year)}>{yearText}</time>
         </p>
