@@ -160,7 +160,8 @@ const photoSizes = `${String(Math.ceil((scene.work.width / scene.width) * 100))}
     margin: 0;
     font-size: var(--font-size-small);
     font-weight: inherit;
-    color: var(--color-text-muted);
+    /* The text of the page, not its muted grey: that is 5:1 on the page, 4:1 on the wall. */
+    color: var(--color-text);
     text-transform: uppercase;
     letter-spacing: var(--letter-spacing-caps);
   }
@@ -282,7 +283,6 @@ const photoSizes = `${String(Math.ceil((scene.work.width / scene.width) * 100))}
   .size,
   .scale {
     font-variant-numeric: tabular-nums;
-    color: var(--color-text-muted);
   }
 </style>
 
