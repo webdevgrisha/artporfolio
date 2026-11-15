@@ -24,6 +24,11 @@ export interface WorkLabel {
   /** In the digits of the language, without the grouping of a number: «2024», not «2 024». */
   year: string;
   /**
+   * Where the work was made, «Варшава, Польша», its country named in the language of the page; the
+   * city alone or the country alone when only one is known, null for neither.
+   */
+  place: string | null;
+  /**
    * Whether the work is sold or reserved, or null for neither: it can no longer be bought, the
    * first thing to know of it.
    */
@@ -36,7 +41,7 @@ export interface WorkLabel {
 
 /** The label of `work`; `materialTitles` names each material of the gallery by its id. */
 export function workLabel(
-  { format, materialIds, partCount, price, saleStatus, size, year }: WorkSummary,
+  { city, country, format, materialIds, partCount, price, saleStatus, size, year }: WorkSummary,
   materialTitles: ReadonlyMap<string, string>,
   language: Language,
 ): WorkLabel {
@@ -44,6 +49,11 @@ export function workLabel(
   const isOnSale = saleStatus === "available";
   const materials = materialIds.flatMap((id) => materialTitles.get(id) ?? []);
   const marks: WorkMark[] = [];
+  const countryName =
+    country === null
+      ? null
+      : (new Intl.DisplayNames([tag], { type: "region" }).of(country) ?? null);
+  const placeParts = [city, countryName].filter((part): part is string => Boolean(part));
 
   if (isOnSale && price?.discountPercent) {
     marks.push({ kind: "sale", text: `−${price.discountPercent}%` });
@@ -64,6 +74,7 @@ export function workLabel(
     isOnSale,
     marks,
     medium: materials.length > 0 ? formatMaterials(materials, tag) : null,
+    place: placeParts.length > 0 ? placeParts.join(", ") : null,
     size: formatSize(size, "centimeter", tag),
     status:
       saleStatus === "sold" || saleStatus === "reserved" ? t(language, `work.${saleStatus}`) : null,

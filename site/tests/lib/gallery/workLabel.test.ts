@@ -20,6 +20,17 @@ describe("workLabel", () => {
     expect(label).toMatchObject({ medium: "Холст, масло", size: "80 × 60 см", year: "2025" });
   });
 
+  it("names the place, its country in the language of the page", () => {
+    const place = (city: string, country: string | null, language: "ru" | "en") =>
+      workLabel(workFixture({ city, country }), materialTitles, language).place;
+
+    expect(place("Варшава", "PL", "ru")).toBe("Варшава, Польша");
+    expect(place("Warsaw", "PL", "en")).toBe("Warsaw, Poland");
+    expect(place("", "PL", "en")).toBe("Poland");
+    expect(place("Warsaw", null, "en")).toBe("Warsaw");
+    expect(place("", null, "en")).toBeNull();
+  });
+
   it("has no medium when the list knows none of the materials", () => {
     expect(workLabel(workFixture({ materialIds: ["deleted"] }), materialTitles, "ru").medium).toBe(
       null,
