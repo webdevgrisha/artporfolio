@@ -22,7 +22,7 @@ import {
   workTranslations,
 } from "#modules/gallery/works/translations";
 import { ownGroups, usageByItem } from "#modules/gallery/works/usage";
-import { isVisibleTo } from "#modules/gallery/works/visibility";
+import { isVisibleTo, shownTo } from "#modules/gallery/works/visibility";
 import { firestore } from "#shared/firebase/firestore";
 import {
   NotFoundError,
@@ -104,7 +104,7 @@ function assertWorkIfMatch(ifMatch: string, id: string, work: StoredWork, known:
 }
 
 /**
- * The work `id` as the API returns it, with its texts in `language`, tagged by that
+ * The work `id` as the API returns it to `reader`, with its texts in `language`, tagged by that
  * representation. In the source language, which the admin reads, the tag is the one a change sends
  * in If-Match.
  */
@@ -112,14 +112,18 @@ async function toWorkIn(
   id: string,
   work: StoredWork,
   known: KnownData,
+  reader: Reader,
   language: Language,
 ): Promise<Tagged<Work>> {
-  if (language === sourceLanguage) {
-    return toSavedWork(id, work, known);
-  }
-
-  const translations = await readTranslations(workTranslations(id), language);
-  const data = translatedWork(toWork(id, work, known), textsIn(translations, language));
+  const saved = toWork(id, work, known);
+  const translated =
+    language === sourceLanguage
+      ? saved
+      : translatedWork(
+          saved,
+          textsIn(await readTranslations(workTranslations(id), language), language),
+        );
+  const data = shownTo(translated, reader);
 
   return { data, etag: entityTag(data) };
 }
@@ -139,7 +143,13 @@ export async function listWorks(
     language,
   );
   const data = works.map(({ id, work }, index) =>
-    translatedSummary(toWorkSummary(id, work, known), textsIn(translations[index] ?? {}, language)),
+    shownTo(
+      translatedSummary(
+        toWorkSummary(id, work, known),
+        textsIn(translations[index] ?? {}, language),
+      ),
+      reader,
+    ),
   );
 
   // Tagged by what is returned: deleting an item of a list a work refers to, such as a section, or
@@ -192,7 +202,7 @@ export async function getWork(
     throw new NotFoundError("There is no work");
   }
 
-  return toWorkIn(id, work, known, language);
+  return toWorkIn(id, work, known, reader, language);
 }
 
 /**
@@ -220,7 +230,7 @@ export async function getWorkBySlug(
     throw new NotFoundError("There is no work");
   }
 
-  return toWorkIn(snapshot.id, work, known, language);
+  return toWorkIn(snapshot.id, work, known, reader, language);
 }
 
 /**

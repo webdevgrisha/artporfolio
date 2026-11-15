@@ -398,6 +398,39 @@ describe("a hidden work", () => {
   });
 });
 
+describe("a sold work", () => {
+  const price = { amount: 500, currency: "USD", discountPercent: null } as const;
+
+  beforeEach(() => {
+    works.set(elephantId, {
+      ...storedWork(elephantId, "Слон", 2023, 5),
+      saleStatus: "sold",
+      price,
+    });
+  });
+
+  it("keeps its price from a visitor, in the list, by id and by slug", async () => {
+    const listed = (await listWorks("visitor")).data.find(({ id }) => id === elephantId);
+
+    expect(listed?.price).toBeNull();
+    expect((await getWork(elephantId, "visitor")).data.price).toBeNull();
+    expect((await getWorkBySlug("slon", "visitor", "de")).data.price).toBeNull();
+  });
+
+  it("shows its price to the admin", async () => {
+    const listed = (await listWorks("admin")).data.find(({ id }) => id === elephantId);
+
+    expect(listed?.price).toMatchObject({ amount: 500 });
+    expect((await getWork(elephantId, "admin")).data.price).toMatchObject({ amount: 500 });
+  });
+
+  it("shows a visitor the price of a reserved work", async () => {
+    works.set(elephantId, { ...works.get(elephantId), saleStatus: "reserved" });
+
+    expect((await getWork(elephantId, "visitor")).data.price).toMatchObject({ amount: 500 });
+  });
+});
+
 describe("the sections of a work", () => {
   it("leaves out a section deleted since the work was saved", async () => {
     const { data } = await getWork(elephantId, "admin");
