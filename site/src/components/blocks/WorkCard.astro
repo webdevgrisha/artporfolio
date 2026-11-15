@@ -1,9 +1,9 @@
 ---
 /**
  * A work in the gallery, in a frame as in the mockups: its photo, under it whether it is sold, its
- * title and its price, and at the foot of the card its marks and the arrow to its page. The whole card leads to the
- * page: the link is the title, stretched over the card, so a screen reader reads the title alone
- * as the link.
+ * title, its size and its price, and at the foot of the card its marks and the arrow to its page.
+ * The whole card leads to the page: the link is the title, stretched over the card, so a screen
+ * reader reads the title alone as the link.
  *
  * The photo shows the work whole, in its own shape: the gallery lays the cards in rows by these
  * shapes (GalleryWorks), so nothing of a work is cut.
@@ -16,8 +16,10 @@ import Picture from "@/components/ui/Picture.astro";
 import Price from "@/components/ui/Price.astro";
 import type { WorkSummary } from "@/lib/api/gallery";
 import type { Language } from "@/lib/i18n/languages";
+import { languageTag } from "@/lib/i18n/languageTag";
 import { t } from "@/lib/i18n/translate";
 import { withValues } from "@/lib/i18n/withValues";
+import { formatSize } from "@/lib/text/formatSize";
 
 interface Props {
   /** The address of the page of the work. */
@@ -31,7 +33,7 @@ interface Props {
 }
 
 const { href, language, priority = false, sizes, work } = Astro.props;
-const { format, partCount, photo, price, saleStatus, title } = work;
+const { format, partCount, photo, price, saleStatus, size, title } = work;
 const isOnSale = saleStatus === "available";
 const ratio = photo.width / photo.height;
 
@@ -66,6 +68,7 @@ if (format === "set") {
       <h3 class="title" dir="auto">
         <a class="link" href={href}>{title}</a>
       </h3>
+      <p class="size">{formatSize(size, "centimeter", languageTag(language))}</p>
       {isOnSale && price && <Price class="price" language={language} price={price} />}
     </div>
     {
@@ -250,6 +253,13 @@ if (format === "set") {
     grid-area: arrow;
     align-self: end;
     font-size: var(--font-size-4);
+  }
+
+  /* How large the work is, small and quiet under its title: whether it suits a wall. */
+  .size {
+    margin: 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
   }
 
   /*
