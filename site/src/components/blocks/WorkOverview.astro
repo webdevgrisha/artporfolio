@@ -198,6 +198,14 @@ const wallViewId = "wall-view";
     border-block-end: var(--line-width) solid var(--color-line);
   }
 
+  /* Firefox has no `text-box`: the same room is cut by the margin and the padding. */
+  @supports not (text-box: trim-both cap alphabetic) {
+    .heading {
+      padding-block-end: calc(var(--space-3) - var(--text-trim));
+      margin-block-start: calc(-1 * var(--text-trim));
+    }
+  }
+
   /* The title, then its label close under it. */
   .summary {
     display: flex;

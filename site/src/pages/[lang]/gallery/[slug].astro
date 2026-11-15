@@ -262,17 +262,22 @@ const searchData = jsonLd(
 </script>
 
 <style>
-  /* Its parts one under another, as far apart as the sections of the mockup. */
+  /*
+   * Its parts one under another, as far apart as the sections of the mockup; the text of a section
+   * stands as far under its line (TextSection).
+   */
   .work {
+    --section-gap: var(--layout-space-16);
+
     display: flex;
     flex-direction: column;
-    gap: var(--layout-space-16);
+    gap: var(--section-gap);
   }
 
   /* Close over the work it leads away from. */
   .work :global(.back) {
     align-self: flex-start;
-    margin-block-end: calc(var(--layout-space-8) - var(--layout-space-16));
+    margin-block-end: calc(var(--layout-space-8) - var(--section-gap));
   }
 
   /* The forward chevron turned to point back. */
