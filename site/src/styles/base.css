@@ -63,6 +63,22 @@
     opacity: 0;
   }
 
+  /*
+   * A text of the artist reads in its own direction (`dir="auto"`), yet stands on the side of the
+   * page: one not yet translated, in Russian, on an Arabic page keeps to the right with the lines
+   * around it. Without this, `start` would be its own left, as Chrome takes it.
+   */
+  [dir="auto"] {
+    text-align: match-parent;
+  }
+
+  /* Chrome knows the value only by its prefix. */
+  @supports not (text-align: match-parent) {
+    [dir="auto"] {
+      text-align: -webkit-match-parent;
+    }
+  }
+
   :focus-visible {
     outline: var(--focus-ring);
     outline-offset: 2px;
