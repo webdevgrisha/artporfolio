@@ -10,7 +10,10 @@ import { contentUpdateEvent } from "@/lib/site/contentUpdate";
  *
  * Again when the width of the list changes, as the filters open beside it or the screen turns, and
  * when the list is replaced (liveGallery): there, before the change is drawn, so the works move to
- * their new rows at once. And once the fonts have come, as they change how the titles break.
+ * their new rows at once. The lines of the cards are brought level again whenever one of them
+ * changes its size: the fonts come and the titles break otherwise, the visitor picks another
+ * currency and a price with its old price takes two lines, or another unit. The margins that level
+ * them leave their own sizes as they are, so levelling them never sets it off again.
  */
 export function fitGalleryRows(): void {
   const observer = new ResizeObserver((entries) => {
@@ -18,25 +21,26 @@ export function fitGalleryRows(): void {
       if (target instanceof HTMLElement) fitRows(target);
     }
   });
+  let grid: HTMLElement | null = null;
+  const lineObserver = new ResizeObserver(() => {
+    if (grid) alignCardLines(grid);
+  });
 
   const observe = () => {
     observer.disconnect();
-
-    const grid = document.querySelector<HTMLElement>("[data-gallery-grid]");
+    lineObserver.disconnect();
+    grid = document.querySelector<HTMLElement>("[data-gallery-grid]");
 
     if (grid) {
       fitRows(grid);
       observer.observe(grid);
+
+      for (const line of grid.querySelectorAll("[data-card-line]")) lineObserver.observe(line);
     }
   };
 
   observe();
   document.addEventListener(contentUpdateEvent, observe);
-  void document.fonts.ready.then(() => {
-    const grid = document.querySelector<HTMLElement>("[data-gallery-grid]");
-
-    if (grid) alignCardLines(grid);
-  });
 }
 
 /** The width each list was last fitted to, so a change of its height alone does nothing. */
