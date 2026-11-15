@@ -138,13 +138,14 @@ const formatMarks = marks.filter(({ kind }) => kind === "format");
 
   /*
    * The work whole, as wide as its place, yet never higher than most of the screen, so it is seen
-   * at once with the header over it: narrower then, by its shape, from the edge of the page, the
-   * line the link above, the headings and the texts under it start on.
+   * at once with the header over it: narrower then, by its shape, and in the middle of its place,
+   * as a work on a wall.
    */
   .open {
     display: block;
     inline-size: min(100%, calc(80svh * var(--photo-ratio)));
     aspect-ratio: var(--photo-ratio);
+    margin-inline: auto;
     cursor: zoom-in;
   }
 
