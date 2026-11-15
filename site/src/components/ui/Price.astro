@@ -3,7 +3,8 @@
  * The price of a work: what the visitor pays, and after it, struck out, the price before the
  * discount, as in the mockup, with the percent taken off when `showPercent` asks for it, as the
  * page of a work shows it. The page shows it in the currency the prices are set in; the script
- * changes it to the currency the visitor picked (CurrencySwitch), here and as they pick another.
+ * changes it to the currency of the visitor (visitorCurrency): the one they picked
+ * (CurrencySwitch), else the one of their region, here and as they pick another.
  */
 import type { WorkPrice } from "@/lib/api/gallery";
 import type { Language } from "@/lib/i18n/languages";
@@ -59,7 +60,7 @@ const amounts = {
 
 <script>
   import { contentUpdateEvent } from "@/lib/site/contentUpdate";
-  import { storedCurrency } from "@/lib/site/storedCurrency";
+  import { visitorCurrency } from "@/lib/site/visitorCurrency";
   import { formatPrice } from "@/lib/text/formatPrice";
 
   type Amounts = Record<string, { amount: number; finalAmount: number }>;
@@ -84,12 +85,12 @@ const amounts = {
     }
   }
 
-  showPrices(storedCurrency());
+  showPrices(visitorCurrency());
   document.addEventListener("currencychange", (event) => {
     showPrices(event instanceof CustomEvent ? String(event.detail) : null);
   });
   // New prices on the page, such as of another list of the gallery.
-  document.addEventListener(contentUpdateEvent, () => showPrices(storedCurrency()));
+  document.addEventListener(contentUpdateEvent, () => showPrices(visitorCurrency()));
 </script>
 
 <style>

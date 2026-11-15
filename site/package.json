@@ -20,6 +20,7 @@
   "dependencies": {
     "@astrojs/node": "^11.1.13",
     "astro": "^7.4.8",
+    "country-to-currency": "3.0.1",
     "embla-carousel": "8.6.0",
     "embla-carousel-autoplay": "8.6.0",
     "embla-carousel-fade": "8.6.0",

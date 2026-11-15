@@ -5,8 +5,10 @@
  *
  * The choice belongs to the visitor, not to the page: it is kept in the browser and never in the
  * address, so every page stays one page for the cache and for search engines. The prices read it
- * there, and hear of a change by the `currencychange` event on the document. It needs a script,
- * so without one the switch is not shown, and with one currency only there is nothing to switch.
+ * there, and hear of a change by the `currencychange` event on the document. Until the visitor
+ * picks one, the prices are in the currency of the region of their language, PLN for `pl-PL`, when
+ * the site has a rate for it (visitorCurrency). It needs a script, so without one the switch is not
+ * shown, and with one currency only there is nothing to switch.
  */
 import Dropdown from "@/components/ui/Dropdown.astro";
 import { currencyName } from "@/lib/i18n/currencyName";
@@ -60,7 +62,7 @@ const { align, class: className, currencies, id, language } = Astro.props;
 
 <script>
   import { baseCurrency, currencyStorageKey } from "@/lib/site/currency";
-  import { storedCurrency } from "@/lib/site/storedCurrency";
+  import { visitorCurrency } from "@/lib/site/visitorCurrency";
 
   const switches = document.querySelectorAll<HTMLElement>("[data-currency-switch]");
 
@@ -86,15 +88,16 @@ const { align, class: className, currencies, id, language } = Astro.props;
     document.dispatchEvent(new CustomEvent("currencychange", { detail: code }));
   }
 
-  // A currency kept from before that is no longer in use falls back to the one of the prices.
+  // The currency of the visitor, picked or of their region; one not in use falls back to the one of
+  // the prices.
   const offered = new Set(
     [...document.querySelectorAll<HTMLElement>("[data-currency]")].map(
       (option) => option.dataset.currency,
     ),
   );
-  const stored = storedCurrency();
+  const current = visitorCurrency();
 
-  showCurrency(stored !== null && offered.has(stored) ? stored : baseCurrency);
+  showCurrency(current !== null && offered.has(current) ? current : baseCurrency);
 
   for (const currencySwitch of switches) {
     currencySwitch.hidden = false;
