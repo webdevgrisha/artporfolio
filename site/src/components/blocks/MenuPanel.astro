@@ -58,9 +58,19 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
 <Container class="panel" data-place={place}>
   <div class="top">
     <div class="settings">
+      {/* The home page puts the language first; the menu of the header keeps the order of the header. */}
+      {
+        place === "page" && path !== undefined && (
+          <LanguageSwitch id="menu-language" language={language} path={path} />
+        )
+      }
       <CurrencySwitch currencies={currencies} id="menu-currency" language={language} />
       {place === "dialog" && <UnitSwitch id="menu-unit" language={language} />}
-      {path !== undefined && <LanguageSwitch id="menu-language" language={language} path={path} />}
+      {
+        place === "dialog" && path !== undefined && (
+          <LanguageSwitch id="menu-language" language={language} path={path} />
+        )
+      }
       {place === "dialog" && <ThemeToggle id="menu-theme" language={language} />}
     </div>
     {place === "page" && <ThemeToggle id="menu-theme" language={language} />}
