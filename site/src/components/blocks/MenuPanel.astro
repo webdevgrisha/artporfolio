@@ -444,6 +444,12 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
     grid-area: contacts;
     gap: var(--space-2) var(--layout-space-4);
     align-items: center;
+    /*
+     * Apart from the pages by a wide gap, as in the mockups, even where the screen is low: the
+     * room the menu leaves below its pages comes on top of it, and where there is none, the menu
+     * grows taller instead.
+     */
+    margin-block-start: var(--layout-space-12);
   }
 
   /*
