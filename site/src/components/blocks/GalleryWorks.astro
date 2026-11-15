@@ -21,6 +21,8 @@ interface Props {
   /** The address of the page of each work, by its slug. */
   hrefOf: (work: WorkSummary) => string;
   language: Language;
+  /** The title of each material by its id, for the cards to name what their works are made of. */
+  materialTitles: ReadonlyMap<string, string>;
   /** The address of the page before, or null on the first. */
   previous: string | null;
   /** The address of the page after, or null on the last. */
@@ -30,7 +32,7 @@ interface Props {
   works: WorkSummary[];
 }
 
-const { hrefOf, language, next, previous, resetHref, works } = Astro.props;
+const { hrefOf, language, materialTitles, next, previous, resetHref, works } = Astro.props;
 ---
 
 <div class="works">
@@ -42,6 +44,7 @@ const { hrefOf, language, next, previous, resetHref, works } = Astro.props;
             <WorkCard
               href={hrefOf(work)}
               language={language}
+              materialTitles={materialTitles}
               sizes="(min-width: 64rem) 40vw, (min-width: 34rem) 60vw, 100vw"
               work={work}
             />

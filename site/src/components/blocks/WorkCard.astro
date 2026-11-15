@@ -1,7 +1,8 @@
 ---
 /**
  * A work in the gallery, in a frame as in the mockups: its photo, under it whether it is sold, its
- * title, its size and its price, and at the foot of the card its marks and the arrow to its page.
+ * title, then as the label beside a work in a museum what it is made of, its size and its year,
+ * then its price, and at the foot of the card its marks and the arrow to its page.
  * The whole card leads to the page: the link is the title, stretched over the card, so a screen
  * reader reads the title alone as the link.
  *
@@ -19,12 +20,15 @@ import type { Language } from "@/lib/i18n/languages";
 import { languageTag } from "@/lib/i18n/languageTag";
 import { t } from "@/lib/i18n/translate";
 import { withValues } from "@/lib/i18n/withValues";
+import { formatMaterials } from "@/lib/text/formatMaterials";
 import { formatSize } from "@/lib/text/formatSize";
 
 interface Props {
   /** The address of the page of the work. */
   href: string;
   language: Language;
+  /** The title of each material of the gallery by its id. */
+  materialTitles: ReadonlyMap<string, string>;
   /** Whether the card is among the first the visitor sees, whose photos load at once. */
   priority?: boolean;
   /** How wide the photo is shown at each width of the page, as `sizes` of <img>. */
@@ -32,10 +36,18 @@ interface Props {
   work: WorkSummary;
 }
 
-const { href, language, priority = false, sizes, work } = Astro.props;
-const { format, partCount, photo, price, saleStatus, size, title } = work;
+const { href, language, materialTitles, priority = false, sizes, work } = Astro.props;
+const { format, materialIds, partCount, photo, price, saleStatus, size, title, year } = work;
+const tag = languageTag(language);
 const isOnSale = saleStatus === "available";
 const ratio = photo.width / photo.height;
+
+/** What the work is made of, «Холст, масло», or null when the list knows none of its materials. */
+const materials = materialIds.flatMap((id) => materialTitles.get(id) ?? []);
+const medium = materials.length > 0 ? formatMaterials(materials, tag) : null;
+
+/** «80 × 60 см · 2024»: the year in the digits of the language, without the grouping of a number. */
+const sizeAndYear = `${formatSize(size, "centimeter", tag)} · ${new Intl.NumberFormat(tag, { useGrouping: false }).format(year)}`;
 
 /**
  * Whether the work is sold or reserved: it can no longer be bought, the first thing to know of it,
@@ -70,7 +82,10 @@ if (format === "set") {
       </h3>
     </div>
     <div class="details">
-      <p class="size">{formatSize(size, "centimeter", languageTag(language))}</p>
+      <div class="label">
+        {medium && <p class="medium" dir="auto">{medium}</p>}
+        <p class="size">{sizeAndYear}</p>
+      </div>
       {isOnSale && price && <Price class="price" language={language} price={price} />}
     </div>
     {
@@ -262,11 +277,32 @@ if (format === "set") {
     --chevron-lean: 1;
   }
 
-  /* How large the work is, small and quiet under its title: whether it suits a wall. */
-  .size {
-    margin: 0;
+  /*
+   * The label of a museum, small and quiet under the title: what the work is made of, then how
+   * large it is, whether it suits a wall, and its year. Its lines close together, read as one.
+   */
+  .label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
     font-size: var(--font-size-small);
     color: var(--color-text-muted);
+  }
+
+  /* Many materials end in an ellipsis after two lines: the page of the work names them all. */
+  .medium {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    margin: 0;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  /* Digits as wide as one another, so the sizes of the cards line up. */
+  .size {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
   }
 
   /*

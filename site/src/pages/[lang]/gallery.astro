@@ -87,6 +87,8 @@ const collator = new Intl.Collator(tag);
 const byLabel = (first: FacetValue, second: FacetValue) =>
   collator.compare(first.label, second.label);
 const centimetres = new Intl.NumberFormat(tag, { style: "unit", unit: "centimeter" });
+/** The title of each material by its id, for the cards to name what their works are made of. */
+const materialTitles = new Map(materials.map(({ id, title }) => [id, title]));
 
 /** Each value a filter can have, named in the language of the page, in the order it lists them. */
 const values: Record<FacetKey, FacetValue[]> = {
@@ -242,6 +244,7 @@ const workPath = (work: WorkSummary) => localizedPath(language, `${path}/${work.
         <GalleryWorks
           hrefOf={workPath}
           language={language}
+          materialTitles={materialTitles}
           next={page.page < page.pageCount ? hrefOf({ page: page.page + 1 }) : null}
           previous={page.page > 1 ? hrefOf({ page: page.page - 1 }) : null}
           resetHref={isFiltered ? hrefOf({ page: 1, selection: noSelection }) : null}
