@@ -179,13 +179,24 @@ if (format === "set") {
     min-inline-size: 0;
   }
 
+  /*
+   * A word too long for the line is hyphenated by the rules of its language, or, in one the browser
+   * cannot hyphenate, broken where it must. A title longer than three lines ends in an ellipsis:
+   * the link still reads it whole, and the page of the work shows it.
+   */
   .title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
     margin: 0;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     font-size: var(--font-size-2);
     font-weight: inherit;
     line-height: var(--line-height-heading);
     text-transform: uppercase;
     letter-spacing: var(--letter-spacing-caps);
+    hyphens: auto;
     overflow-wrap: break-word;
   }
 

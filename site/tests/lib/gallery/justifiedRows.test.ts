@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { justifiedRows, type RowSpace } from "@/lib/gallery/justifiedRows";
 
-const space: RowSpace = { frame: 50, gap: 20, target: 400, width: 1200 };
+const space: RowSpace = { frame: 50, gap: 20, minCardWidth: 0, target: 400, width: 1200 };
 
 /** The width the cards of a row take at its height, with the gaps between them. */
 function rowWidth(ratios: readonly number[], height: number): number {
@@ -60,6 +60,34 @@ describe("justifiedRows", () => {
     expect(row).toMatchObject({ end: 3, start: 0 });
     expect(row?.height).toBeLessThan(space.target);
     expect(rowWidth(ratios, row?.height ?? 0)).toBeCloseTo(space.width);
+  });
+
+  it("keeps every card of a full row as wide as the least width when it can", () => {
+    // Five a row would be nearest the target, each card 224 wide; four a row keep them 285.
+    const narrow = { ...space, minCardWidth: 280, target: 300 };
+    const ratios = Array.from({ length: 10 }, () => 0.6);
+    const rows = justifiedRows(ratios, narrow);
+
+    for (const { end, height, start } of rows.slice(0, -1)) {
+      for (const ratio of ratios.slice(start, end)) {
+        expect(ratio * height + space.frame).toBeGreaterThanOrEqual(280);
+      }
+    }
+    expect(justifiedRows(ratios, { ...narrow, minCardWidth: 0 })[0]?.end).toBe(5);
+  });
+
+  it("still lays out works that cannot all be as wide as the least width", () => {
+    const rows = justifiedRows([0.2, 0.2], { ...space, minCardWidth: 2000 });
+
+    expect(rows.at(-1)?.end).toBe(2);
+  });
+
+  it("weighs a card a little narrower than the least width against rows far from the target", () => {
+    // Rather than one low row of all three, far too narrow, or the first alone in a row twice as
+    // high as the target: a row of two a little narrow, and the last alone at the target.
+    const rows = justifiedRows([0.75, 0.75, 0.75], { ...space, minCardWidth: 400, width: 760 });
+
+    expect(rows.map(({ end, start }) => end - start)).toEqual([2, 1]);
   });
 
   it("has no rows for no works", () => {

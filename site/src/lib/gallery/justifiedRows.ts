@@ -8,6 +8,8 @@ export interface RowSpace {
   frame: number;
   /** The gap between two cards of a row. */
   gap: number;
+  /** The least width of a card, below which its title would break in its words. */
+  minCardWidth: number;
 }
 
 /** A row of works: the first of them, the one after the last, and the height of their photos. */
@@ -16,6 +18,12 @@ export interface Row {
   end: number;
   height: number;
 }
+
+/**
+ * How much worse a card narrower than the least width is than a row as far from the target height,
+ * both measured by their ratio: a card a fifth too narrow is about as bad as a row twice as high.
+ */
+const narrowWeight = 10;
 
 /** The best way found to lay out the works from one of them to the end. */
 interface Layout {
@@ -32,7 +40,9 @@ interface Layout {
  * Not the first works that fit, row after row: a wide work coming next could then leave one alone
  * in its row, too high or with a hole beside it. Of all the ways to break the list into rows, the
  * one whose rows are nearest the target height, as a text is broken into lines (Knuth and Plass).
- * A row twice as high as the target is as far from it as one half as high. The last row is not
+ * A row twice as high as the target is as far from it as one half as high. A card narrower than
+ * the least width, whose title would break in its words, weighs on its row as well: a little
+ * narrower is better than a row far too high, far narrower is not. The last row is not
  * stretched: it keeps the target height when its works do not fill it.
  */
 export function justifiedRows(ratios: readonly number[], space: RowSpace): Row[] {
@@ -61,7 +71,12 @@ export function justifiedRows(ratios: readonly number[], space: RowSpace): Row[]
       // More works in the row leave their photos still less room.
       if (height <= 0) break;
 
-      const cost = Math.log(height / space.target) ** 2 + (best[end]?.cost ?? Infinity);
+      const narrowest = Math.min(...ratios.slice(start, end)) * height + space.frame;
+      const tooNarrow =
+        narrowest < space.minCardWidth
+          ? narrowWeight * Math.log(space.minCardWidth / narrowest) ** 2
+          : 0;
+      const cost = Math.log(height / space.target) ** 2 + tooNarrow + (best[end]?.cost ?? Infinity);
 
       if (cost < layout.cost) layout = { cost, end };
     }

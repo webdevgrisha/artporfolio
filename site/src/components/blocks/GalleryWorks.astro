@@ -84,8 +84,14 @@ const { hrefOf, language, next, previous, resetHref, works } = Astro.props;
 </script>
 
 <style>
-  /* A length, so the script reads the target height of a row in pixels. */
+  /* Lengths, so the script reads them in pixels (fitGalleryRows). */
   @property --row-target {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+  }
+
+  @property --card-min-width {
     syntax: "<length>";
     inherits: true;
     initial-value: 0px;
@@ -105,6 +111,8 @@ const { hrefOf, language, next, previous, resetHref, works } = Astro.props;
    */
   .grid {
     --row-target: clamp(16rem, 28cqi, 30rem);
+    /* Room enough beside the arrow for a title of a few words, without breaking them. */
+    --card-min-width: 18rem;
 
     display: flex;
     flex-wrap: wrap;
@@ -127,32 +135,36 @@ const { hrefOf, language, next, previous, resetHref, works } = Astro.props;
     content: "";
   }
 
-  /*
-   * The padding and the frame of a card added to the width its photo takes, so the photos, not the
-   * cards, share a row by their shapes: all of them then as high as one another. A work alone in
-   * its row, too wide to share it, grows no more than half again.
-   */
+  /* On a phone a work takes a row alone, as wide as the screen. */
   .grid > li {
-    --frame: calc(2 * (var(--layout-space-6) + var(--line-width)));
-
     display: flex;
-    flex: var(--ratio) var(--ratio) calc(var(--ratio) * var(--row-target) + var(--frame));
-    max-inline-size: calc(var(--ratio) * var(--row-target) * 1.5 + var(--frame));
+    flex: 1 1 100%;
   }
 
-  /*
-   * Each card as wide as its photo at the height of its row, which the script chose: the cards of
-   * a row then fill it to the pixel. A little narrower, so the rounding of the browser never sends
-   * the last of them to the next row; growing, they take back what is left.
-   */
-  .grid[data-justified] > li {
-    flex-basis: calc(var(--ratio) * var(--row-height) + var(--frame) - 0.5px);
-    max-inline-size: none;
-  }
-
-  @container (width < 34rem) {
+  @container (width >= 34rem) {
+    /*
+     * The padding and the frame of a card added to the width its photo takes, so the photos, not
+     * the cards, share a row by their shapes: all of them then as high as one another. A work alone
+     * in its row, too wide to share it, grows no more than half again; a card never gets so narrow
+     * that its title breaks in its words.
+     */
     .grid > li {
-      flex-basis: 100%;
+      --frame: calc(2 * (var(--layout-space-6) + var(--line-width)));
+
+      flex: var(--ratio) var(--ratio) calc(var(--ratio) * var(--row-target) + var(--frame));
+      min-inline-size: min(var(--card-min-width), 100%);
+      max-inline-size: calc(var(--ratio) * var(--row-target) * 1.5 + var(--frame));
+    }
+
+    /*
+     * Each card as wide as its photo at the height of its row, which the script chose, minding the
+     * least width of a card itself: the cards of a row then fill it to the pixel. A little
+     * narrower, so the rounding of the browser never sends the last of them to the next row;
+     * growing, they take back what is left.
+     */
+    .grid[data-justified] > li {
+      flex-basis: calc(var(--ratio) * var(--row-height) + var(--frame) - 0.5px);
+      min-inline-size: 0;
       max-inline-size: none;
     }
   }

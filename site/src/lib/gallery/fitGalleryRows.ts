@@ -51,6 +51,7 @@ function fitRows(grid: HTMLElement): void {
       // What a card adds to its photo, as the list draws it.
       frame: first.getBoundingClientRect().width - photo.getBoundingClientRect().width,
       gap: Number.parseFloat(style.columnGap),
+      minCardWidth: Number.parseFloat(style.getPropertyValue("--card-min-width")),
       target: Number.parseFloat(style.getPropertyValue("--row-target")),
       width,
     },
