@@ -288,12 +288,10 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
   }
 
   /*
-   * The price a step larger than the text, and the price before the discount small under it, as
-   * the mockups draw them.
+   * The price a step larger than the text, and the price before the discount small beside it, on
+   * the same line, as shops show it: the card gets no line taller for a discount.
    */
   .details :global(.price) {
-    flex-direction: column;
-    align-items: flex-start;
     font-size: var(--font-size-1);
   }
 </style>
