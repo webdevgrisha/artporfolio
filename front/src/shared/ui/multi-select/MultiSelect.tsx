@@ -36,11 +36,14 @@ interface MultiSelectProps {
   onChange: (values: string[]) => void;
   /** Every choice, in the order of the list. */
   options: readonly MultiSelectOption[];
-  placeholder?: string;
   /**
-   * The chosen values, shown as chips in the order of the options; a value with no option, such as
-   * a deleted section, is not shown.
+   * Whether the order of the chosen values means something, as of the materials a label names:
+   * the chips then stand in the order of `value` and a new choice goes last. Otherwise they stand
+   * in the order of the options.
    */
+  ordered?: boolean;
+  placeholder?: string;
+  /** The chosen values; a value with no option, such as a deleted section, is not shown. */
   value: readonly string[];
 }
 
@@ -66,16 +69,19 @@ export function MultiSelect({
   onBlur,
   onChange,
   options,
+  ordered = false,
   placeholder,
   value,
 }: MultiSelectProps) {
   const [query, setQuery] = React.useState("");
   const { controlId, describedBy, errorId, hintId } = useFieldIds({ error, hint });
   const labelId = `${controlId}-label`;
-  const selectedOptions = React.useMemo(
-    () => options.filter((option) => value.includes(option.value)),
-    [options, value],
-  );
+  const selectedOptions = React.useMemo(() => {
+    if (!ordered) return options.filter((option) => value.includes(option.value));
+
+    const optionByValue = new Map(options.map((option) => [option.value, option]));
+    return value.flatMap((chosen) => optionByValue.get(chosen) ?? []);
+  }, [options, ordered, value]);
   const items = React.useMemo(
     () => options.filter((option) => !value.includes(option.value) && matches(option, query)),
     [options, query, value],

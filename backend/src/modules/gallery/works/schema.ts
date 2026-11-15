@@ -149,7 +149,10 @@ export const workBodySchema = z
      * it. A subsection is named alone: the site shows its works in its section too.
      */
     sectionIds: referenceIdsSchema(maxWorkSections),
-    /** What the work is made of, by the ids of the gallery materials; at least one. */
+    /**
+     * What the work is made of, by the ids of the gallery materials, in the order its label names
+     * them, «Холст, масло»; at least one.
+     */
     materialIds: referenceIdsSchema(maxWorkMaterials),
     /**
      * The colors a visitor finds the work by, by the ids of the gallery colors; at least one. A

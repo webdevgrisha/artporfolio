@@ -43,13 +43,14 @@ export function WorkSearchFields({ colors, isSaving, materials, palettes }: Work
         hint={`До ${String(maxWorkMaterials)}`}
         placeholder="Например: масло"
         options={materialOptions}
+        ordered
         value={materialsField.value}
         disabled={isSaving}
         error={errors.materialIds?.message}
         isModified={Boolean(dirtyFields.materialIds)}
         inputRef={materialsField.ref}
         onBlur={materialsField.onBlur}
-        onChange={(ids) => materialsField.onChange(toIdSet(ids))}
+        onChange={materialsField.onChange}
       />
       <MultiSelect
         label="Цвета"

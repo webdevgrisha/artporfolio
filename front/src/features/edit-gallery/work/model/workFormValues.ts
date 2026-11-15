@@ -70,7 +70,7 @@ export function toWorkFormValues({
     photos: toPhotoListRows(processPhotos),
     processDescription,
     sectionIds: toIdSet(sectionIds),
-    materialIds: toIdSet(materialIds),
+    materialIds,
     colorIds: toIdSet(colorIds),
     paletteIds: toIdSet(paletteIds),
     published,
