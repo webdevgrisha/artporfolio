@@ -6,6 +6,10 @@
  * time of the change. Under a work's own page, whose photo has that name already, its photo gives
  * the name up for that time: a name twice on a page cancels the change.
  *
+ * From the page of a work to another, both pages have a photo of their own and, often, a card of
+ * the other: the way decides which pair moves. Forward, the card clicked grows into the next page
+ * and that page keeps its photo; back, the photo of the page left shrinks into its card.
+ *
  * Inline, before the cards, so it listens before the page is first shown, as the way back needs:
  * a bundled script runs too late. One on a page: the gallery or the works under a work. Where the
  * browser carries nothing from page to page, the pages change as they always did.
@@ -22,12 +26,14 @@
 
       return link?.closest("[data-work-card]")?.querySelector("[data-card-photo]") ?? null;
     };
-    const name = (url, transition) => {
+    const pagePhotoOf = () => document.querySelector("[data-page-photo]");
+    const isBack = (activation) =>
+      activation?.navigationType === "traverse" &&
+      activation.entry.index < (activation.from?.index ?? -1);
+    const name = (url, transition, pagePhoto) => {
       const photo = url && transition ? photoOf(url) : null;
 
       if (!photo) return;
-
-      const pagePhoto = document.querySelector("[data-page-photo]");
 
       if (pagePhoto) pagePhoto.style.viewTransitionName = "none";
       photo.style.viewTransitionName = "work-photo";
@@ -37,9 +43,21 @@
       });
     };
 
-    addEventListener("pageswap", (event) => name(event.activation?.entry.url, event.viewTransition));
-    addEventListener("pagereveal", (event) =>
-      name(window.navigation?.activation?.from?.url, event.viewTransition),
-    );
+    // Leaving: the card of the next work, unless going back from a work's own page.
+    addEventListener("pageswap", (event) => {
+      const { activation } = event;
+      const pagePhoto = pagePhotoOf();
+
+      if (pagePhoto && isBack(activation)) return;
+      name(activation?.entry.url, event.viewTransition, pagePhoto);
+    });
+    // Arriving: the card of the work left, unless a work's own page is opened forward.
+    addEventListener("pagereveal", (event) => {
+      const activation = window.navigation?.activation;
+      const pagePhoto = pagePhotoOf();
+
+      if (pagePhoto && !isBack(activation)) return;
+      name(activation?.from?.url, event.viewTransition, pagePhoto);
+    });
   })();
 </script>
