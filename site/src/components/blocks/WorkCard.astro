@@ -1,9 +1,10 @@
 ---
 /**
  * A work in the gallery, in a frame as in the mockups: its photo, under it its title, then as the
- * label beside a work in a museum what it is made of, its size and its year, then its price, or in
- * its place whether it is sold or reserved, and at the foot of the card its marks and the arrow to
- * its page. Every card has the same lines, so those of a row stand level (fitGalleryRows).
+ * label beside a work in a museum what it is made of, its size and its year, then on one line its
+ * price, or in its place whether it is sold or reserved, and its marks, and at the foot of the card
+ * the arrow to its page. Every card has the same lines, so those of a row stand level
+ * (fitGalleryRows).
  * The whole card leads to the page: the link is the title, stretched over the card, so a screen
  * reader reads the title alone as the link.
  *
@@ -37,7 +38,7 @@ interface Props {
 const { href, language, materialTitles, priority = false, sizes, work } = Astro.props;
 const { photo, price, title, year } = work;
 const ratio = photo.width / photo.height;
-// The status stands where the price would, the marks at the foot of the card.
+// The status stands where the price would, the marks beside either.
 const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
   work,
   materialTitles,
@@ -66,20 +67,22 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
           <time datetime={String(year)}>{yearText}</time>
         </p>
       </div>
-      {isOnSale && price && (
-          <Price class="price" data-card-line="price" language={language} price={price} />
-        )}
-      {status && <p class="mark status" data-card-line="price">{status}</p>}
+      {
+        ((isOnSale && price) || status || marks.length > 0) && (
+          <div class="offer" data-card-line="price">
+            {isOnSale && price && <Price class="price" language={language} price={price} />}
+            {status && <p class="mark status">{status}</p>}
+            {marks.length > 0 && (
+              <ul class="marks">
+                {marks.map(({ kind, text }) => (
+                  <li class:list={["mark", kind]}>{text}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )
+      }
     </div>
-    {
-      marks.length > 0 && (
-        <ul class="marks">
-          {marks.map(({ kind, text }) => (
-            <li class:list={["mark", kind]}>{text}</li>
-          ))}
-        </ul>
-      )
-    }
     <span class="arrow" aria-hidden="true"><ChevronIcon /></span>
   </div>
 </article>
@@ -127,29 +130,37 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
   }
 
   /*
-   * The title across the whole card, so a long word has all its width; under it the size and the
-   * price, the marks at the foot of the card, and beside these the arrow, at the foot too: as in
-   * the mockups, the arrow takes no line of its own.
+   * The title across the whole card, so a long word has all its width; under it the label and the
+   * price, and beside these the arrow, at the foot of the card: as in the mockups, the arrow takes
+   * no line of its own.
    */
   .text {
     display: grid;
     flex: 1;
     grid-template-areas:
       "title title"
-      "details arrow"
-      "marks arrow";
-    grid-template-rows: auto auto 1fr;
+      "details arrow";
+    grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-2) var(--space-4);
+  }
+
+  /*
+   * The price, or whether the work is sold, and its marks on one line, which wraps in a narrow
+   * card; the marks in the middle of the height of the price.
+   */
+  .offer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
   }
 
   /* Small capitals in frames, as in the mockups: the status filled, the others drawn. */
   .marks {
     display: flex;
     flex-wrap: wrap;
-    grid-area: marks;
     gap: var(--space-2);
-    align-self: end;
     padding: 0;
     margin: 0;
     list-style: none;
@@ -164,9 +175,8 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
     border: var(--line-width) solid currentColor;
   }
 
-  /* Filled, in the place of the price: the frame takes the width of its word. */
+  /* Filled, in the place of the price. */
   .mark.status {
-    align-self: flex-start;
     margin: 0;
     color: var(--color-surface);
     background: var(--color-text);
