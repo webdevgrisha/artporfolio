@@ -45,6 +45,11 @@
   "work.diptych": "ديبتك",
   "work.triptych": "ثلاثية",
   "work.set": "مجموعة {count}",
+  "work.details": "التفاصيل",
+  "work.about": "حول العمل",
+  "work.process": "العملية",
+  "work.ask": "اسأل عن هذا العمل",
+  "work.askSubject": "حول العمل «{title}»",
   "gallery.found": "الأعمال الموجودة: {count}",
   "gallery.page": "الصفحة {page} من {count}",
   "gallery.empty": "لا توجد أعمال تتطابق مع هذه المعايير.",
@@ -52,6 +57,7 @@
   "gallery.pages": "الصفحات",
   "gallery.previous": "السابق",
   "gallery.next": "التالي",
+  "gallery.all": "جميع الأعمال",
   "filter.title": "المرشحات",
   "filter.apply": "عرض الأعمال",
   "filter.remove": "إزالة الفلتر:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "السعر: من الأعلى إلى الأدنى",
   "size.small": "حتى {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "أكثر من {min}"
+  "size.large": "أكثر من {min}",
+  "page.toTop": "العودة إلى الأعلى"
 }

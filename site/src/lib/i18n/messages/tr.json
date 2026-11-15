@@ -45,13 +45,19 @@
   "work.diptych": "Diptych",
   "work.triptych": "Üçlü tablo",
   "work.set": "{count} seti",
+  "work.details": "Ayrıntılar",
+  "work.about": "Eser hakkında",
+  "work.process": "Süreç",
+  "work.ask": "Bu çalışma hakkında bilgi alın",
+  "work.askSubject": "“{title}” adlı eser hakkında",
   "gallery.found": "Bulunan eserler: {count}",
   "gallery.page": "{count} sayfasının {page} sayfası",
   "gallery.empty": "Bu filtrelere uyan hiçbir eser bulunamadı.",
-  "gallery.none": "Eserler yakında burada olacak.",
+  "gallery.none": "Eserler yakında burada yer alacaktır.",
   "gallery.pages": "Sayfalar",
   "gallery.previous": "Önceki",
   "gallery.next": "Sonraki",
+  "gallery.all": "Tüm eserler",
   "filter.title": "Filtreler",
   "filter.apply": "Eserleri göster",
   "filter.remove": "Filtreyi kaldır:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Fiyat: yüksekten düşüğe",
   "size.small": "En fazla {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "{min}'den fazla"
+  "size.large": "{min}'den fazla",
+  "page.toTop": "Başa dön"
 }

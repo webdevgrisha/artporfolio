@@ -45,13 +45,19 @@
   "work.diptych": "Diptych",
   "work.triptych": "Triptych",
   "work.set": "Kumpulan {count}",
+  "work.details": "Rincian",
+  "work.about": "Tentang karya",
+  "work.process": "Proses",
+  "work.ask": "Tanyakan tentang karya ini",
+  "work.askSubject": "Tentang karya “{title}”",
   "gallery.found": "Karya yang ditemukan: {count}",
   "gallery.page": "Halaman {page} dari {count}",
   "gallery.empty": "Tidak ada karya yang sesuai dengan filter ini.",
-  "gallery.none": "Karya akan segera muncul di sini.",
+  "gallery.none": "Karya-karya akan segera ditampilkan di sini.",
   "gallery.pages": "Halaman",
   "gallery.previous": "Sebelumnya",
   "gallery.next": "Selanjutnya",
+  "gallery.all": "Semua karya",
   "filter.title": "Filter",
   "filter.apply": "Tampilkan karya",
   "filter.remove": "Hapus filter:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Harga: dari yang tertinggi ke yang terendah",
   "size.small": "Hingga {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Lebih dari {min}"
+  "size.large": "Lebih dari {min}",
+  "page.toTop": "Kembali ke atas"
 }

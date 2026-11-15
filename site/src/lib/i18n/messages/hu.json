@@ -45,13 +45,19 @@
   "work.diptych": "Diptych",
   "work.triptych": "Triptichon",
   "work.set": "{count} darab",
+  "work.details": "Részletek",
+  "work.about": "A munkáról",
+  "work.process": "Folyamat",
+  "work.ask": "Érdeklődjön erről a munkáról",
+  "work.askSubject": "A „{title}” című műről",
   "gallery.found": "Talált művek: {count}",
   "gallery.page": "{page} oldal a {count} közül",
   "gallery.empty": "Ezeknek a szűrőknek nem felel meg egyetlen mű sem.",
-  "gallery.none": "A művek hamarosan itt lesznek.",
+  "gallery.none": "A művek hamarosan megjelennek itt.",
   "gallery.pages": "Oldalak",
   "gallery.previous": "Előző",
   "gallery.next": "Következő",
+  "gallery.all": "Minden mű",
   "filter.title": "Szűrők",
   "filter.apply": "Művek megtekintése",
   "filter.remove": "Szűrő eltávolítása:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Ár: magasról alacsonyra",
   "size.small": "Legfeljebb {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Több mint {min}"
+  "size.large": "Több mint {min}",
+  "page.toTop": "Vissza a tetejére"
 }

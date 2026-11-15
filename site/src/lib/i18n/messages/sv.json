@@ -45,13 +45,19 @@
   "work.diptych": "Diptyk",
   "work.triptych": "Triptyk",
   "work.set": "Uppsättning av {count}",
+  "work.details": "Detaljer",
+  "work.about": "Om verket",
+  "work.process": "Process",
+  "work.ask": "Fråga om detta verk",
+  "work.askSubject": "Om verket ”{title}”",
   "gallery.found": "Hittade verk: {count}",
   "gallery.page": "Sida {page} av {count}",
   "gallery.empty": "Inga verk matchar dessa filter.",
-  "gallery.none": "Verken visas här snart.",
+  "gallery.none": "Verk kommer snart att visas här.",
   "gallery.pages": "Sidor",
   "gallery.previous": "Föregående",
   "gallery.next": "Nästa",
+  "gallery.all": "Alla verk",
   "filter.title": "Filter",
   "filter.apply": "Visa verk",
   "filter.remove": "Ta bort filter:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Pris: högt till lågt",
   "size.small": "Upp till {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Över {min}"
+  "size.large": "Över {min}",
+  "page.toTop": "Tillbaka till toppen"
 }

@@ -45,13 +45,19 @@
   "work.diptych": "Dittico",
   "work.triptych": "Trittico",
   "work.set": "Insieme di {count}",
+  "work.details": "Dettagli",
+  "work.about": "Informazioni sull’opera",
+  "work.process": "Procedura",
+  "work.ask": "Chiedi informazioni su questo lavoro",
+  "work.askSubject": "Informazioni sull’opera “{title}”",
   "gallery.found": "Opere trovate: {count}",
   "gallery.page": "Pagina {page} di {count}",
   "gallery.empty": "Nessuna opera corrisponde a questi filtri.",
-  "gallery.none": "Le opere appariranno qui a breve.",
+  "gallery.none": "Le opere saranno presto disponibili qui.",
   "gallery.pages": "Pagine",
   "gallery.previous": "Precedente",
   "gallery.next": "Avanti",
+  "gallery.all": "Tutte le opere",
   "filter.title": "Filtri",
   "filter.apply": "Mostra le opere",
   "filter.remove": "Rimuovi filtro:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Prezzo: dal più alto al più basso",
   "size.small": "Fino a {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Oltre {min}"
+  "size.large": "Oltre {min}",
+  "page.toTop": "Torna all'inizio"
 }

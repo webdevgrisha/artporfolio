@@ -1,0 +1,259 @@
+---
+/**
+ * The top of the page of a work, as in the mockups: the work, and beside it on a laptop, under it
+ * below, its details: whether it is sold, its title, the label of a museum (what it is made of, its
+ * size, its year), its price and its marks, and the way to buy it.
+ *
+ * The work shows whole, in its own shape, as high as the screen at most; it opens on the whole
+ * screen, where it can be zoomed to its brushstrokes. Without a script it opens as a file.
+ *
+ * Until the shop opens, a work on sale is bought by a letter: the button writes one to the artist
+ * about this work, its title in the subject and its address in the text.
+ *
+ * A text of the artist takes its own direction (`dir="auto"`): one not yet translated, in English
+ * or Russian, reads from the left on an Arabic page.
+ */
+import FramedButton from "@/components/ui/FramedButton.astro";
+import Picture from "@/components/ui/Picture.astro";
+import Price from "@/components/ui/Price.astro";
+import type { Work } from "@/lib/api/gallery";
+import type { WorkLabel } from "@/lib/gallery/workLabel";
+import type { Language } from "@/lib/i18n/languages";
+import { srcset } from "@/lib/images/srcset";
+import type { ViewerLabels } from "@/lib/site/photoViewer";
+
+interface Props {
+  /** A letter to the artist about the work, or null when the artist gives no address. */
+  ask: { href: string; text: string } | null;
+  /** The name of the details, small over their line. */
+  heading: string;
+  label: WorkLabel;
+  language: Language;
+  viewer: ViewerLabels;
+  work: Work;
+}
+
+const { ask, heading, label, language, viewer, work } = Astro.props;
+const { photo, price, title } = work;
+const { isOnSale, marks, medium, size, status, year } = label;
+---
+
+<section class="overview" aria-labelledby="work-title">
+  <div class="stage" data-work-photo data-viewer={JSON.stringify(viewer)}>
+    <a
+      class="open"
+      data-pswp-height={photo.height}
+      data-pswp-srcset={srcset(photo.sources.webp)}
+      data-pswp-width={photo.width}
+      href={photo.sources.webp.at(-1)?.url}
+      style={`--photo-ratio: ${photo.width / photo.height}`}
+    >
+      <Picture
+        alt={photo.alt}
+        class="photo"
+        image={photo}
+        priority
+        sizes="(min-width: 75rem) 66vw, 100vw"
+      />
+    </a>
+  </div>
+  <div class="details">
+    <p class="heading">{heading}</p>
+    <div class="heading-row">
+      <div class="naming">
+        {status && <p class="mark status">{status}</p>}
+        <h1 class="title" dir="auto" id="work-title">{title}</h1>
+        <div class="label">
+          {medium && <p dir="auto">{medium}</p>}
+          <p class="number">{size}</p>
+          <p class="number"><time datetime={String(work.year)}>{year}</time></p>
+        </div>
+      </div>
+      {isOnSale && price && <Price class="price" language={language} price={price} />}
+    </div>
+    {
+      marks.length > 0 && (
+        <ul class="marks">
+          {marks.map(({ kind, text }) => (
+            <li class:list={["mark", kind]}>{text}</li>
+          ))}
+        </ul>
+      )
+    }
+    {
+      isOnSale && ask && (
+        <FramedButton as="a" class="ask" href={ask.href}>
+          {ask.text}
+        </FramedButton>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  import { setUpPhotoViewer, type ViewerLabels } from "@/lib/site/photoViewer";
+
+  for (const stage of document.querySelectorAll<HTMLElement>("[data-work-photo]")) {
+    // One photo: nothing to follow when the viewer closes.
+    setUpPhotoViewer(
+      stage,
+      ".open",
+      JSON.parse(stage.dataset.viewer ?? "{}") as ViewerLabels,
+      () => {},
+    );
+  }
+</script>
+
+<style>
+  /* One under the other; side by side on a laptop, the work on two thirds, as in the mockups. */
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    gap: var(--layout-space-10) var(--grid-gap);
+  }
+
+  .stage,
+  .details {
+    grid-column: 1 / -1;
+  }
+
+  @media (width >= 75rem) {
+    .stage {
+      grid-column: 1 / 9;
+    }
+
+    .details {
+      grid-column: 9 / -1;
+    }
+  }
+
+  /*
+   * The work whole, as wide as its place, yet never higher than most of the screen, so it is seen
+   * at once with the header over it: narrower then, by its shape, and in the middle of its place,
+   * as a work on a wall.
+   */
+  .open {
+    display: block;
+    inline-size: min(100%, calc(80svh * var(--photo-ratio)));
+    aspect-ratio: var(--photo-ratio);
+    margin-inline: auto;
+    cursor: zoom-in;
+  }
+
+  .open:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-1);
+  }
+
+  /* The work the gallery opened grows from its card into its place (galleryToWork). */
+  .open :global(.photo) {
+    block-size: 100%;
+    view-transition-name: work-photo;
+  }
+
+  /* Its parts down the column; the way to buy it at the foot, level with the foot of the work. */
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-space-6);
+  }
+
+  /* As the name of a section of the page (TextSection): small, over its line. */
+  .heading {
+    padding-block-end: var(--space-2);
+    margin: 0;
+    border-block-end: var(--line-width) solid var(--color-line);
+  }
+
+  /* The price at the end of the line of the title, as in the mockups; under it on a phone. */
+  .heading-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--layout-space-6);
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .naming {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .title {
+    margin: 0;
+    font-size: var(--font-size-1);
+    font-weight: inherit;
+    line-height: var(--line-height-heading);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+
+  /* The label of a museum under the title, a line for each fact, as on its card. */
+  .label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    color: var(--color-text-muted);
+  }
+
+  .label p {
+    margin: 0;
+  }
+
+  .number {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The price a step larger than the text, the price before the discount small under it. */
+  .details :global(.price) {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: var(--font-size-1);
+  }
+
+  .marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .mark {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-small);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+    border: var(--line-width) solid currentColor;
+  }
+
+  /* Filled, over the title, as on its card: the frame takes the width of its word. */
+  .mark.status {
+    align-self: flex-start;
+    margin: 0;
+    color: var(--color-surface);
+    background: var(--color-text);
+    border-color: var(--color-text);
+  }
+
+  .mark.sale {
+    color: var(--color-sale);
+  }
+
+  /* Across the column, large, as in the mockups. */
+  .ask {
+    font-size: var(--font-size-1);
+  }
+
+  @media (width >= 75rem) {
+    .ask {
+      margin-block-start: auto;
+    }
+  }
+</style>

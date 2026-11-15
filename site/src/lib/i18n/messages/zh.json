@@ -45,13 +45,19 @@
   "work.diptych": "双联画",
   "work.triptych": "三联画",
   "work.set": "一组 {count}",
+  "work.details": "详细信息",
+  "work.about": "关于作品",
+  "work.process": "流程",
+  "work.ask": "咨询此作品",
+  "work.askSubject": "关于作品“{title}”",
   "gallery.found": "已找到的作品：{count}",
   "gallery.page": "第 {page} 页，共 {count} 页",
   "gallery.empty": "没有作品符合这些筛选条件。",
-  "gallery.none": "作品即将在此展出。",
+  "gallery.none": "作品将很快在此展示。",
   "gallery.pages": "页面",
   "gallery.previous": "上一页",
   "gallery.next": "下一页",
+  "gallery.all": "所有作品",
   "filter.title": "筛选条件",
   "filter.apply": "展示作品",
   "filter.remove": "移除筛选条件：",
@@ -78,5 +84,6 @@
   "sort.price-desc": "价格：从高到低",
   "size.small": "最多 {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "超过 {min}"
+  "size.large": "超过 {min}",
+  "page.toTop": "返回顶部"
 }

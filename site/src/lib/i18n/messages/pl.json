@@ -45,13 +45,19 @@
   "work.diptych": "Dyptyk",
   "work.triptych": "Tryptyk",
   "work.set": "Zbiór {count}",
+  "work.details": "Szczegóły",
+  "work.about": "O pracy",
+  "work.process": "Proces",
+  "work.ask": "Zapytaj o tę pracę",
+  "work.askSubject": "O dziele „{title}”",
   "gallery.found": "Znalezione prace: {count}",
   "gallery.page": "Strona {page} z {count}",
   "gallery.empty": "Żadne prace nie spełniają tych kryteriów.",
-  "gallery.none": "Prace wkrótce się tu pojawią.",
+  "gallery.none": "Wkrótce pojawią się tu prace.",
   "gallery.pages": "Strony",
   "gallery.previous": "Poprzedni",
   "gallery.next": "Dalej",
+  "gallery.all": "Wszystkie prace",
   "filter.title": "Filtry",
   "filter.apply": "Pokaż prace",
   "filter.remove": "Usuń filtr:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Cena: od najwyższej do najniższej",
   "size.small": "Do {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Ponad {min}"
+  "size.large": "Ponad {min}",
+  "page.toTop": "Powrót do góry"
 }

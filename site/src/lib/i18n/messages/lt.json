@@ -45,13 +45,19 @@
   "work.diptych": "Diptikas",
   "work.triptych": "Tritiktis",
   "work.set": "{count} rinkinys",
+  "work.details": "Išsami informacija",
+  "work.about": "Apie darbą",
+  "work.process": "Procesas",
+  "work.ask": "Paklauskite apie šį darbą",
+  "work.askSubject": "Apie kūrinį „{title}“",
   "gallery.found": "Rasti kūriniai: {count}",
   "gallery.page": "{count} puslapis {page}",
   "gallery.empty": "Nėra kūrinių, atitinkančių šiuos filtrus.",
-  "gallery.none": "Darbai čia netrukus atsiras.",
+  "gallery.none": "Kūriniai čia pasirodys netrukus.",
   "gallery.pages": "Puslapiai",
   "gallery.previous": "Ankstesnis",
   "gallery.next": "Toliau",
+  "gallery.all": "Visi kūriniai",
   "filter.title": "Filtrai",
   "filter.apply": "Rodyti darbus",
   "filter.remove": "Pašalinti filtrą:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Kaina: nuo didžiausios iki mažiausios",
   "size.small": "Iki {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Daugiau nei {min}"
+  "size.large": "Daugiau nei {min}",
+  "page.toTop": "Atgal į viršų"
 }

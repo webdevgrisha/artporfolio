@@ -45,13 +45,19 @@
   "work.diptych": "Diptychon",
   "work.triptych": "Triptychon",
   "work.set": "Satz von {count}",
+  "work.details": "Details",
+  "work.about": "Über das Werk",
+  "work.process": "Entstehung",
+  "work.ask": "Nach diesem Werk fragen",
+  "work.askSubject": "Über das Werk „{title}“",
   "gallery.found": "Gefundene Werke: {count}",
   "gallery.page": "Seite {page} von {count}",
   "gallery.empty": "Es wurden keine Werke gefunden, die diesen Filtern entsprechen.",
-  "gallery.none": "Die Werke erscheinen hier bald.",
+  "gallery.none": "Werke werden hier in Kürze erscheinen.",
   "gallery.pages": "Seiten",
   "gallery.previous": "Zurück",
   "gallery.next": "Weiter",
+  "gallery.all": "Alle Werke",
   "filter.title": "Filter",
   "filter.apply": "Werke anzeigen",
   "filter.remove": "Filter entfernen:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Preis: von hoch nach niedrig",
   "size.small": "Bis zu {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Über {min}"
+  "size.large": "Über {min}",
+  "page.toTop": "Zurück nach oben"
 }

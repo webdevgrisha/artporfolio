@@ -45,13 +45,19 @@
   "work.diptych": "Dvojdíl",
   "work.triptych": "Triptych",
   "work.set": "Sada {count}",
+  "work.details": "Podrobnosti",
+  "work.about": "O díle",
+  "work.process": "Postup",
+  "work.ask": "Zeptejte se na tuto práci",
+  "work.askSubject": "O díle „{title}“",
   "gallery.found": "Nalezená díla: {count}",
   "gallery.page": "Stránka {page} z {count}",
   "gallery.empty": "Žádná díla neodpovídají těmto filtrům.",
-  "gallery.none": "Díla se tu brzy objeví.",
+  "gallery.none": "Díla se zde brzy objeví.",
   "gallery.pages": "Stránky",
   "gallery.previous": "Zpět",
   "gallery.next": "Další",
+  "gallery.all": "Všechna díla",
   "filter.title": "Filtry",
   "filter.apply": "Zobrazit díla",
   "filter.remove": "Odstranit filtr:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Cena: od nejvyšší po nejnižší",
   "size.small": "Až {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Více než {min}"
+  "size.large": "Více než {min}",
+  "page.toTop": "Zpět nahoru"
 }

@@ -36,6 +36,11 @@ interface Props {
    */
   image?: Image;
   /**
+   * Whether the page opens on its hero, the default. The page of a work opens on the work itself,
+   * as in the mockups, and names itself with a heading of its own.
+   */
+  hero?: boolean;
+  /**
    * Whether search engines list the page: a list filtered or sorted otherwise than as it opens is
    * the same works again, and is not listed.
    */
@@ -70,6 +75,7 @@ interface Props {
 const {
   description,
   frame = "page",
+  hero: hasHero = true,
   image,
   indexed,
   language,
@@ -181,7 +187,7 @@ const hero = ownHero ?? otherHeroes[Math.floor(Math.random() * otherHeroes.lengt
   <body>
     <SkipLink label={t(language, "layout.skipToContent")} target="content" />
     {
-      frame !== "none" && (
+      frame !== "none" && hasHero && (
         <PageHero
           image={hero}
           lang={title === undefined ? "en" : undefined}

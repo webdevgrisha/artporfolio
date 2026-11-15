@@ -45,13 +45,19 @@
   "work.diptych": "डायप्टिख",
   "work.triptych": "त्रिप्टिख",
   "work.set": "{count} का सेट",
+  "work.details": "विवरण",
+  "work.about": "काम के बारे में",
+  "work.process": "प्रक्रिया",
+  "work.ask": "इस काम के बारे में पूछें",
+  "work.askSubject": "कार्य \"{title}\" के बारे में",
   "gallery.found": "मिले हुए कार्य: {count}",
   "gallery.page": "{count} का {page} पृष्ठ",
   "gallery.empty": "इन फ़िल्टरों से कोई कार्य मेल नहीं खाते।",
-  "gallery.none": "कृतियाँ जल्द ही यहाँ दिखाई देंगी।",
+  "gallery.none": "यहाँ जल्द ही कृतियाँ दिखाई देंगी।",
   "gallery.pages": "पृष्ठ",
   "gallery.previous": "पिछला",
   "gallery.next": "अगला",
+  "gallery.all": "सभी कार्य",
   "filter.title": "फ़िल्टर",
   "filter.apply": "कृतियाँ दिखाएँ",
   "filter.remove": "फ़िल्टर हटाएँ:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "कीमत: उच्च से निम्न",
   "size.small": "{max} तक",
   "size.medium": "{min}–{max}",
-  "size.large": "{min} से अधिक"
+  "size.large": "{min} से अधिक",
+  "page.toTop": "शीर्ष पर वापस"
 }

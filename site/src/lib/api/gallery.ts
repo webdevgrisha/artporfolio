@@ -71,6 +71,8 @@ export const workSchema = workSummarySchema.extend({
   description: z.string(),
   /** In order; empty when there are none. */
   processPhotos: z.array(photoSchema),
+  /** How the work was made, in words, as the description; "" for none. */
+  processDescription: z.string(),
 });
 
 /** The text above the works, as `GET /api/gallery/intro` returns it; "" until the artist writes one. */

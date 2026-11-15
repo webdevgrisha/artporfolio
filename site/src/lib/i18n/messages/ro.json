@@ -45,6 +45,11 @@
   "work.diptych": "Diptic",
   "work.triptych": "Triptic",
   "work.set": "Set de {count}",
+  "work.details": "Detalii",
+  "work.about": "Despre lucrare",
+  "work.process": "Proces",
+  "work.ask": "Întrebați despre această lucrare",
+  "work.askSubject": "Despre lucrarea „{title}”",
   "gallery.found": "Lucrări găsite: {count}",
   "gallery.page": "Pagina {page} din {count}",
   "gallery.empty": "Nicio lucrare nu corespunde acestor filtre.",
@@ -52,6 +57,7 @@
   "gallery.pages": "Pagini",
   "gallery.previous": "Anterior",
   "gallery.next": "Următorul",
+  "gallery.all": "Toate lucrările",
   "filter.title": "Filtre",
   "filter.apply": "Afișează lucrările",
   "filter.remove": "Eliminați filtrul:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Preț: de la cel mai mare la cel mai mic",
   "size.small": "Până la {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Peste {min}"
+  "size.large": "Peste {min}",
+  "page.toTop": "Înapoi sus"
 }

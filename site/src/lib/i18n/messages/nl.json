@@ -45,13 +45,19 @@
   "work.diptych": "Tweeluik",
   "work.triptych": "Drieluik",
   "work.set": "Set van {count}",
+  "work.details": "Details",
+  "work.about": "Over het werk",
+  "work.process": "Proces",
+  "work.ask": "Vraag naar dit werk",
+  "work.askSubject": "Over het werk “{title}”",
   "gallery.found": "Gevonden werken: {count}",
   "gallery.page": "Pagina {page} van {count}",
   "gallery.empty": "Er zijn geen werken die aan deze filters voldoen.",
-  "gallery.none": "De werken verschijnen hier binnenkort.",
+  "gallery.none": "Binnenkort verschijnen hier werken.",
   "gallery.pages": "Pagina's",
   "gallery.previous": "Vorige",
   "gallery.next": "Volgende",
+  "gallery.all": "Alle werken",
   "filter.title": "Filters",
   "filter.apply": "Werken weergeven",
   "filter.remove": "Filter verwijderen:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Prijs: van hoog naar laag",
   "size.small": "Tot {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Meer dan {min}"
+  "size.large": "Meer dan {min}",
+  "page.toTop": "Terug naar boven"
 }

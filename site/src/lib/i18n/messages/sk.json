@@ -45,6 +45,11 @@
   "work.diptych": "Diptych",
   "work.triptych": "Triptych",
   "work.set": "Súbor {count}",
+  "work.details": "Podrobnosti",
+  "work.about": "O diele",
+  "work.process": "Postup",
+  "work.ask": "Opýtajte sa na túto prácu",
+  "work.askSubject": "O diele „{title}“",
   "gallery.found": "Nájdené diela: {count}",
   "gallery.page": "Stránka {page} z {count}",
   "gallery.empty": "Žiadne diela nezodpovedajú týmto filtrom.",
@@ -52,6 +57,7 @@
   "gallery.pages": "Stránky",
   "gallery.previous": "Predchádzajúce",
   "gallery.next": "Ďalej",
+  "gallery.all": "Všetky diela",
   "filter.title": "Filtry",
   "filter.apply": "Zobraziť diela",
   "filter.remove": "Odstrániť filter:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Cena: od najvyššej po najnižšiu",
   "size.small": "Až do {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Viac ako {min}"
+  "size.large": "Viac ako {min}",
+  "page.toTop": "Späť na začiatok"
 }

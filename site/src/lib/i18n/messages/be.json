@@ -45,13 +45,19 @@
   "work.diptych": "Дыпціх",
   "work.triptych": "Трыпціх",
   "work.set": "Набор з {count}",
+  "work.details": "Падрабязнасці",
+  "work.about": "Пра працу",
+  "work.process": "Працэс",
+  "work.ask": "Спытаць пра гэтую працу",
+  "work.askSubject": "Пра працу «{title}»",
   "gallery.found": "Знойдзеных работ: {count}",
   "gallery.page": "Старонка {page} з {count}",
   "gallery.empty": "Па гэтых фільтрах адпаведных работ няма.",
-  "gallery.none": "Работы хутка з'явяцца тут.",
+  "gallery.none": "Тут неўзабаве з'явяцца творы.",
   "gallery.pages": "Старонкі",
   "gallery.previous": "Папярэдні",
   "gallery.next": "Далей",
+  "gallery.all": "Усе працы",
   "filter.title": "Фільтры",
   "filter.apply": "Паказаць працы",
   "filter.remove": "Выдаліць фільтр:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Цана: ад высокай да нізкай",
   "size.small": "Да {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Больш за {min}"
+  "size.large": "Больш за {min}",
+  "page.toTop": "Вярнуцца да верху"
 }

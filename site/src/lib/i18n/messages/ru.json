@@ -45,13 +45,19 @@
   "work.diptych": "Диптих",
   "work.triptych": "Триптих",
   "work.set": "Набор {count}",
+  "work.details": "Детали",
+  "work.about": "О работе",
+  "work.process": "Процесс",
+  "work.ask": "Спросить о работе",
+  "work.askSubject": "О работе «{title}»",
   "gallery.found": "Найденных работ: {count}",
   "gallery.page": "Страница {page} из {count}",
   "gallery.empty": "По этим фильтрам не найдено ни одной работы.",
-  "gallery.none": "Работы скоро появятся здесь.",
+  "gallery.none": "Работы появятся здесь в ближайшее время.",
   "gallery.pages": "Страницы",
   "gallery.previous": "Назад",
   "gallery.next": "Далее",
+  "gallery.all": "Все работы",
   "filter.title": "Фильтры",
   "filter.apply": "Показать работы",
   "filter.remove": "Удалить фильтр:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Цена: от высокой к низкой",
   "size.small": "До {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Более {min}"
+  "size.large": "Более {min}",
+  "page.toTop": "Наверх"
 }

@@ -45,13 +45,19 @@
   "work.diptych": "Díptico",
   "work.triptych": "Tríptico",
   "work.set": "Conjunto de {count}",
+  "work.details": "Detalhes",
+  "work.about": "Sobre o trabalho",
+  "work.process": "Processo",
+  "work.ask": "Pergunte sobre este trabalho",
+  "work.askSubject": "Sobre a obra “{title}”",
   "gallery.found": "Obras encontradas: {count}",
   "gallery.page": "Página {page} de {count}",
   "gallery.empty": "Nenhuma obra corresponde a esses filtros.",
-  "gallery.none": "As obras aparecerão aqui em breve.",
+  "gallery.none": "As obras serão exibidas aqui em breve.",
   "gallery.pages": "Páginas",
   "gallery.previous": "Anterior",
   "gallery.next": "Próximo",
+  "gallery.all": "Todas as obras",
   "filter.title": "Filtros",
   "filter.apply": "Mostrar obras",
   "filter.remove": "Remover filtro:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Preço: do mais alto ao mais baixo",
   "size.small": "Até {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Mais de {min}"
+  "size.large": "Mais de {min}",
+  "page.toTop": "Voltar ao topo"
 }

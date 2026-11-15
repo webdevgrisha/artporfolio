@@ -45,6 +45,11 @@
   "work.diptych": "Diptych",
   "work.triptych": "Triptych",
   "work.set": "Set of {count}",
+  "work.details": "Details",
+  "work.about": "About the work",
+  "work.process": "Process",
+  "work.ask": "Ask about this work",
+  "work.askSubject": "About the work “{title}”",
   "gallery.found": "Works found: {count}",
   "gallery.page": "Page {page} of {count}",
   "gallery.empty": "No works match these filters.",
@@ -52,6 +57,7 @@
   "gallery.pages": "Pages",
   "gallery.previous": "Prev",
   "gallery.next": "Next",
+  "gallery.all": "All works",
   "filter.title": "Filters",
   "filter.apply": "Show works",
   "filter.remove": "Remove filter:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Price: high to low",
   "size.small": "Up to {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Over {min}"
+  "size.large": "Over {min}",
+  "page.toTop": "Back to top"
 }

@@ -45,13 +45,19 @@
   "work.diptych": "Диптих",
   "work.triptych": "Триптих",
   "work.set": "Набір {count}",
+  "work.details": "Деталі",
+  "work.about": "Про роботу",
+  "work.process": "Процес",
+  "work.ask": "Запитайте про цю роботу",
+  "work.askSubject": "Про роботу «{title}»",
   "gallery.found": "Знайдено робіт: {count}",
   "gallery.page": "Сторінка {page} із {count}",
   "gallery.empty": "Жодна робота не відповідає цим фільтрам.",
-  "gallery.none": "Роботи незабаром з'являться тут.",
+  "gallery.none": "Тут незабаром з’являться роботи.",
   "gallery.pages": "Сторінки",
   "gallery.previous": "Попередня",
   "gallery.next": "Далі",
+  "gallery.all": "Усі роботи",
   "filter.title": "Фільтри",
   "filter.apply": "Показати роботи",
   "filter.remove": "Видалити фільтр:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Ціна: від найвищої до найнижчої",
   "size.small": "До {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Понад {min}"
+  "size.large": "Понад {min}",
+  "page.toTop": "Нагору"
 }

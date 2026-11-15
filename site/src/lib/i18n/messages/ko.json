@@ -45,13 +45,19 @@
   "work.diptych": "디프티크",
   "work.triptych": "삼면화",
   "work.set": "{count}개",
+  "work.details": "세부 사항",
+  "work.about": "작품에 대하여",
+  "work.process": "프로세스",
+  "work.ask": "이 작품에 대해 문의하기",
+  "work.askSubject": "작품 “{title}”에 대하여",
   "gallery.found": "발견된 작품: {count}",
   "gallery.page": "{count} 중 {page} 페이지",
   "gallery.empty": "이 필터에 해당하는 작품이 없습니다.",
-  "gallery.none": "작품이 곧 이곳에 올라옵니다.",
+  "gallery.none": "작품들은 곧 이곳에 게시될 예정입니다.",
   "gallery.pages": "페이지",
   "gallery.previous": "이전",
   "gallery.next": "다음",
+  "gallery.all": "모든 작품",
   "filter.title": "필터",
   "filter.apply": "작품 보기",
   "filter.remove": "필터 제거:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "가격: 높은 순서에서 낮은 순서",
   "size.small": "최대 {max}까지",
   "size.medium": "{min}–{max}",
-  "size.large": "{min} 이상"
+  "size.large": "{min} 이상",
+  "page.toTop": "맨 위로"
 }

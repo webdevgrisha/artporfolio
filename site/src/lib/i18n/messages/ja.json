@@ -45,13 +45,19 @@
   "work.diptych": "二連作",
   "work.triptych": "三連作",
   "work.set": "{count}個のセット",
+  "work.details": "詳細",
+  "work.about": "作品について",
+  "work.process": "プロセス",
+  "work.ask": "この作品についてお問い合わせください",
+  "work.askSubject": "作品「{title}」について",
   "gallery.found": "見つかった作品：{count}",
   "gallery.page": "{count}ページ中の{page}ページ",
   "gallery.empty": "このフィルターに一致する作品はありません。",
-  "gallery.none": "作品はまもなくここに掲載されます。",
+  "gallery.none": "まもなくここに作品が掲載されます。",
   "gallery.pages": "ページ",
   "gallery.previous": "前へ",
   "gallery.next": "次へ",
+  "gallery.all": "全作品",
   "filter.title": "フィルター",
   "filter.apply": "作品を見る",
   "filter.remove": "フィルターを解除：",
@@ -78,5 +84,6 @@
   "sort.price-desc": "価格：高い順から低い順",
   "size.small": "最大 {max} まで",
   "size.medium": "{min}–{max}",
-  "size.large": "{min}以上"
+  "size.large": "{min}以上",
+  "page.toTop": "トップへ戻る"
 }

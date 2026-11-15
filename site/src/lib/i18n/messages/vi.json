@@ -45,13 +45,19 @@
   "work.diptych": "Tác phẩm đôi",
   "work.triptych": "Bộ ba tác phẩm",
   "work.set": "Bộ {count}",
+  "work.details": "Chi tiết",
+  "work.about": "Về tác phẩm",
+  "work.process": "Quy trình",
+  "work.ask": "Hỏi về tác phẩm này",
+  "work.askSubject": "Về tác phẩm “{title}”",
   "gallery.found": "Các tác phẩm đã tìm thấy: {count}",
   "gallery.page": "Trang {page} trong số {count}",
   "gallery.empty": "Không có tác phẩm nào phù hợp với các bộ lọc này.",
-  "gallery.none": "Các tác phẩm sẽ sớm xuất hiện ở đây.",
+  "gallery.none": "Các tác phẩm sẽ sớm được đăng tải tại đây.",
   "gallery.pages": "Các trang",
   "gallery.previous": "Trước đó",
   "gallery.next": "Tiếp theo",
+  "gallery.all": "Tất cả các tác phẩm",
   "filter.title": "Bộ lọc",
   "filter.apply": "Hiển thị tác phẩm",
   "filter.remove": "Loại bỏ bộ lọc:",
@@ -78,5 +84,6 @@
   "sort.price-desc": "Giá: từ cao đến thấp",
   "size.small": "Tối đa {max}",
   "size.medium": "{min}–{max}",
-  "size.large": "Hơn {min}"
+  "size.large": "Hơn {min}",
+  "page.toTop": "Quay lại đầu trang"
 }
