@@ -379,6 +379,13 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
       white-space: nowrap;
     }
 
+    /* Firefox has no `text-box`: the same room is cut by the margins. */
+    @supports not (text-box: trim-both cap alphabetic) {
+      .plate-text {
+        margin-block: calc(-1 * var(--text-trim));
+      }
+    }
+
     /*
      * A plate is lit under the pointer or the focus, and the page being shown is lit from the
      * moment the menu opens, so the visitor sees where they are. One plate is lit at a time: while

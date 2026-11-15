@@ -76,6 +76,13 @@ const { align = "start", class: className, id, label, name, ...attributes } = As
     text-box: trim-both cap alphabetic;
   }
 
+  /* Firefox has no `text-box`: the same room is cut by the margins. */
+  @supports not (text-box: trim-both cap alphabetic) {
+    .label {
+      margin-block: calc(-1 * var(--text-trim));
+    }
+  }
+
   /* The chevron turns up while the panel is open, and back down as it closes. */
   .trigger :global(.chevron-down) {
     transition: rotate var(--motion-duration-standard) var(--motion-easing-standard);

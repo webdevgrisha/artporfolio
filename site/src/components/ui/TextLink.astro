@@ -51,6 +51,13 @@ const { class: className, href, label, ...attributes } = Astro.props;
     transition-property: text-decoration-color, text-underline-offset;
   }
 
+  /* Firefox has no `text-box`: the same room is cut by the margins. */
+  @supports not (text-box: trim-both cap alphabetic) {
+    .text {
+      margin-block: calc(-1 * var(--text-trim));
+    }
+  }
+
   /* Where the visitor is: the link to the page being shown. */
   .text-link[aria-current="page"] .text {
     text-decoration-color: currentColor;
