@@ -183,6 +183,8 @@ const hero = ownHero ?? otherHeroes[Math.floor(Math.random() * otherHeroes.lengt
         />
       )
     }
+    {/* What a page adds to its head, such as the data of a work for search engines. */}
+    <slot name="head" />
   </head>
   <body>
     <SkipLink label={t(language, "layout.skipToContent")} target="content" />

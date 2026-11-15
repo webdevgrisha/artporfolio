@@ -30,8 +30,10 @@ import { getJson } from "@/lib/api/getJson";
 import { relatedWorks } from "@/lib/gallery/relatedWorks";
 import { workLabel } from "@/lib/gallery/workLabel";
 import { isLanguage } from "@/lib/i18n/languages";
+import { languageTag } from "@/lib/i18n/languageTag";
 import { t } from "@/lib/i18n/translate";
 import { withValues } from "@/lib/i18n/withValues";
+import { artworkData, jsonLd } from "@/lib/seo/artworkData";
 import { localizedPath } from "@/lib/site/localizedPath";
 import { paragraphs } from "@/lib/text/paragraphs";
 import { summary } from "@/lib/text/summary";
@@ -107,6 +109,15 @@ const viewer = {
   zoom: t(language, "viewer.zoom"),
 };
 const description = summary(work.description);
+const searchData = jsonLd(
+  artworkData(work, {
+    description,
+    languageTag: languageTag(language),
+    medium: label.medium,
+    place: label.place,
+    url: pageUrl,
+  }),
+);
 ---
 
 <BaseLayout
@@ -118,6 +129,7 @@ const description = summary(work.description);
   path={path}
   title={work.title}
 >
+  <script is:inline set:html={searchData} slot="head" type="application/ld+json" />
   <Container class="work">
     <TextLink
       class="back"
