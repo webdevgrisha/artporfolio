@@ -75,7 +75,7 @@ const { chosen, found, language, open, orders, panelId, resetHref, sort } = Astr
   </div>
   {
     chosen.length > 0 && (
-      <ul class="chosen">
+      <ul class="chosen" data-chosen>
         {chosen.map(({ href, label }) => (
           <li>
             <a class="chip" href={href}>

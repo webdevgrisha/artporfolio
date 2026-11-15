@@ -1,3 +1,4 @@
+import { focusToReturn } from "@/lib/gallery/focusToReturn";
 import { moveGallery } from "@/lib/gallery/moveGallery";
 import { contentUpdateEvent } from "@/lib/site/contentUpdate";
 
@@ -18,20 +19,10 @@ export function startLiveGallery(gallery: HTMLElement, status: HTMLElement): voi
 
   history.replaceState({ gallery: true }, "");
 
-  /** The value of a filter that has the focus, to give it back in the new gallery. */
-  function focusedValue(): string | null {
-    const active = document.activeElement;
-
-    return active instanceof HTMLInputElement && gallery.contains(active)
-      ? `${active.name}=${active.value}`
-      : null;
-  }
-
   async function show(url: URL, { push, toTop }: { push: boolean; toTop: boolean }) {
     request?.abort();
     request = new AbortController();
     const { signal } = request;
-    const focused = focusedValue();
 
     gallery.setAttribute("aria-busy", "true");
 
@@ -74,6 +65,8 @@ export function startLiveGallery(gallery: HTMLElement, status: HTMLElement): voi
         if (opened.has(facet.dataset.facet)) facet.open = true;
       }
 
+      const focus = focusToReturn(gallery);
+
       gallery.replaceChildren(...fresh.childNodes);
       gallery.removeAttribute("aria-busy");
 
@@ -87,16 +80,10 @@ export function startLiveGallery(gallery: HTMLElement, status: HTMLElement): voi
       status.textContent = gallery.querySelector("[data-gallery-found]")?.textContent ?? "";
       document.dispatchEvent(new CustomEvent(contentUpdateEvent));
 
-      const input = [...gallery.querySelectorAll<HTMLInputElement>("input[type=checkbox]")].find(
-        ({ name, value }) => `${name}=${value}` === focused,
-      );
-
-      if (input) {
-        input.focus({ preventScroll: true });
-      } else if (toTop) {
-        gallery.focus({ preventScroll: true });
-        gallery.scrollIntoView({ block: "start" });
-      }
+      // Another page of the list starts at the gallery.
+      if (focus !== "elsewhere")
+        (focus() ?? (toTop ? gallery : null))?.focus({ preventScroll: true });
+      if (toTop) gallery.scrollIntoView({ block: "start" });
     };
 
     moveGallery(gallery, replace);
