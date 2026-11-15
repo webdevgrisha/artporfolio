@@ -388,6 +388,15 @@ const wallViewId = "wall-view";
       clip-path: inset(0);
     }
 
+    /*
+     * The stroke is the sign of the pointer here: the colors of the button do not change places
+     * under it (FramedButton), or a white button would flash ahead of the stroke as it fills.
+     */
+    .purchase .ask:is(:hover, :focus-visible) {
+      color: var(--color-text);
+      background: var(--color-surface);
+    }
+
     /* Blurred once, on a layer of its own, then only cut; a little larger, so no edge shows. */
     .plate :global(.plate-photo) {
       position: absolute;
