@@ -82,4 +82,20 @@
     /* Capitals need more room between letters than lowercase to read evenly. */
     --letter-spacing-caps: 0.02em;
   }
+
+  /*
+   * Scripts whose signs fill the whole height of the line need more room between lines than
+   * Latin to stay apart in a large text: the square characters of Chinese, Japanese and Korean
+   * would stand one on another, the vowel signs of Hindi over its letters would touch the line
+   * above. Arabic and Vietnamese, with their marks, read well in the room of Latin.
+   */
+  :lang(zh),
+  :lang(ja),
+  :lang(ko) {
+    --line-height-lead: 1.6;
+  }
+
+  :lang(hi) {
+    --line-height-lead: 1.5;
+  }
 }
