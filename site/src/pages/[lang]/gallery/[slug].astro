@@ -28,6 +28,7 @@ import {
   worksSchema,
 } from "@/lib/api/gallery";
 import { getJson } from "@/lib/api/getJson";
+import { galleryAnchor } from "@/lib/gallery/galleryAnchor";
 import { relatedWorks } from "@/lib/gallery/relatedWorks";
 import { workLabel } from "@/lib/gallery/workLabel";
 import { isLanguage } from "@/lib/i18n/languages";
@@ -141,7 +142,7 @@ const searchData = jsonLd(
     <TextLink
       class="back"
       data-back-to-gallery
-      href={localizedPath(language, galleryPath)}
+      href={`${localizedPath(language, galleryPath)}#${galleryAnchor}`}
       label={t(language, "gallery.all")}
     >
       <span class="back-arrow" slot="icon"><ChevronIcon /></span>
@@ -189,14 +190,50 @@ const searchData = jsonLd(
 </BaseLayout>
 
 <script>
-  // Back to the list the visitor came from, with the filters and the page they chose, rather
-  // than to the gallery as it opens.
+  /*
+   * Back to the list the visitor came from, never to the hero of the gallery. Straight from the
+   * gallery, the link steps back in the history, as the button of the browser does: the list comes
+   * back where it was, with its filters and its page, and the work shrinks back into its card.
+   * Otherwise it opens the gallery at its works (its address), with the filters the visitor came
+   * with if they came from the gallery in a new tab.
+   */
   const back = document.querySelector<HTMLAnchorElement>("[data-back-to-gallery]");
 
-  if (back && document.referrer !== "") {
-    const from = new URL(document.referrer);
+  /** The page before this one in the history of the tab, or null when none or it is unknown. */
+  function previousPage(): string | null {
+    if ("navigation" in window) {
+      const index = navigation.currentEntry?.index ?? 0;
 
-    if (from.origin === location.origin && from.pathname === back.pathname) {
+      return index > 0 ? (navigation.entries()[index - 1]?.url ?? null) : null;
+    }
+
+    return history.length > 1 && document.referrer !== "" ? document.referrer : null;
+  }
+
+  /** Whether `address` is the gallery this page leads back to, filtered or not. */
+  function isGallery(address: string, link: HTMLAnchorElement): boolean {
+    const url = new URL(address);
+
+    return url.origin === location.origin && url.pathname === link.pathname;
+  }
+
+  if (back) {
+    const previous = previousPage();
+
+    if (previous !== null && isGallery(previous, back)) {
+      back.addEventListener("click", (event) => {
+        // A click that opens a new tab or window keeps the link.
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+          return;
+        }
+
+        event.preventDefault();
+        history.back();
+      });
+    } else if (document.referrer !== "" && isGallery(document.referrer, back)) {
+      const from = new URL(document.referrer);
+
+      from.hash = back.hash;
       back.href = from.href;
     }
   }

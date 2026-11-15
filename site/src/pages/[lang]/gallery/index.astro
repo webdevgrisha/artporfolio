@@ -26,6 +26,7 @@ import { getJson } from "@/lib/api/getJson";
 import { type FacetValue, facetOptions } from "@/lib/gallery/facetOptions";
 import { filterableWorks } from "@/lib/gallery/filterableWorks";
 import { facetCounts, filterWorks } from "@/lib/gallery/filterWorks";
+import { galleryAnchor } from "@/lib/gallery/galleryAnchor";
 import {
   type FacetKey,
   facetKeys,
@@ -149,8 +150,8 @@ const facets = facetOptions(
 );
 
 const path = "/gallery";
-// The anchor of the bar over the works: after a choice the page opens at the list, not the hero.
-const anchor = "works";
+// After a choice the page opens at the list, not the hero.
+const anchor = galleryAnchor;
 const galleryPath = localizedPath(language, path);
 
 /** The address of the gallery as `changes` ask, at the list. */
