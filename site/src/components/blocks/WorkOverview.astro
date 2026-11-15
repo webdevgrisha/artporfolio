@@ -172,10 +172,14 @@ const formatMarks = marks.filter(({ kind }) => kind === "format");
     gap: var(--layout-space-6);
   }
 
-  /* As the name of a section of the page (TextSection): small, over its line. */
+  /*
+   * As the name of a section of the page (TextSection): small, over its line. Its box ends at the
+   * top of its capitals, so they stand level with the top of the work, as in the mockups.
+   */
   .heading {
-    padding-block-end: var(--space-2);
+    padding-block-end: var(--space-3);
     margin: 0;
+    text-box: trim-both cap alphabetic;
     border-block-end: var(--line-width) solid var(--color-line);
   }
 
