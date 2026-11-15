@@ -3,8 +3,7 @@
  * The top of the page of a work, as in the mockups: the work, and beside it on a laptop, under it
  * below, its details: whether it is sold, the collection it was painted for, small over its title,
  * its title, the only large text beside the work, then as
- * the label beside a work in a museum, small and quiet, its year, where it was made, what it is
- * made of and its size,
+ * the label beside a work in a museum, small and quiet, its year, what it is made of and its size,
  * then its price and the way to buy it. The work speaks; its words stay out of its way, as on the
  * pages of the galleries that sell such works.
  *
@@ -45,7 +44,7 @@ interface Props {
 
 const { ask, collection, heading, label, language, viewer, work } = Astro.props;
 const { photo, price, title } = work;
-const { isOnSale, marks, medium, place, size, status, year } = label;
+const { isOnSale, marks, medium, size, status, year } = label;
 // The discount stands by the price, as in the mockups; how many works it is, as a mark.
 const formatMarks = marks.filter(({ kind }) => kind === "format");
 const wallViewId = "wall-view";
@@ -79,7 +78,6 @@ const wallViewId = "wall-view";
       <h1 class="title" dir="auto" id="work-title">{title}</h1>
       <div class="label">
         <p class="number"><time datetime={String(work.year)}>{year}</time></p>
-        {place && <p dir="auto">{place}</p>}
         {medium && <p dir="auto">{medium}</p>}
         <p class="number"><UnitText text={size} /></p>
       </div>
