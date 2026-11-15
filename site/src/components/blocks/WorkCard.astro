@@ -2,7 +2,7 @@
 /**
  * A work in the gallery, in a frame as in the mockups: its photo, under it whether it is sold, its
  * title, then as the label beside a work in a museum what it is made of, its size and its year,
- * then its price, and at the foot of the card its marks and the arrow to its page.
+ * and at the foot of the card its marks, its price and the arrow to its page.
  * The whole card leads to the page: the link is the title, stretched over the card, so a screen
  * reader reads the title alone as the link.
  *
@@ -81,15 +81,12 @@ if (format === "set") {
         <a class="link" href={href}>{title}</a>
       </h3>
     </div>
-    <div class="details">
-      <div class="label">
-        {medium && <p class="medium" dir="auto">{medium}</p>}
-        <p class="number">{formatSize(size, "centimeter", tag)}</p>
-        <p class="number">
-          <time datetime={String(year)}>{yearText}</time>
-        </p>
-      </div>
-      {isOnSale && price && <Price class="price" language={language} price={price} />}
+    <div class="label">
+      {medium && <p class="medium" dir="auto">{medium}</p>}
+      <p class="number">{formatSize(size, "centimeter", tag)}</p>
+      <p class="number">
+        <time datetime={String(year)}>{yearText}</time>
+      </p>
     </div>
     {
       marks.length > 0 && (
@@ -100,6 +97,7 @@ if (format === "set") {
         </ul>
       )
     }
+    {isOnSale && price && <Price class="price" language={language} price={price} />}
     <span class="arrow" aria-hidden="true"><ChevronIcon /></span>
   </div>
 </article>
@@ -147,18 +145,20 @@ if (format === "set") {
   }
 
   /*
-   * The title across the whole card, so a long word has all its width; under it the size and the
-   * price, the marks at the foot of the card, and beside these the arrow, at the foot too: as in
-   * the mockups, the arrow takes no line of its own.
+   * The title across the whole card, so a long word has all its width, and its label under it. The
+   * marks, the price and the arrow at the foot: the cards of a row are as high as one another, so
+   * their prices stand on one level, whatever the length of their titles and labels, and the eye
+   * compares them along the row.
    */
   .text {
     display: grid;
     flex: 1;
     grid-template-areas:
       "heading heading"
-      "details arrow"
-      "marks arrow";
-    grid-template-rows: auto auto 1fr;
+      "label label"
+      "marks marks"
+      "price arrow";
+    grid-template-rows: auto auto 1fr auto;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-2) var(--space-4);
   }
@@ -201,14 +201,6 @@ if (format === "set") {
     display: flex;
     flex-direction: column;
     grid-area: heading;
-    gap: var(--space-2);
-    min-inline-size: 0;
-  }
-
-  .details {
-    display: flex;
-    flex-direction: column;
-    grid-area: details;
     gap: var(--space-2);
     min-inline-size: 0;
   }
@@ -287,7 +279,9 @@ if (format === "set") {
   .label {
     display: flex;
     flex-direction: column;
+    grid-area: label;
     gap: var(--space-1);
+    min-inline-size: 0;
     font-size: var(--font-size-small);
     color: var(--color-text-muted);
   }
@@ -309,12 +303,13 @@ if (format === "set") {
   }
 
   /*
-   * The price a step larger than the text, and the price before the discount small under it, as
-   * the mockups draw them.
+   * The price a step larger than the text, and the price before the discount small beside it, on
+   * one line: a price with a discount stands on the level of one without.
    */
-  .details :global(.price) {
-    flex-direction: column;
-    align-items: flex-start;
+  .text :global(.price) {
+    grid-area: price;
+    align-self: end;
+    min-inline-size: 0;
     font-size: var(--font-size-1);
   }
 </style>
