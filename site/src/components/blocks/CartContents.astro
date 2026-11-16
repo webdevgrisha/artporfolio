@@ -1,0 +1,168 @@
+---
+/**
+ * What the cart holds, priced now: its lines (CartLine), then what it all costs and the button
+ * that goes on with the order. The cart page and the panel show it alike, each with its own end,
+ * as in the mockups: the page sums it up in a framed box beside the lines and orders by a letter
+ * to the artist; the panel gives the total under them and leads to the page.
+ *
+ * The server draws it for the script of either (cartView), which asks for it again each time the
+ * cart or the currency changes: the prices are always read afresh, never kept in the browser.
+ */
+import CartLine from "@/components/blocks/CartLine.astro";
+import FramedButton from "@/components/ui/FramedButton.astro";
+import Price from "@/components/ui/Price.astro";
+import type { Quote } from "@/lib/api/cart";
+import type { Language } from "@/lib/i18n/languages";
+import { languageTag } from "@/lib/i18n/languageTag";
+import { t } from "@/lib/i18n/translate";
+import { withValues } from "@/lib/i18n/withValues";
+import { formatPrice } from "@/lib/text/formatPrice";
+
+interface Props {
+  /**
+   * Where the button at the end leads: the letter that orders on the page, the page from the
+   * panel. Without one, the page has no button: the artist gave no address to write to.
+   */
+  checkout: string | undefined;
+  language: Language;
+  quote: Quote;
+  view: "page" | "panel";
+}
+
+const { checkout, language, quote, view } = Astro.props;
+const totalText = withValues(t(language, "cart.totalIs"), {
+  total: formatPrice(quote.total, quote.currency, languageTag(language)),
+});
+const total = {
+  amount: quote.total,
+  currency: quote.currency,
+  discountPercent: null,
+  finalAmount: quote.total,
+  prices: {},
+};
+---
+
+<div class:list={["cart-contents", view]}>
+  <ul class="lines">
+    {quote.lines.map((line) => <CartLine currency={quote.currency} language={language} line={line} />)}
+  </ul>
+  {
+    view === "page" ? (
+      <section aria-labelledby="cart-summary" class="summary">
+        <h2 class="summary-heading" id="cart-summary">
+          {t(language, "cart.summary")}
+        </h2>
+        <div class="total" data-cart-total={totalText}>
+          <span>{t(language, "cart.total")}</span>
+          <Price class="total-price" language={language} price={total} />
+        </div>
+        <p class="shipping">{t(language, "cart.shippingNote")}</p>
+        {checkout && quote.total > 0 && (
+          <FramedButton as="a" class="checkout" href={checkout}>
+            {t(language, "cart.checkout")}
+          </FramedButton>
+        )}
+      </section>
+    ) : (
+      <div class="summary">
+        <div class="total" data-cart-total={totalText}>
+          <span>{t(language, "cart.total")}:</span>
+          <Price class="total-price" language={language} price={total} />
+        </div>
+        <p class="shipping">{t(language, "cart.shippingNote")}</p>
+        {checkout && (
+          <FramedButton as="a" class="checkout" href={checkout}>
+            {t(language, "cart.checkout")}
+          </FramedButton>
+        )}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  /* The lines lay themselves out by the room they have (CartLine). */
+  .lines {
+    padding: 0;
+    margin: 0;
+    container: cart-lines / inline-size;
+    list-style: none;
+  }
+
+  .summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .total {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5em;
+    align-items: baseline;
+  }
+
+  .shipping {
+    margin: 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  .checkout {
+    inline-size: 100%;
+  }
+
+  /*
+   * The page: the lines, then the summary in a frame under them, half as wide, as on the tablet;
+   * beside them from a laptop on, as on the desktop.
+   */
+  .page {
+    display: grid;
+    gap: var(--layout-space-8);
+    align-items: start;
+  }
+
+  .page .summary {
+    max-inline-size: 32rem;
+    padding: var(--layout-space-6);
+    border: var(--line-width) solid var(--color-line);
+  }
+
+  .summary-heading {
+    margin: 0 0 var(--space-4);
+    font-size: var(--font-size-1);
+    font-weight: inherit;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  .page .total {
+    justify-content: space-between;
+    padding-block-start: var(--space-4);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  @media (width >= 64rem) {
+    .page {
+      grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+      gap: var(--layout-space-10);
+    }
+  }
+
+  /* The panel: the total under a line after the lines, as in its mockup. */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-space-6);
+  }
+
+  .panel .summary {
+    padding-block-start: var(--layout-space-4);
+    border-block-start: var(--line-width) solid var(--color-line);
+  }
+
+  .panel .total {
+    font-size: var(--font-size-1);
+  }
+</style>

@@ -1,0 +1,94 @@
+---
+/**
+ * What the cart holds, priced now, as a piece of a page (CartContents) for the script of the cart
+ * page or of the panel (cartView): the cart lives in the browser of the visitor, so it is sent here
+ * and drawn by the same components as the rest of the site, with the texts in the language of the
+ * page. `?view=` names which of the two asks.
+ *
+ * POST, as the cart is a body: never kept by a cache (middleware). The browser calls only the
+ * server of the site, never the API.
+ */
+import { SITE_URL } from "astro:env/server";
+import { z } from "zod";
+
+import CartContents from "@/components/blocks/CartContents.astro";
+import { ApiError } from "@/lib/api/apiError";
+import { availableCurrencies } from "@/lib/api/availableCurrencies";
+import { maxCartLines, type Quote, quoteSchema } from "@/lib/api/cart";
+import { loadContactLinks } from "@/lib/api/contactLinks";
+import { workOffers } from "@/lib/api/gallery";
+import { postForJson } from "@/lib/api/postForJson";
+import { cartLetter } from "@/lib/cart/cartLetter";
+import { isLanguage } from "@/lib/i18n/languages";
+import { baseCurrency } from "@/lib/site/currency";
+import { localizedPath } from "@/lib/site/localizedPath";
+
+export const partial = true;
+
+/** The cart as its script sends it: the currency of the visitor and what they chose. */
+const bodySchema = z.object({
+  currency: z.string(),
+  lines: z
+    .array(
+      z.object({
+        workId: z.string(),
+        offer: z.enum(workOffers),
+        quantity: z.number().int().positive(),
+      }),
+    )
+    .max(maxCartLines),
+});
+
+const viewSchema = z.enum(["page", "panel"]);
+
+const { lang } = Astro.params;
+
+if (!isLanguage(lang)) {
+  return new Response(null, { status: 404 });
+}
+
+if (Astro.request.method !== "POST") {
+  return new Response(null, { headers: { Allow: "POST" }, status: 405 });
+}
+
+const language = lang;
+const view = viewSchema.safeParse(Astro.url.searchParams.get("view"));
+const body = bodySchema.safeParse(await Astro.request.json().catch(() => undefined));
+
+if (!view.success || !body.success) {
+  return new Response(null, { status: 400 });
+}
+
+// A currency the site has no rate for, as one of a region it does not sell in, is priced in the
+// one the prices are set in, as the prices of the other pages show it.
+const [currencies, links] = await Promise.all([
+  availableCurrencies(language),
+  view.data === "page" ? loadContactLinks(language) : undefined,
+]);
+const currency = currencies.includes(body.data.currency) ? body.data.currency : baseCurrency;
+
+let quote: Quote;
+
+try {
+  quote = await postForJson("cart/quote", { ...body.data, currency }, quoteSchema, { language });
+} catch (error) {
+  console.error("The cart could not be priced:", error);
+
+  return new Response(null, {
+    status: error instanceof ApiError && error.status === 400 ? 400 : 502,
+  });
+}
+
+/** The panel leads to the page; the page orders by a letter, when the artist gives an address. */
+function checkoutOf(view: "page" | "panel"): string | undefined {
+  if (view === "panel") return localizedPath(language, "/cart");
+
+  const email = links?.email ?? "";
+
+  return email === "" ? undefined : cartLetter(quote, { email, language, siteUrl: SITE_URL });
+}
+
+const checkout = checkoutOf(view.data);
+---
+
+<CartContents checkout={checkout} language={language} quote={quote} view={view.data} />

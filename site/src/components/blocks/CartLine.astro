@@ -1,0 +1,270 @@
+---
+/**
+ * A line of the cart, as in the mockups: the work in a frame, its title and what of it, the
+ * original or a print, its price, how many when it is prints, and the button that takes it out of
+ * the cart. It lays itself out by the room the list gives it: in a row on the page of the cart,
+ * the photo beside the rest in the panel, one under another on a phone (CartContents).
+ *
+ * A line that cannot be bought now says so in place of its price, and stays until the visitor
+ * takes it out: the cart never loses what they chose without telling them. One that holds fewer
+ * prints than were asked says how many are left.
+ */
+import QuantityStepper from "@/components/controls/QuantityStepper.astro";
+import CloseIcon from "@/components/ui/icons/CloseIcon.astro";
+import Picture from "@/components/ui/Picture.astro";
+import Price from "@/components/ui/Price.astro";
+import type { QuoteLine } from "@/lib/api/cart";
+import type { Language } from "@/lib/i18n/languages";
+import { t } from "@/lib/i18n/translate";
+import { withValues } from "@/lib/i18n/withValues";
+import { localizedPath } from "@/lib/site/localizedPath";
+
+interface Props {
+  /** The currency the cart is priced in. */
+  currency: string;
+  language: Language;
+  line: QuoteLine;
+}
+
+const { currency, language, line } = Astro.props;
+const { available, offer, quantity, status, unitPrice, work, workId } = line;
+const title = work?.title ?? t(language, "cart.goneWork");
+const href = work ? localizedPath(language, `/gallery/${work.slug}`) : undefined;
+const focusKey = `${workId}/${offer}`;
+---
+
+<li
+  class:list={["cart-line", { unavailable: status === "unavailable" }]}
+  data-available={available}
+  data-cart-line
+  data-offer={offer}
+  data-quantity={quantity}
+  data-work-id={workId}
+>
+  <div class="frame" style={work && `--aspect: ${work.photo.width} / ${work.photo.height}`}>
+    {
+      work && (
+        <Picture
+          alt=""
+          class="photo"
+          image={work.photo}
+          sizes="(width >= 40rem) 16rem, 100vw"
+        />
+      )
+    }
+  </div>
+  <div class="about">
+    <h3 class="title">
+      {href ? <a class="title-link" href={href}>{title}</a> : title}
+    </h3>
+    <p class="offer">({t(language, offer === "original" ? "work.original" : "work.print")})</p>
+  </div>
+  <div class="cost">
+    {
+      unitPrice ? (
+        <Price
+          language={language}
+          price={{ ...unitPrice, currency, prices: {} }}
+        />
+      ) : (
+        <p class="note">{t(language, "cart.unavailable")}</p>
+      )
+    }
+    {
+      status === "reduced" && (
+        <p class="note">{withValues(t(language, "cart.left"), { count: available })}</p>
+      )
+    }
+  </div>
+  {
+    offer === "print" && unitPrice && (
+      <div class="quantity">
+        <QuantityStepper
+          focusKey={focusKey}
+          language={language}
+          max={available}
+          quantity={quantity}
+          title={title}
+        />
+      </div>
+    )
+  }
+  <button
+    aria-label={withValues(t(language, "cart.removeWork"), { title })}
+    class="remove"
+    data-cart-remove
+    data-focus-key={`${focusKey}/remove`}
+    type="button"
+  >
+    <span class="remove-icon"><CloseIcon /></span>
+    <span class="remove-text" aria-hidden="true">{t(language, "cart.remove")}</span>
+  </button>
+</li>
+
+<style>
+  /*
+   * In the panel and on a phone: the photo in its frame, then the rest one under another, the
+   * button that takes the line out last, as words, as in the mockups of the panel.
+   */
+  .cart-line {
+    display: grid;
+    grid-template-areas:
+      "frame"
+      "about"
+      "cost"
+      "quantity"
+      "remove";
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    align-items: start;
+    padding-block: var(--layout-space-4);
+  }
+
+  /* From the width of the panel: the frame beside the rest, as in the mockup of the panel. */
+  @container cart-lines (width >= 24rem) {
+    .cart-line {
+      grid-template-areas:
+        "frame about"
+        "frame cost"
+        "frame quantity"
+        "frame remove";
+      grid-template-rows: auto auto auto 1fr;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      row-gap: var(--space-2);
+      column-gap: var(--layout-space-4);
+    }
+  }
+
+  /*
+   * As wide as the page of the cart: in a row, as in its mockup, the line under each, and the
+   * cross that takes it out at the end.
+   */
+  @container cart-lines (width >= 40rem) {
+    .cart-line {
+      /* The same columns in every line, with or without its number, so the prices line up. */
+      grid-template-areas: "frame about cost quantity remove";
+      grid-template-rows: auto;
+      grid-template-columns:
+        minmax(5rem, 10rem) minmax(0, 1.4fr) minmax(0, 1fr)
+        calc(2 * var(--min-tap-target-size) + 4ch) var(--min-tap-target-size);
+      column-gap: var(--layout-space-6);
+      align-items: center;
+      border-block-end: var(--line-width) solid var(--color-line);
+    }
+
+    .cart-line:first-child {
+      border-block-start: var(--line-width) solid var(--color-line);
+    }
+  }
+
+  /* The work on a mat in a frame, whole, as in the mockups. */
+  .frame {
+    display: grid;
+    grid-area: frame;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    padding: var(--space-3);
+    container-type: size;
+    border: var(--line-width) solid var(--color-line);
+  }
+
+  /* As large as the mat lets it be, in its own shape. */
+  .photo {
+    inline-size: min(100cqi, 100cqb * (var(--aspect)));
+    aspect-ratio: var(--aspect);
+  }
+
+  .unavailable .photo {
+    opacity: 0.4;
+  }
+
+  .about {
+    grid-area: about;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  .title,
+  .offer {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .title-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .title-link:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .title-link:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-1);
+  }
+
+  .cost {
+    grid-area: cost;
+  }
+
+  .note {
+    margin: 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  .quantity {
+    grid-area: quantity;
+  }
+
+  /* As words under the rest, as in the mockups of the panel. */
+  .remove {
+    grid-area: remove;
+    justify-self: start;
+    min-block-size: var(--min-tap-target-size);
+    padding: 0;
+    font: inherit;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  @media (hover: hover) {
+    .remove:hover {
+      color: var(--color-text);
+    }
+  }
+
+  .remove:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: calc(-1 * var(--space-1));
+  }
+
+  .remove-icon {
+    display: none;
+  }
+
+  /* A cross at the end of the row on the page of the cart. */
+  @container cart-lines (width >= 40rem) {
+    .remove {
+      display: grid;
+      place-items: center;
+      inline-size: var(--min-tap-target-size);
+      font-size: var(--font-size-1);
+      color: var(--color-text);
+    }
+
+    .remove-icon {
+      display: contents;
+    }
+
+    .remove-text {
+      display: none;
+    }
+  }
+</style>
