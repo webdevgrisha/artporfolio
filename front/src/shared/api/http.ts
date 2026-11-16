@@ -5,6 +5,22 @@ import { NetworkError } from "./networkError";
 
 type HttpOptions = Omit<RequestInit, "body" | "credentials" | "method">;
 
+/**
+ * A read waits this long for the API before it fails as a lost connection, instead of a page
+ * loading forever. A change has no limit: the server would still apply one the client gave up on,
+ * and a save sent again would then fail as a conflict.
+ */
+const readTimeoutMilliseconds = 30_000;
+
+/** The signal of a request: the caller's, and for a read also the end of its wait. */
+function requestSignal(method: string, signal: AbortSignal | null | undefined) {
+  if (method !== "GET") return signal;
+
+  const timeout = AbortSignal.timeout(readTimeoutMilliseconds);
+
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
 interface GetOptions<TSchema extends ZodType> extends HttpOptions {
   path: string;
   schema: TSchema;
@@ -197,7 +213,7 @@ class Http {
    */
   private async request(
     path: string,
-    { body, headers, ...options }: RequestOptions,
+    { body, headers, signal, ...options }: RequestOptions,
   ): Promise<Response> {
     const isFormData = body instanceof FormData;
     const requestBody = isFormData ? body : body ? JSON.stringify(body) : undefined;
@@ -216,9 +232,11 @@ class Http {
         body: requestBody,
         credentials: "include",
         headers: requestHeaders,
+        signal: requestSignal(options.method, signal),
       });
     } catch (error) {
-      // fetch rejects with a TypeError, which a bug in the code throws as well.
+      // fetch rejects with a TypeError, which a bug in the code throws as well, or with the
+      // TimeoutError of a read that waited too long.
       throw new NetworkError(error);
     }
 

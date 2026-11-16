@@ -160,6 +160,30 @@ describe("http entity tags", () => {
     expect(request?.headers.get("If-Match")).toBe("*");
   });
 
+  it("fails a read that waits too long as a lost connection", async () => {
+    const timeout = vi
+      .spyOn(AbortSignal, "timeout")
+      .mockReturnValue(AbortSignal.abort(new DOMException("Timed out", "TimeoutError")));
+    server.use(mswHttp.get("/api/items/1", () => HttpResponse.json({ name: "Холст" })));
+
+    await expect(http.get({ path: "/items/1", schema: itemSchema })).rejects.toBeInstanceOf(
+      NetworkError,
+    );
+    expect(timeout).toHaveBeenCalledWith(30_000);
+  });
+
+  it("gives a change no time limit", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    server.use(mswHttp.post("/api/items/1", () => new HttpResponse(null, { status: 204 })));
+
+    await http.postVoid({ path: "/items/1" });
+
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "/api/items/1",
+      expect.objectContaining({ signal: undefined }),
+    );
+  });
+
   it("rejects a response without the ETag it was asked for", async () => {
     server.use(mswHttp.get("/api/untagged", () => HttpResponse.json({ name: "Холст" })));
 
