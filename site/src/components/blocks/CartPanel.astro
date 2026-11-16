@@ -62,13 +62,13 @@ const titleId = `${cartPanelId}-title`;
   <div class="body" data-cart-body></div>
   <div class="empty" data-cart-empty hidden>
     <p class="empty-text">{t(language, "cart.empty")}</p>
-    <FramedButton as="a" class="wide" href={localizedPath(language, "/gallery")}>
+    <FramedButton as="a" class="action" href={localizedPath(language, "/gallery")}>
       {t(language, "cart.addWorks")}
     </FramedButton>
   </div>
   <div class="error" data-cart-error hidden>
     <p class="error-text">{t(language, "cart.error")}</p>
-    <FramedButton as="button" class="wide" data-cart-retry type="button">
+    <FramedButton as="button" class="action" data-cart-retry type="button">
       {t(language, "cart.retry")}
     </FramedButton>
   </div>
@@ -333,7 +333,13 @@ const titleId = `${cartPanelId}-title`;
     letter-spacing: var(--letter-spacing-caps);
   }
 
-  .wide {
+  /* As wide as the panel; over the whole screen, centered and as wide as on the page of the cart. */
+  .action {
     inline-size: 100%;
+  }
+
+  .cart-panel.wide .action {
+    align-self: center;
+    inline-size: min(100%, 32rem);
   }
 </style>
