@@ -28,7 +28,13 @@ if (!isLanguage(lang)) {
 const language = lang;
 ---
 
-<BaseLayout indexed={false} language={language} path="/cart" title={t(language, "cart.title")}>
+<BaseLayout
+  hero={false}
+  indexed={false}
+  language={language}
+  path="/cart"
+  title={t(language, "cart.title")}
+>
   <Container
     class="cart-page"
     data-cart-page
