@@ -3,8 +3,8 @@
  * The panel of the cart at the end of the screen, over the dimmed page, as in the mockups; the
  * whole screen on a phone. It opens from the link of the header and of the menu, and as a work
  * goes into the cart (openCartPanel): the visitor sees what they chose without leaving the page.
- * What it holds the server draws (CartContents), afresh each time it opens; an empty cart leads to
- * the gallery. Its button leads on to the page of the cart, which orders.
+ * What it holds the server draws (CartContents), afresh each time it opens; an empty cart says so
+ * in the middle of it, as in its mockup. Its button leads on to the page of the cart, which orders.
  *
  * A modal dialog the browser runs, as the menu (SiteMenu): it closes by its cross, by Escape or by
  * a click beside it, and gives the focus back to what opened it. It is cut open from its edge and
@@ -56,9 +56,6 @@ const titleId = `${cartPanelId}-title`;
   <div class="body" data-cart-body></div>
   <div class="empty" data-cart-empty hidden>
     <p class="empty-text">{t(language, "cart.empty")}</p>
-    <FramedButton as="a" class="wide" href={localizedPath(language, "/gallery")}>
-      {t(language, "cart.addWorks")}
-    </FramedButton>
   </div>
   <div class="error" data-cart-error hidden>
     <p class="error-text">{t(language, "cart.error")}</p>
@@ -198,11 +195,11 @@ const titleId = `${cartPanelId}-title`;
   @media (width >= 40rem) {
     .cart-panel {
       inline-size: clamp(26rem, 40vw, 46rem);
-      padding-inline: var(--layout-space-8) var(--page-gutter);
+      padding-inline: var(--layout-space-12) var(--page-gutter);
     }
 
     .cart-panel:dir(rtl) {
-      padding-inline: var(--page-gutter) var(--layout-space-8);
+      padding-inline: var(--page-gutter) var(--layout-space-12);
     }
   }
 
@@ -266,11 +263,22 @@ const titleId = `${cartPanelId}-title`;
     opacity: 0.6;
   }
 
-  .empty,
   .error {
     display: flex;
     flex-direction: column;
     gap: var(--layout-space-6);
+  }
+
+  /*
+   * In the middle of the panel, as in its mockup: the room under the heading, less as much at its
+   * foot, so the words stand where the eye looks.
+   */
+  .empty {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    padding-block-end: calc(var(--min-tap-target-size) + var(--layout-space-8));
+    text-align: center;
   }
 
   .empty[hidden],
