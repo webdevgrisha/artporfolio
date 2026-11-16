@@ -128,7 +128,6 @@ const total = {
   }
 
   .page .summary {
-    max-inline-size: 32rem;
     padding: var(--layout-space-6);
     border: var(--line-width) solid var(--color-line);
   }
@@ -146,6 +145,13 @@ const total = {
     padding-block-start: var(--space-4);
     text-transform: uppercase;
     letter-spacing: var(--letter-spacing-caps);
+  }
+
+  /* Under the lines, half as wide; beside them, as wide as its column, to the edge of the page. */
+  @media (width < 64rem) {
+    .page .summary {
+      max-inline-size: 32rem;
+    }
   }
 
   @media (width >= 64rem) {
