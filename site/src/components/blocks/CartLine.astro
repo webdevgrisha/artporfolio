@@ -1,9 +1,11 @@
 ---
 /**
  * A line of the cart, as in the mockups: the work in a frame, its title and under it a mark of what
- * of it, the original or a print, as a card marks a print, its price, how many when it is prints, and the button that takes it out of
- * the cart. It lays itself out by the room the list gives it: in a row on the page of the cart,
- * the photo beside the rest in the panel, one under another on a phone (CartContents).
+ * of it, the original or a print, as a card marks a print; the price of the line, of all its
+ * prints, with the price of one under it when there are more; how many when it is prints, and the
+ * button that takes it out of the cart. It lays itself out by the room the list gives it: in a row
+ * on the page of the cart, the photo beside the rest in the panel, one under another on a phone
+ * (CartContents).
  *
  * A line that cannot be bought now says so in place of its price, and stays until the visitor
  * takes it out: the cart never loses what they chose without telling them. One that holds fewer
@@ -15,10 +17,13 @@ import Mark from "@/components/ui/Mark.astro";
 import Picture from "@/components/ui/Picture.astro";
 import Price from "@/components/ui/Price.astro";
 import type { QuoteLine } from "@/lib/api/cart";
+import type { WorkPrice } from "@/lib/api/gallery";
 import type { Language } from "@/lib/i18n/languages";
+import { languageTag } from "@/lib/i18n/languageTag";
 import { t } from "@/lib/i18n/translate";
 import { withValues } from "@/lib/i18n/withValues";
 import { localizedPath } from "@/lib/site/localizedPath";
+import { formatPrice } from "@/lib/text/formatPrice";
 
 interface Props {
   /** The currency the cart is priced in. */
@@ -34,6 +39,22 @@ const { available, offer, quantity, status, unitPrice, work, workId } = line;
 const title = work?.title ?? t(language, "cart.goneWork");
 const href = work ? localizedPath(language, `/gallery/${work.slug}`) : undefined;
 const focusKey = `${workId}/${offer}`;
+const tag = languageTag(language);
+const quantityText = new Intl.NumberFormat(tag).format(quantity);
+
+/**
+ * The price of the whole line, of all its prints, before and after the discount, so the prices of
+ * the lines add up to the total; the price of one is under it when there are more.
+ */
+function linePrice({ amount, discountPercent }: NonNullable<QuoteLine["unitPrice"]>): WorkPrice {
+  return {
+    amount: amount * quantity,
+    currency,
+    discountPercent,
+    finalAmount: line.total,
+    prices: {},
+  };
+}
 ---
 
 <li
@@ -70,10 +91,14 @@ const focusKey = `${workId}/${offer}`;
   <div class="cost">
     {
       unitPrice ? (
-        <Price
-          language={language}
-          price={{ ...unitPrice, currency, prices: {} }}
-        />
+        <>
+          <Price language={language} price={linePrice(unitPrice)} />
+          {quantity > 1 && (
+            <p class="note">
+              {quantityText} × {formatPrice(unitPrice.finalAmount, currency, tag)}
+            </p>
+          )}
+        </>
       ) : (
         <p class="note">{t(language, "cart.unavailable")}</p>
       )
