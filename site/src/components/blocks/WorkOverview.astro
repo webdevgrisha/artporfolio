@@ -147,12 +147,12 @@ const isReserved = work.saleStatus === "reserved";
           <p class="status">{status}</p>
           {askSimilar && (
             <a class="closed-link" href={askSimilar.href}>
-              {askSimilar.text}
+              <span class="closed-link-text">{askSimilar.text}</span>
             </a>
           )}
           {isReserved && (
             <button class="closed-link" command="show-modal" commandfor={notifyId} type="button">
-              {t(language, "work.notify")}
+              <span class="closed-link-text">{t(language, "work.notify")}</span>
             </button>
           )}
         </div>
@@ -384,7 +384,7 @@ const isReserved = work.saleStatus === "reserved";
    */
   .closed {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-4);
     justify-items: center;
   }
 
@@ -408,24 +408,40 @@ const isReserved = work.saleStatus === "reserved";
     border: var(--line-width) solid var(--color-text);
   }
 
-  /* As quiet as the link to the wall, with room enough for a finger. */
+  /*
+   * As quiet as the link to the wall. Its words end at their baseline, on the line of the foot of
+   * the work, as in the mockup; the room a finger needs reaches up from there, over the gap under
+   * the plate, so the words stand as close under it as the gap says.
+   */
   .closed-link {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-end;
     min-block-size: var(--min-tap-target-size);
     padding: 0;
+    margin-block-start: calc(1cap - var(--min-tap-target-size));
     font: inherit;
     font-size: var(--font-size-small);
     color: var(--color-text-muted);
     text-align: center;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .closed-link-text {
+    text-box: trim-both cap alphabetic;
     text-decoration-line: underline;
     text-decoration-thickness: var(--line-width);
     text-decoration-color: transparent;
     text-underline-offset: 0.25em;
-    cursor: pointer;
-    background: none;
-    border: 0;
     transition: text-decoration-color var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+
+  /* Firefox has no `text-box`: the same room is cut by the margins. */
+  @supports not (text-box: trim-both cap alphabetic) {
+    .closed-link-text {
+      margin-block: calc(-1 * var(--text-trim));
+    }
   }
 
   .closed-link:focus-visible {
@@ -434,7 +450,7 @@ const isReserved = work.saleStatus === "reserved";
   }
 
   @media (hover: hover) {
-    .closed-link:hover {
+    .closed-link:hover .closed-link-text {
       text-decoration-color: currentColor;
     }
   }
