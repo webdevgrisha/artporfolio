@@ -88,6 +88,10 @@ export function cartView(host: HTMLElement, isShown: () => boolean = () => true)
 
     const focusKey = focusedKey();
 
+    // Into an empty cart its lines come in one after another (CartContents); from then on, a line
+    // put in comes in alike, and what is only drawn again stays still.
+    if (body.childElementCount === 0) host.dataset.cartArriving = "";
+
     // HTML of the server of the site itself, drawn by its components. Changed in place, only where
     // it differs: the list keeps where it was scrolled to, each line (by its `id`) its photo. The
     // page marks a photo once shown (`data-loaded`), which the new HTML lacks: the mark stays, or

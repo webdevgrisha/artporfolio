@@ -44,11 +44,15 @@ const total = {
 
 <div class:list={["cart-contents", view]}>
   <ul class="lines" data-cart-lines>
-    {quote.lines.map((line) => <CartLine currency={quote.currency} language={language} line={line} view={view} />)}
+    {quote.lines.map((line, index) => <CartLine currency={quote.currency} index={index} language={language} line={line} view={view} />)}
   </ul>
   {
     view === "page" ? (
-      <section aria-labelledby="cart-summary" class="summary">
+      <section
+        aria-labelledby="cart-summary"
+        class="summary"
+        style={`--item: ${quote.lines.length}`}
+      >
         <h2 class="summary-heading" id="cart-summary">
           {t(language, "cart.summary")}
         </h2>
@@ -64,7 +68,7 @@ const total = {
         )}
       </section>
     ) : (
-      <div class="summary">
+      <div class="summary" style={`--item: ${quote.lines.length}`}>
         <div class="total" data-cart-total={totalText}>
           <span>{t(language, "cart.total")}:</span>
           <Price class="total-price" language={language} price={total} />
@@ -87,6 +91,24 @@ const total = {
     margin: 0;
     container: cart-lines / inline-size;
     list-style: none;
+  }
+
+  /*
+   * Drawn into an empty cart (`data-cart-arriving`, cartView), the lines come in one after
+   * another, then what they cost, as the blocks of a page rise as it is read: so the cart unfolds
+   * rather than appears at once. A line put in later comes in alike; what is only redrawn stays.
+   */
+  :global([data-cart-arriving]) .lines > :global(li),
+  :global([data-cart-arriving]) .summary {
+    animation: cart-arrive var(--motion-duration-reveal) var(--motion-easing-reveal) backwards;
+    animation-delay: calc(var(--item, 0) * 2 * var(--motion-stagger));
+  }
+
+  @keyframes cart-arrive {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-4);
+    }
   }
 
   .summary {

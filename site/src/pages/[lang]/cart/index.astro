@@ -90,6 +90,15 @@ const language = lang;
     letter-spacing: var(--letter-spacing-caps);
   }
 
+  /*
+   * The cart comes a moment after the page, from the server: room is kept for it, so the footer
+   * stays below the screen instead of jumping down as the works come in; an empty cart keeps the
+   * open room around its words, as in its mockup.
+   */
+  .cart {
+    min-block-size: 60svh;
+  }
+
   /* Only where the focus comes back to as a line goes, not a control: it shows no ring. */
   .heading:focus {
     outline: none;
