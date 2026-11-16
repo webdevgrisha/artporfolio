@@ -31,6 +31,9 @@ const { available, offer, quantity, status, unitPrice, work, workId } = line;
 const title = work?.title ?? t(language, "cart.goneWork");
 const href = work ? localizedPath(language, `/gallery/${work.slug}`) : undefined;
 const focusKey = `${workId}/${offer}`;
+// Names the photo, so a frame drawn again with the same one is kept, its photo already shown
+// (redrawCart): the URL of a file never changes.
+const photoKey = work?.photo.sources.webp.at(-1)?.url ?? "";
 ---
 
 <li
@@ -41,7 +44,7 @@ const focusKey = `${workId}/${offer}`;
   data-quantity={quantity}
   data-work-id={workId}
 >
-  <div class="frame-cell" style={work && `--aspect: ${work.photo.width} / ${work.photo.height}`}>
+  <div class="frame-cell" data-cart-frame={photoKey} style={work && `--aspect: ${work.photo.width} / ${work.photo.height}`}>
     <div class:list={["frame", { gone: !work }]}>
       {
         work && (

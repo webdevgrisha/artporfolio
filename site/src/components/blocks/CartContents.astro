@@ -165,51 +165,37 @@ const total = {
     flex-direction: column;
   }
 
-  /* Its line shows only while works are hidden under it (below). */
+  /*
+   * The works end as far above the line of the total as they start below the letters of the
+   * heading, as in the mockup: the room between the heading and them (CartPanel), and the half of
+   * its row the heading leaves under its letters, the row as tall as the cross's tap target, the
+   * capitals (0.7em) in its middle.
+   */
+  .panel .lines {
+    padding-block-end: calc(
+      var(--layout-space-8) + (var(--min-tap-target-size) - 0.7 * var(--font-size-1)) / 2
+    );
+  }
+
+  /* Under a line, as in the mockups of the panel. */
   .panel .summary {
     padding-block-start: var(--layout-space-6);
     margin-block-start: auto;
-    border-block-start: var(--line-width) solid transparent;
+    border-block-start: var(--line-width) solid var(--color-line);
   }
 
   /*
    * On a screen tall enough (CartPanel) only the works scroll, between the heading and the total.
-   * While more of them lie under the total, a line over it says the list goes on.
    */
   @media (height >= 37.5rem) {
     .panel {
       min-block-size: 0;
-      timeline-scope: --cart-lines;
     }
 
     .panel .lines {
       min-block-size: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
-      scroll-timeline: --cart-lines block;
-    }
-
-    @supports (animation-timeline: scroll()) {
-      .panel .summary {
-        animation: more-below linear both;
-        animation-timeline: --cart-lines;
-      }
-    }
-
-    /* Firefox: marked by a script instead (markMoreBelow). */
-    .panel .lines[data-more-below] + .summary {
-      border-block-start-color: var(--color-line);
-    }
-  }
-
-  @keyframes more-below {
-    from,
-    95% {
-      border-block-start-color: var(--color-line);
-    }
-
-    to {
-      border-block-start-color: transparent;
     }
   }
 

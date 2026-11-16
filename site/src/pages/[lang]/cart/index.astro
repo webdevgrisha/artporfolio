@@ -89,10 +89,14 @@ const language = lang;
     outline: none;
   }
 
-  /* While the lines are drawn again, they stay, a little faded. */
+  /*
+   * While the lines are drawn again, they stay; faded only when the server is slow to answer, so a
+   * quick change does not blink. They come back at once.
+   */
   .cart-page[aria-busy] [data-cart-body] {
     opacity: 0.6;
-    transition: opacity var(--motion-duration-standard) var(--motion-easing-standard);
+    transition: opacity var(--motion-duration-standard) var(--motion-easing-standard)
+      var(--motion-duration-slow);
   }
 
   /* An empty cart: the words and the way to the gallery in the middle, as in the mockup. */

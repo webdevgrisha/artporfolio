@@ -72,7 +72,6 @@ const titleId = `${cartPanelId}-title`;
 <script>
   import { cartPanelOpenEvent, openCartPanel } from "@/lib/cart/cartPanel";
   import { cartView } from "@/lib/cart/cartView";
-  import { markMoreBelow } from "@/lib/cart/markMoreBelow";
   import { showCartCount } from "@/lib/cart/showCartCount";
   import { returnFocusQuietly } from "@/lib/site/returnFocusQuietly";
   import { rollUpOnClose } from "@/lib/site/rollUpOnClose";
@@ -84,7 +83,6 @@ const titleId = `${cartPanelId}-title`;
     rollUpOnClose(panel);
     returnFocusQuietly(panel);
     standInDialogControls(panel);
-    markMoreBelow(panel);
 
     // Drawn while open only: a closed panel is drawn afresh as it opens.
     const view = cartView(panel, () => panel.open);
@@ -277,16 +275,30 @@ const titleId = `${cartPanelId}-title`;
     }
   }
 
-  /* While the lines are drawn again, they stay, a little faded. */
+  /*
+   * While the lines are drawn again, they stay; faded only when the server is slow to answer, so a
+   * quick change does not blink. They come back at once.
+   */
   .cart-panel[aria-busy] .body {
     opacity: 0.6;
+    transition: opacity var(--motion-duration-standard) var(--motion-easing-standard)
+      var(--motion-duration-slow);
   }
 
+  /*
+   * An empty cart, or one that could not be read, says so in the middle of the panel, as in its
+   * mockup, its button under the words: the room under them as tall as the heading's row and the
+   * gap under it, so they stand in the middle of the whole panel, not of what the heading leaves.
+   */
   .empty,
   .error {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: var(--layout-space-6);
+    justify-content: center;
+    padding-block-end: calc(var(--min-tap-target-size) + var(--layout-space-8));
+    text-align: center;
   }
 
   .empty[hidden],
