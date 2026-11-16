@@ -53,6 +53,8 @@
   "work.process": "Proces",
   "work.ask": "Întrebați despre această lucrare",
   "work.askSubject": "Despre lucrarea „{title}”",
+  "work.askSimilar": "Întrebați despre o lucrare similară",
+  "work.askSimilarSubject": "O lucrare similară cu „{title}”",
   "work.collection": "Colecția „{title}”",
   "wall.open": "Vedeți-l pe un perete",
   "wall.title": "Pe un perete",

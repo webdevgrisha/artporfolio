@@ -53,6 +53,8 @@
   "work.process": "Proses",
   "work.ask": "Tanyakan tentang karya ini",
   "work.askSubject": "Tentang karya “{title}”",
+  "work.askSimilar": "Tanyakan tentang karya serupa",
+  "work.askSimilarSubject": "Sebuah karya yang mirip dengan “{title}”",
   "work.collection": "Koleksi “{title}”",
   "wall.open": "Lihat di dinding",
   "wall.title": "Di dinding",

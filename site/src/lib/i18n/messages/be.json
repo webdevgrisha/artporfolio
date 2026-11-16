@@ -53,6 +53,8 @@
   "work.process": "Працэс",
   "work.ask": "Спытаць пра гэтую працу",
   "work.askSubject": "Пра працу «{title}»",
+  "work.askSimilar": "Спытаць пра падобную працу",
+  "work.askSimilarSubject": "Праца, падобная да «{title}»",
   "work.collection": "Калекцыя «{title}»",
   "wall.open": "Глядзіце на сцяне",
   "wall.title": "На сцяне",

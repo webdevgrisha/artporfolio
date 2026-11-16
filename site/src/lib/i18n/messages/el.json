@@ -53,6 +53,8 @@
   "work.process": "Διαδικασία",
   "work.ask": "Ρωτήστε για αυτό το έργο",
   "work.askSubject": "Σχετικά με το έργο «{title}»",
+  "work.askSimilar": "Ρωτήστε για ένα παρόμοιο έργο",
+  "work.askSimilarSubject": "Ένα έργο παρόμοιο με το «{title}»",
   "work.collection": "Συλλογή «{title}»",
   "wall.open": "Δείτε το σε έναν τοίχο",
   "wall.title": "Σε έναν τοίχο",

@@ -53,6 +53,8 @@
   "work.process": "Folyamat",
   "work.ask": "Érdeklődjön erről a munkáról",
   "work.askSubject": "A „{title}” című műről",
+  "work.askSimilar": "Érdeklődjön hasonló munkáról",
+  "work.askSimilarSubject": "A „{title}” című műhöz hasonló alkotás",
   "work.collection": "„{title}” gyűjtemény",
   "wall.open": "Nézd meg a falon",
   "wall.title": "A falon",

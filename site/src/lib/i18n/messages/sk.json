@@ -53,6 +53,8 @@
   "work.process": "Postup",
   "work.ask": "Opýtajte sa na túto prácu",
   "work.askSubject": "O diele „{title}“",
+  "work.askSimilar": "Opýtajte sa na podobnú prácu",
+  "work.askSimilarSubject": "Dielo podobné dielu „{title}“",
   "work.collection": "Kolekcia „{title}“",
   "wall.open": "Pozrite si to na stene",
   "wall.title": "Na stene",

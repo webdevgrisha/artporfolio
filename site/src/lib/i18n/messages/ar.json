@@ -53,6 +53,8 @@
   "work.process": "العملية",
   "work.ask": "اسأل عن هذا العمل",
   "work.askSubject": "حول العمل «{title}»",
+  "work.askSimilar": "اسأل عن عمل مشابه",
+  "work.askSimilarSubject": "عمل مشابه لـ «{title}»",
   "work.collection": "المجموعة «{title}»",
   "wall.open": "شاهدها على الحائط",
   "wall.title": "على الحائط",

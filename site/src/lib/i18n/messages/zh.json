@@ -53,6 +53,8 @@
   "work.process": "流程",
   "work.ask": "咨询此作品",
   "work.askSubject": "关于作品“{title}”",
+  "work.askSimilar": "咨询类似作品",
+  "work.askSimilarSubject": "一幅与“{title}”类似的作品",
   "work.collection": "“{title}” 系列",
   "wall.open": "在墙上查看",
   "wall.title": "在墙上",

@@ -53,6 +53,8 @@
   "work.process": "Procesas",
   "work.ask": "Paklauskite apie šį darbą",
   "work.askSubject": "Apie kūrinį „{title}“",
+  "work.askSimilar": "Paklauskite apie panašų darbą",
+  "work.askSimilarSubject": "Kūrinys, panašus į „{title}“",
   "work.collection": "Kolekcija „{title}“",
   "wall.open": "Pažiūrėkite ant sienos",
   "wall.title": "Ant sienos",

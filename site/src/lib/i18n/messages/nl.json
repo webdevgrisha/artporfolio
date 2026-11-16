@@ -53,6 +53,8 @@
   "work.process": "Proces",
   "work.ask": "Vraag naar dit werk",
   "work.askSubject": "Over het werk “{title}”",
+  "work.askSimilar": "Vraag naar een soortgelijk werk",
+  "work.askSimilarSubject": "Een werk vergelijkbaar met “{title}”",
   "work.collection": "Collectie “{title}”",
   "wall.open": "Bekijk het op een muur",
   "wall.title": "Op een muur",

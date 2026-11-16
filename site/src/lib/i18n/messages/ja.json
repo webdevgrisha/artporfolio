@@ -53,6 +53,8 @@
   "work.process": "プロセス",
   "work.ask": "この作品についてお問い合わせください",
   "work.askSubject": "作品「{title}」について",
+  "work.askSimilar": "類似の作品についてお問い合わせください",
+  "work.askSimilarSubject": "「{title}」に似た作品",
   "work.collection": "コレクション「{title}」",
   "wall.open": "壁に表示された様子を見る",
   "wall.title": "壁の上",

@@ -53,6 +53,8 @@
   "work.process": "Süreç",
   "work.ask": "Bu çalışma hakkında bilgi alın",
   "work.askSubject": "“{title}” adlı eser hakkında",
+  "work.askSimilar": "Benzer bir iş hakkında bilgi alın",
+  "work.askSimilarSubject": "“{title}” adlı esere benzer bir eser",
   "work.collection": "“{title}” Koleksiyonu",
   "wall.open": "Duvarda görün",
   "wall.title": "Duvarda",

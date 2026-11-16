@@ -53,6 +53,8 @@
   "work.process": "Process",
   "work.ask": "Fråga om detta verk",
   "work.askSubject": "Om verket ”{title}”",
+  "work.askSimilar": "Fråga om ett liknande uppdrag",
+  "work.askSimilarSubject": "Ett verk som liknar ”{title}”",
   "work.collection": "Samling ”{title}”",
   "wall.open": "Se det på en vägg",
   "wall.title": "På en vägg",

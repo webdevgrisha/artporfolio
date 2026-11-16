@@ -1,7 +1,7 @@
 ---
 /**
  * The top of the page of a work, as in the mockups: the work, and beside it on a laptop, under it
- * below, its details: whether it is sold, the collection it was painted for, small over its title,
+ * below, its details: the collection it was painted for, small over its title,
  * its title, the only large text beside the work, then as
  * the label beside a work in a museum, small and quiet, its year, what it is made of and its size,
  * then its price and the way to buy it. The work speaks; its words stay out of its way, as on the
@@ -11,7 +11,9 @@
  * screen, where it can be zoomed to its brushstrokes. Without a script it opens as a file.
  *
  * Until the shop opens, a work on sale is bought by a letter: the button writes one to the artist
- * about this work, its title in the subject and its address in the text.
+ * about this work, its title in the subject and its address in the text. A work that cannot be
+ * bought says so in the place of that button, as in the mockups, on a plate filled as the button
+ * is under the pointer, yet not a button: a sold work then leads to a letter about a work like it.
  *
  * A text of the artist takes its own direction (`dir="auto"`): one not yet translated, in English
  * or Russian, reads from the left on an Arabic page.
@@ -32,6 +34,8 @@ import type { ViewerLabels } from "@/lib/site/photoViewer";
 interface Props {
   /** A letter to the artist about the work, or null when the artist gives no address. */
   ask: { href: string; text: string } | null;
+  /** For a sold work, a letter to the artist about a work like it, or null. */
+  askSimilar: { href: string; text: string } | null;
   /** The collection the work was painted for, «Collection “Winter”», or null for none. */
   collection: string | null;
   /** The name of the details, small over their line. */
@@ -42,10 +46,11 @@ interface Props {
   work: Work;
 }
 
-const { ask, collection, heading, label, language, viewer, work } = Astro.props;
+const { ask, askSimilar, collection, heading, label, language, viewer, work } = Astro.props;
 const { photo, price, title } = work;
 const { isOnSale, marks, medium, size, status, year } = label;
-// The discount stands by the price, as in the mockups; how many works it is, as a mark.
+// The discount stands by the price and the status in the place of the button, as in the mockups;
+// how many works it is, as a mark over the title.
 const formatMarks = marks.filter(({ kind }) => kind === "format");
 const wallViewId = "wall-view";
 ---
@@ -73,9 +78,8 @@ const wallViewId = "wall-view";
   <div class="details">
     <p class="heading">{heading}</p>
     {
-      (status || formatMarks.length > 0) && (
+      formatMarks.length > 0 && (
         <ul class="marks">
-          {status && <li class="mark status">{status}</li>}
           {formatMarks.map(({ text }) => (
             <li class="mark">{text}</li>
           ))}
@@ -112,6 +116,18 @@ const wallViewId = "wall-view";
                 <span class="plate-text">{ask.text}</span>
               </span>
             </FramedButton>
+          )}
+        </div>
+      )
+    }
+    {
+      status && (
+        <div class="closed">
+          <p class="status">{status}</p>
+          {askSimilar && (
+            <a class="closed-link" href={askSimilar.href}>
+              {askSimilar.text}
+            </a>
           )}
         </div>
       )
@@ -334,16 +350,72 @@ const wallViewId = "wall-view";
     border: var(--line-width) solid currentColor;
   }
 
-  /* Filled, as on its card, first in the row over the title. */
-  .mark.status {
+  /*
+   * Where the work would be bought, why it cannot be, as in the mockups: the plate across the column
+   * on a phone and a laptop, as wide as its words on a tablet, as the button; the way on in small
+   * quiet words in the middle under it.
+   */
+  .closed {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: center;
+  }
+
+  /*
+   * As large as the button it stands for, filled as the button is under the pointer, so it reads
+   * at once; nothing to press, so no pointer and no change under it.
+   */
+  .status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: stretch;
+    min-block-size: var(--min-tap-target-size);
+    padding: var(--space-1) var(--space-4);
+    margin: 0;
     color: var(--color-surface);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
     background: var(--color-text);
-    border-color: var(--color-text);
+    border: var(--line-width) solid var(--color-text);
+  }
+
+  /* As quiet as the link to the wall, with room enough for a finger. */
+  .closed-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--min-tap-target-size);
+    padding: 0;
+    font: inherit;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+    text-align: center;
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--line-width);
+    text-decoration-color: transparent;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    transition: text-decoration-color var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+
+  .closed-link:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-1);
+  }
+
+  @media (hover: hover) {
+    .closed-link:hover {
+      text-decoration-color: currentColor;
+    }
   }
 
   /* Across the column on a phone and a laptop, as wide as its words on a tablet. */
   @media (width >= 40rem) {
-    .ask {
+    .ask,
+    .closed {
       align-self: flex-start;
     }
   }
@@ -423,11 +495,13 @@ const wallViewId = "wall-view";
   }
 
   @media (width >= 75rem) {
-    .purchase {
+    .purchase,
+    .closed {
       margin-block-start: auto;
     }
 
-    .ask {
+    .ask,
+    .closed {
       align-self: stretch;
     }
   }

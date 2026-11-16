@@ -53,6 +53,8 @@
   "work.process": "Proceso",
   "work.ask": "Pregunta por este trabajo",
   "work.askSubject": "Acerca de la obra «{title}»",
+  "work.askSimilar": "Pregunta por un trabajo similar",
+  "work.askSimilarSubject": "Una obra similar a «{title}»",
   "work.collection": "Colección «{title}»",
   "wall.open": "Míralo en una pared",
   "wall.title": "En una pared",

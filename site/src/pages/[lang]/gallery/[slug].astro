@@ -84,19 +84,33 @@ const about = paragraphsOf(work.description);
 const process = paragraphsOf(work.processDescription);
 const pageUrl = new URL(localizedPath(language, path), SITE_URL).href;
 const email = links?.email ?? "";
-const ask =
-  email === ""
-    ? null
-    : {
-        href: `mailto:${email}?${new URLSearchParams({
-          subject: withValues(t(language, "work.askSubject"), { title: work.title }),
-          body: pageUrl,
-        })
-          .toString()
-          // A mail program reads «+» as itself, not as a space.
-          .replaceAll("+", "%20")}`,
-        text: t(language, "work.ask"),
-      };
+
+/**
+ * A letter to the artist about the work `title`, the subject `subjectKey` with its title, the text
+ * the address of its page; null when the artist gives no address.
+ */
+function letter(
+  title: string,
+  subjectKey: "work.askSubject" | "work.askSimilarSubject",
+  textKey: "work.ask" | "work.askSimilar",
+): { href: string; text: string } | null {
+  if (email === "") return null;
+
+  const query = new URLSearchParams({
+    subject: withValues(t(language, subjectKey), { title }),
+    body: pageUrl,
+  })
+    .toString()
+    // A mail program reads «+» as itself, not as a space.
+    .replaceAll("+", "%20");
+
+  return { href: `mailto:${email}?${query}`, text: t(language, textKey) };
+}
+
+// A work on sale is asked about; a sold one leads to a work like it, as galleries do.
+const ask = work.saleStatus === "available" ? letter(work.title, "work.askSubject", "work.ask") : null;
+const askSimilar =
+  work.saleStatus === "sold" ? letter(work.title, "work.askSimilarSubject", "work.askSimilar") : null;
 const viewer = {
   close: t(language, "viewer.close"),
   error: t(language, "viewer.error"),
@@ -137,6 +151,7 @@ const searchData = jsonLd(
     </TextLink>
     <WorkOverview
       ask={ask}
+      askSimilar={askSimilar}
       collection={collection}
       heading={t(language, "work.details")}
       label={label}
