@@ -5,43 +5,63 @@ import { lowestPrice, saleStatusOf } from "#modules/gallery/works/sale";
 import { priceFixture } from "../../../support/workSummary.js";
 
 const price = { amount: 500, currency: "USD", discountPercent: null } as const;
+const nothing = { edition: null, original: null, print: null };
 
 describe("saleStatusOf", () => {
-  it("is available while the original is for sale or a print is left", () => {
-    expect(saleStatusOf({ original: { status: "available", price }, print: null })).toBe(
+  it("is available while the original is for sale, or a copy or a print is left", () => {
+    expect(saleStatusOf({ ...nothing, original: { status: "available", price } })).toBe(
       "available",
     );
     expect(
-      saleStatusOf({ original: { status: "sold", price }, print: { quantity: 1, price } }),
+      saleStatusOf({
+        ...nothing,
+        original: { status: "sold", price },
+        print: { quantity: 1, price },
+      }),
     ).toBe("available");
-    expect(saleStatusOf({ original: null, print: { quantity: 5, price } })).toBe("available");
+    expect(saleStatusOf({ ...nothing, print: { quantity: 5, price } })).toBe("available");
+    expect(saleStatusOf({ ...nothing, edition: { copies: 30, quantity: 1, price } })).toBe(
+      "available",
+    );
   });
 
   it("tells of the original when nothing is for sale", () => {
-    expect(saleStatusOf({ original: { status: "reserved", price }, print: null })).toBe("reserved");
+    expect(saleStatusOf({ ...nothing, original: { status: "reserved", price } })).toBe("reserved");
     expect(
-      saleStatusOf({ original: { status: "sold", price: null }, print: { quantity: 0, price } }),
+      saleStatusOf({
+        ...nothing,
+        original: { status: "sold", price: null },
+        print: { quantity: 0, price },
+      }),
     ).toBe("sold");
   });
 
-  it("is sold for prints sold out without an original, and not for sale with nothing", () => {
-    expect(saleStatusOf({ original: null, print: { quantity: 0, price } })).toBe("sold");
-    expect(saleStatusOf({ original: null, print: null })).toBe("notForSale");
+  it("is sold for an edition or prints sold out without an original, and not for sale with nothing", () => {
+    expect(saleStatusOf({ ...nothing, print: { quantity: 0, price } })).toBe("sold");
+    expect(saleStatusOf({ ...nothing, edition: { copies: 30, quantity: 0, price } })).toBe("sold");
+    expect(saleStatusOf(nothing)).toBe("notForSale");
   });
 });
 
 describe("lowestPrice", () => {
-  it("is the lower of the original and the prints, after the discount", () => {
+  it("is the lowest of the original, a copy and the prints, after the discount", () => {
     expect(
       lowestPrice({
+        ...nothing,
         original: { status: "available", price: priceFixture(400, 50) },
         print: { quantity: 3, price: priceFixture(300) },
       }),
     ).toBe(200);
+    expect(
+      lowestPrice({ ...nothing, edition: { copies: 30, quantity: 3, price: priceFixture(150) } }),
+    ).toBe(150);
   });
 
   it("is null without a price shown", () => {
-    expect(lowestPrice({ original: { status: "sold", price: null }, print: null })).toBeNull();
-    expect(lowestPrice({ original: null, print: null })).toBeNull();
+    expect(lowestPrice({ ...nothing, original: { status: "sold", price: null } })).toBeNull();
+    expect(
+      lowestPrice({ ...nothing, edition: { copies: 30, quantity: 0, price: null } }),
+    ).toBeNull();
+    expect(lowestPrice(nothing)).toBeNull();
   });
 });

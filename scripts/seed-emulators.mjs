@@ -437,10 +437,8 @@ const galleryWorks = [
     size: [30, 40],
     year: 2024,
     collection: "Ночные птицы",
-    // An etching printed from one plate, priced for the whole set.
-    format: "set",
-    partCount: 30,
-    price: 1800,
+    // An etching printed once from one plate in 30 copies, each sold on its own.
+    edition: { copies: 30, quantity: 12, price: 180 },
   },
   { title: "Слонёнок", palette: "elephant", size: [30.5, 40.6], year: 2023 },
   {
@@ -916,12 +914,12 @@ async function seedGallery(api) {
       ).map((title) => paletteIds.get(title)),
       collectionId: work.collection === undefined ? null : collectionIds.get(work.collection),
       format: work.format ?? "single",
-      partCount: work.partCount ?? null,
       country: work.country ?? null,
       city: work.city ?? "",
       published: work.published ?? true,
+      // The copies of an edition are its originals: such a work has no other.
       original:
-        work.saleStatus === "notForSale"
+        work.saleStatus === "notForSale" || work.edition !== undefined
           ? null
           : {
               status: work.saleStatus ?? "available",
@@ -933,6 +931,14 @@ async function seedGallery(api) {
                       currency: "USD",
                       discountPercent: work.discountPercent ?? null,
                     },
+            },
+      edition:
+        work.edition === undefined
+          ? null
+          : {
+              copies: work.edition.copies,
+              quantity: work.edition.quantity,
+              price: { amount: work.edition.price, currency: "USD", discountPercent: null },
             },
       print:
         work.print === undefined

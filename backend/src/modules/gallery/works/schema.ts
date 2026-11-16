@@ -29,15 +29,11 @@ export const maxWorkPalettes = 5;
 /** The most process photos one work may have; raise it when the artist needs more. */
 export const maxWorkProcessPhotos = 20;
 
-/** How many works a set may have: a set of one is a single work, two or three a diptych or triptych. */
-export const minWorkSetSize = 2;
-export const maxWorkSetSize = 100;
-
 /**
- * What the work is made up of: one work, a diptych or triptych (one work of two or three panels), or
- * a set of separate works, most often prints of an original, which says how many it has.
+ * What the work is made up of: one work, or a diptych or triptych, one work of two or three panels.
+ * How many copies of it there are is not its format: an edition tells that.
  */
-export const workFormats = ["single", "diptych", "triptych", "set"] as const;
+export const workFormats = ["single", "diptych", "triptych"] as const;
 
 /** The longest name of the city a work was made in. */
 export const maxWorkCityLength = 100;
@@ -45,8 +41,8 @@ export const maxWorkCityLength = 100;
 /**
  * Whether a visitor can buy anything of the work, as the gallery filters it: something is for sale,
  * the original is reserved for a buyer who has not paid yet, all is sold, or nothing is for sale,
- * such as a work the artist keeps without prints. Not stored: it follows from the original and the
- * prints (saleStatusOf).
+ * such as a work the artist keeps without prints. Not stored: it follows from the original, the
+ * edition and the prints (saleStatusOf).
  */
 export const workSaleStatuses = ["available", "reserved", "sold", "notForSale"] as const;
 
@@ -64,6 +60,13 @@ export const workOffers = ["original", "print"] as const;
 
 /** The most prints of a work for sale at once: well above any run, low enough to catch a typo. */
 export const maxPrintQuantity = 1_000;
+
+/**
+ * How many copies an edition may have: two at least, else it is the original, and at most well
+ * above any linocut or lithograph, low enough to catch a typo.
+ */
+export const minEditionCopies = 2;
+export const maxEditionCopies = 1_000;
 
 /** The only currency a price is set in for now; the site will show other currencies converted. */
 export const workCurrencies = ["USD"] as const;
@@ -123,6 +126,22 @@ const workOriginalBodySchema = z.strictObject({
   status: z.enum(originalStatuses),
   price: workPriceBodySchema.nullable(),
 });
+
+/**
+ * The edition the work is: a linocut, a lithograph or the like, printed once in `copies` copies and
+ * never again, each of them an original. How many are left, 0 once sold out, which never exceeds
+ * the copies; and the price of each.
+ */
+const workEditionBodySchema = z
+  .strictObject({
+    copies: z.number().int().min(minEditionCopies).max(maxEditionCopies),
+    quantity: z.number().int().min(0),
+    price: workPriceBodySchema,
+  })
+  .refine(({ copies, quantity }) => quantity <= copies, {
+    message: "More copies are left than the edition has",
+    path: ["quantity"],
+  });
 
 /** The prints of the work: how many are left, 0 once sold out, and the price of each. */
 const workPrintBodySchema = z.strictObject({
@@ -195,23 +214,30 @@ export const workBodySchema = z
     /** The collection the work was painted for, or null for a work on its own. */
     collectionId: z.uuid().nullable(),
     format: z.enum(workFormats),
-    /** How many works the set has; null for any other format, which tells its count itself. */
-    partCount: z.number().int().min(minWorkSetSize).max(maxWorkSetSize).nullable(),
-    /**
-     * The original as it is sold, or null when it is not for sale. The price of a set is for all
-     * its works together.
-     */
+    /** The original as it is sold, or null when it is not for sale. */
     original: workOriginalBodySchema.nullable(),
-    /** The prints for sale, or null for a work without prints. */
+    /**
+     * The edition the work is, or null for a work of one original. A work is sold as its original
+     * or as an edition, never both: the copies of an edition are its originals.
+     */
+    edition: workEditionBodySchema.nullable(),
+    /**
+     * The prints for sale, or null for a work without prints. An edition has none: prints of it
+     * would take the worth of its copies.
+     */
     print: workPrintBodySchema.nullable(),
   })
   .refine(({ month, year }) => !isFutureMonth(year, month), {
     message: "The month cannot be in the future",
     path: ["month"],
   })
-  .refine(({ format, partCount }) => (format === "set") === (partCount !== null), {
-    message: "A set needs its count of works, and any other format none",
-    path: ["partCount"],
+  .refine(({ edition, original }) => edition === null || original === null, {
+    message: "A work is sold as its original or as an edition, not both",
+    path: ["edition"],
+  })
+  .refine(({ edition, print }) => edition === null || print === null, {
+    message: "An edition has no prints",
+    path: ["print"],
   });
 
 /** A price as stored: what the admin entered, nothing computed. */
@@ -251,11 +277,17 @@ export const storedWorkSchema = z.object({
   /** Always a saved collection: deleting a collection takes its works out of it. */
   collectionId: z.string().nullable(),
   format: z.enum(workFormats),
-  partCount: z.number().nullable(),
   original: z
     .object({
       status: z.enum(originalStatuses),
       price: storedPriceSchema.nullable(),
+    })
+    .nullable(),
+  edition: z
+    .object({
+      copies: z.number(),
+      quantity: z.number(),
+      price: storedPriceSchema,
     })
     .nullable(),
   print: z
@@ -302,6 +334,16 @@ export interface WorkPrice {
 export interface WorkOriginal {
   status: (typeof originalStatuses)[number];
   /** Null for one sold on request, and for a visitor, for one that cannot be bought now. */
+  price: WorkPrice | null;
+}
+
+/** The edition of a work as the API returns it. */
+export interface WorkEdition {
+  /** How many copies were printed, once. */
+  copies: number;
+  /** How many are left; 0 once sold out. */
+  quantity: number;
+  /** The price of each; null for a visitor once they are sold out. */
   price: WorkPrice | null;
 }
 
@@ -352,12 +394,12 @@ export interface Work {
   /** Null for a work on its own. */
   collectionId: string | null;
   format: (typeof workFormats)[number];
-  /** How many works the set has; null for any other format. */
-  partCount: number | null;
-  /** Computed from the original and the prints; not stored. */
+  /** Computed from the original, the edition and the prints; not stored. */
   saleStatus: WorkSaleStatus;
   /** Null when the original is not for sale. */
   original: WorkOriginal | null;
+  /** Null for a work of one original. */
+  edition: WorkEdition | null;
   /** Null for a work without prints. */
   print: WorkPrint | null;
   /** ISO 8601. */

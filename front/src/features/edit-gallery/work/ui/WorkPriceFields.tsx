@@ -9,9 +9,10 @@ import { FinalPrice } from "./FinalPrice";
 import { WorkCurrencyPrices } from "./WorkCurrencyPrices";
 import styles from "./WorkFields.module.css";
 
-/** The fields of one price: of the original, or of each print. */
+/** The fields of one price: of the original, of each copy of the edition, or of each print. */
 type PriceFieldNames =
   | { price: "originalPrice"; discount: "originalDiscount" }
+  | { price: "editionPrice"; discount: "editionDiscount" }
   | { price: "printPrice"; discount: "printDiscount" };
 
 interface WorkPriceFieldsProps {

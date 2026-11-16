@@ -2,14 +2,20 @@ import type { StoredWork, WorkSaleStatus, WorkSummary } from "#modules/gallery/w
 
 /**
  * Whether a visitor can buy anything of the work, as the gallery filters it: something is for sale
- * while the original is, or a print is left; else the original tells, reserved or sold; prints sold
- * out without an original for sale are sold too; and nothing offered is not for sale.
+ * while the original is, or a copy of the edition or a print is left; else the original tells,
+ * reserved or sold; an edition or prints sold out without an original for sale are sold too; and
+ * nothing offered is not for sale.
  */
 export function saleStatusOf({
+  edition,
   original,
   print,
-}: Pick<StoredWork, "original" | "print">): WorkSaleStatus {
-  if (original?.status === "available" || (print !== null && print.quantity > 0)) {
+}: Pick<StoredWork, "edition" | "original" | "print">): WorkSaleStatus {
+  if (
+    original?.status === "available" ||
+    (edition !== null && edition.quantity > 0) ||
+    (print !== null && print.quantity > 0)
+  ) {
     return "available";
   }
 
@@ -17,21 +23,24 @@ export function saleStatusOf({
     return original.status;
   }
 
-  return print === null ? "notForSale" : "sold";
+  return edition === null && print === null ? "notForSale" : "sold";
 }
 
 /**
- * The lowest price of the work after its discount, in dollars, of the original and the prints, or
- * null when it has none. The work must be as the reader sees it (shownTo): a price hidden from a
- * visitor, such as of a sold original, must not show through.
+ * The lowest price of the work after its discount, in dollars, of the original, a copy of the
+ * edition and the prints, or null when it has none. The work must be as the reader sees it
+ * (shownTo): a price hidden from a visitor, such as of a sold original, must not show through.
  */
 export function lowestPrice({
+  edition,
   original,
   print,
-}: Pick<WorkSummary, "original" | "print">): number | null {
-  const amounts = [original?.price?.finalAmount, print?.price?.finalAmount].filter(
-    (amount) => amount !== undefined,
-  );
+}: Pick<WorkSummary, "edition" | "original" | "print">): number | null {
+  const amounts = [
+    original?.price?.finalAmount,
+    edition?.price?.finalAmount,
+    print?.price?.finalAmount,
+  ].filter((amount) => amount !== undefined);
 
   return amounts.length === 0 ? null : Math.min(...amounts);
 }

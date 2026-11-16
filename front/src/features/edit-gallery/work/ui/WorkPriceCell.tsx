@@ -1,4 +1,4 @@
-import type { WorkOriginal, WorkPrint } from "@/entities/gallery";
+import type { WorkEdition, WorkOriginal, WorkPrint } from "@/entities/gallery";
 
 import { formatPrice } from "../model/formatPrice";
 import { NoValue } from "./NoValue";
@@ -6,15 +6,17 @@ import styles from "./WorksList.module.css";
 
 interface WorkPriceCellProps {
   original: WorkOriginal | null;
+  edition: WorkEdition | null;
   print: WorkPrint | null;
 }
 
 /**
- * The price a visitor pays for the original, with the discount under it, muted; then, muted, the
- * price of a print and how many are left.
+ * The price a visitor pays for the original, or for a copy of the edition, with the discount under
+ * it, muted; then, muted, how many copies the edition has and are left, or the price of a print and
+ * how many are left.
  */
-export function WorkPriceCell({ original, print }: WorkPriceCellProps) {
-  const price = original?.price ?? null;
+export function WorkPriceCell({ edition, original, print }: WorkPriceCellProps) {
+  const price = edition?.price ?? original?.price ?? null;
 
   return (
     <>
@@ -29,6 +31,11 @@ export function WorkPriceCell({ original, print }: WorkPriceCellProps) {
             </div>
           )}
         </>
+      )}
+      {edition === null ? null : (
+        <div className={styles.muted}>
+          Тираж {edition.copies}, осталось {edition.quantity}
+        </div>
       )}
       {print === null ? null : (
         <div className={styles.muted}>

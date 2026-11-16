@@ -48,7 +48,7 @@ const work = {
   paletteIds: [otherId],
   collectionId: otherId,
   format: "single",
-  partCount: null,
+  edition: null,
   saleStatus: "sold",
   original: {
     status: "sold",
@@ -105,7 +105,7 @@ const body = {
   paletteIds: [otherId],
   collectionId: otherId,
   format: "single",
-  partCount: null,
+  edition: null,
   original: { status: "sold", price: { amount: 500, currency: "USD", discountPercent: 10 } },
   print: null,
   size: { height: 70, width: 50 },

@@ -35,10 +35,10 @@ export interface GalleryWorkBody {
   /** The collection the work was painted for, or null for a work on its own. */
   collectionId: string | null;
   format: WorkFormat;
-  /** How many works the set has; null for any other format. */
-  partCount: number | null;
   /** The original as it is sold, or null when it is not for sale. */
   original: { status: OriginalStatus; price: WorkPriceBody | null } | null;
-  /** The prints for sale, or null for a work without prints. */
+  /** The edition the work is, or null; never with an original or prints. */
+  edition: { copies: number; quantity: number; price: WorkPriceBody } | null;
+  /** The prints for sale, or null for a work without prints; an edition has none. */
   print: { quantity: number; price: WorkPriceBody } | null;
 }

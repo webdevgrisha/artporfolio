@@ -15,7 +15,7 @@ export function workSummaryFixture(changes: Partial<WorkSummary> = {}): WorkSumm
     materialIds: [],
     month: 1,
     paletteIds: [],
-    partCount: null,
+    edition: null,
     photo: { ...apiImage("work.png"), alt: "" },
     original: { price: null, status: "available" },
     print: null,

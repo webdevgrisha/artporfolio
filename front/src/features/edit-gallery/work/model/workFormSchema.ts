@@ -7,18 +7,19 @@ import {
   maxWorkPalettes,
   maxWorkProcessPhotos,
   maxWorkSections,
+  originalStatuses,
   workFormats,
 } from "@/entities/gallery";
 import { photoFieldsShape, refinePhoto } from "@/shared/lib/photoForm";
 import { photoListRowsSchema } from "@/shared/lib/photoListForm";
 import { yearSchema } from "../../model/yearField";
 import {
+  refineEdition,
   refineMonth,
   refineOriginalPrice,
-  refinePartCount,
   refinePrint,
 } from "./workFormRefinements";
-import { originalFormStatuses } from "./workOriginalStatus";
+import { workSaleKinds } from "./workSaleKind";
 import { sideSchema } from "./workSide";
 
 // Mirror the server rules in backend/src/modules/gallery/works/schema.ts.
@@ -92,15 +93,23 @@ export const workFormSchema = z
     /** The id of the collection; empty for a work on its own. */
     collectionId: z.string(),
     format: z.enum(workFormats),
-    /** The count of works of a set, as typed; empty for a new work. */
-    partCount: z.string(),
-    /** How the original is sold, or not for sale, which saves none. */
-    originalStatus: z.enum(originalFormStatuses),
+    /** Whether the work is sold, as its original or as an edition. */
+    saleKind: z.enum(workSaleKinds),
+    /** How the original is sold; kept, unsaved, while the work is not sold as an original. */
+    originalStatus: z.enum(originalStatuses),
     /** The price of the original in whole dollars, as typed; empty for one sold on request. */
     originalPrice: z.string(),
     /** The percent taken off the price of the original, as typed; empty for none. */
     originalDiscount: z.string(),
-    /** Whether prints of the work on a sheet are sold. */
+    /** How many copies the edition has, as typed. */
+    editionCopies: z.string(),
+    /** How many copies of the edition are left, as typed; 0 once sold out. */
+    editionQuantity: z.string(),
+    /** The price of each copy in whole dollars, as typed. */
+    editionPrice: z.string(),
+    /** The percent taken off the price of a copy, as typed; empty for none. */
+    editionDiscount: z.string(),
+    /** Whether prints of the work on a sheet are sold; an edition has none. */
     hasPrint: z.boolean(),
     /** How many prints are left, as typed; 0 once sold out. */
     printQuantity: z.string(),
@@ -112,8 +121,8 @@ export const workFormSchema = z
   // A work is shown by its photo, so it cannot be removed, only replaced.
   .superRefine(refinePhoto)
   .superRefine(refineMonth)
-  .superRefine(refinePartCount)
   .superRefine(refineOriginalPrice)
+  .superRefine(refineEdition)
   .superRefine(refinePrint);
 
 export type WorkFormValues = z.infer<typeof workFormSchema>;

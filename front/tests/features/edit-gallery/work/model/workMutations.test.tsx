@@ -68,9 +68,9 @@ function apiWork(title: string): GalleryWork {
     published: true,
     collectionId: null,
     format: "single",
-    partCount: null,
     saleStatus: "available",
     original: { status: "available", price: null },
+    edition: null,
     print: null,
     size: { height: 27.9, width: 21.6 },
     title,
@@ -139,8 +139,8 @@ describe("useCreateWork", () => {
           published: true,
           collectionId: null,
           format: "single",
-          partCount: null,
           original: { status: "available", price: null },
+          edition: null,
           print: null,
           size: { height: 27.9, width: 21.6 },
           title: "Стрекоза",
@@ -182,7 +182,7 @@ describe("useSaveWork", () => {
     ]);
   });
 
-  it("sends a set with its count of works as a number", async () => {
+  it("sends an edition with its counts as numbers, and no original or prints", async () => {
     const puts = handlePuts(() =>
       HttpResponse.json(apiWork("Стрекоза"), { headers: { ETag: savedEtag } }),
     );
@@ -190,12 +190,29 @@ describe("useSaveWork", () => {
 
     await saveWork.mutateAsync({
       etag: '"read"',
-      values: { ...values(), format: "set", partCount: "12" },
+      values: {
+        ...values(),
+        saleKind: "edition",
+        editionCopies: "30",
+        editionQuantity: " 12 ",
+        editionPrice: "180",
+        hasPrint: true,
+        printQuantity: "20",
+        printPrice: "40",
+      },
     });
 
     expect(puts).toEqual([
       expect.objectContaining({
-        body: expect.objectContaining({ format: "set", partCount: 12 }),
+        body: expect.objectContaining({
+          original: null,
+          edition: {
+            copies: 30,
+            quantity: 12,
+            price: { amount: 180, currency: "USD", discountPercent: null },
+          },
+          print: null,
+        }),
       }),
     ]);
   });

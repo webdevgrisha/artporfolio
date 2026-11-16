@@ -172,7 +172,7 @@ function storedWork(year: number, month: number, collectionId: string | null) {
     country: null,
     city: "",
     format: "single",
-    partCount: null,
+    edition: null,
     original: { status: "available", price: null },
     print: null,
     photo: storedCover("work"),

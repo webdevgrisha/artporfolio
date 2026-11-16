@@ -226,7 +226,7 @@ function storedWork(id: string, title: string, year: number, month: number, crea
     country: null,
     city: "",
     format: "single",
-    partCount: null,
+    edition: null,
     original: { status: "available", price: null },
     print: null,
     collectionId: null,
@@ -266,7 +266,7 @@ const body: WorkBody = {
   paletteIds: [brightId],
   collectionId: null,
   format: "single",
-  partCount: null,
+  edition: null,
   original: { status: "available", price: null },
   print: null,
   size: { width: 21.6, height: 27.9 },
@@ -447,6 +447,23 @@ describe("the price of what a visitor cannot buy", () => {
       expect((await getWorkBySlug("slon", "visitor", "de")).data.original?.price).toBeNull();
     },
   );
+
+  it("is kept from a visitor for an edition sold out, and shown while copies are left", async () => {
+    const work = storedWork(elephantId, "Слон", 2023, 5);
+    const edition = { copies: 30, quantity: 0, price };
+
+    works.set(elephantId, { ...work, original: null, edition });
+    expect((await getWork(elephantId, "visitor")).data.edition).toEqual({
+      copies: 30,
+      quantity: 0,
+      price: null,
+    });
+
+    works.set(elephantId, { ...work, original: null, edition: { ...edition, quantity: 3 } });
+    expect((await getWork(elephantId, "visitor")).data.edition?.price).toMatchObject({
+      amount: 500,
+    });
+  });
 
   it("is kept from a visitor for prints sold out, and shown while some are left", async () => {
     const work = storedWork(elephantId, "Слон", 2023, 5);
@@ -746,12 +763,25 @@ describe("the collection of a work", () => {
   });
 });
 
-describe("the format of a work", () => {
-  it("saves a set with its count of works", async () => {
-    const { data } = await createWork(newId, { ...body, format: "set", partCount: 12 });
+describe("the edition of a work", () => {
+  it("saves the copies printed and those left, and the work is on sale while some are", async () => {
+    const price = { amount: 120, currency: "USD", discountPercent: null } as const;
+    const edition = { copies: 30, quantity: 12, price };
+    const { data } = await createWork(newId, { ...body, original: null, edition });
 
-    expect(data).toMatchObject({ format: "set", partCount: 12 });
-    expect(works.get(newId)).toMatchObject({ format: "set", partCount: 12 });
+    expect(data).toMatchObject({
+      edition: { copies: 30, quantity: 12, price: { amount: 120, finalAmount: 120 } },
+      saleStatus: "available",
+    });
+    expect(works.get(newId)).toMatchObject({ edition });
+  });
+
+  it("is sold once no copy is left", async () => {
+    const price = { amount: 120, currency: "USD", discountPercent: null } as const;
+    const edition = { copies: 30, quantity: 0, price };
+    const { data } = await createWork(newId, { ...body, original: null, edition });
+
+    expect(data.saleStatus).toBe("sold");
   });
 });
 

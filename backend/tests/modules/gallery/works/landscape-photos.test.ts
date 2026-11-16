@@ -56,7 +56,7 @@ function storedWork(
     materialIds: [],
     month,
     paletteIds: [],
-    partCount: null,
+    edition: null,
     slug: id,
     photo: {
       alt: `Работа ${id}`,

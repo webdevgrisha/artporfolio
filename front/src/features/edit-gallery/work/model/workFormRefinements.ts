@@ -1,14 +1,9 @@
 import type { z } from "zod";
 
-import {
-  maxPrintQuantity,
-  maxWorkSetSize,
-  minWorkSetSize,
-  type WorkFormat,
-} from "@/entities/gallery";
+import { maxEditionCopies, maxPrintQuantity, minEditionCopies } from "@/entities/gallery";
 
-import type { OriginalFormStatus } from "./workOriginalStatus";
 import { discountError, priceError } from "./workPriceInput";
+import type { WorkSaleKind } from "./workSaleKind";
 
 /** Whether the month has not come yet; read when the form is checked. */
 function isFutureMonth(year: number, month: number): boolean {
@@ -30,8 +25,8 @@ export function refineMonth(
   }
 }
 
-/** What is wrong with the count of works of a set as typed, or null when it is a valid count. */
-function partCountError(text: string): string | null {
+/** What is wrong with a count as typed, or null when it is a whole number from `min` to `max`. */
+function countError(text: string, min: number, max: number): string | null {
   if (text === "") {
     return "Введите количество";
   }
@@ -42,28 +37,15 @@ function partCountError(text: string): string | null {
 
   const count = Number(text);
 
-  return count < minWorkSetSize || count > maxWorkSetSize
-    ? `От ${String(minWorkSetSize)} до ${String(maxWorkSetSize)}`
-    : null;
-}
-
-/**
- * Checks the count of works of a set, which only a set has: while another format is chosen, the
- * field is hidden and its text is kept but not checked.
- */
-export function refinePartCount(
-  { format, partCount }: { format: WorkFormat; partCount: string },
-  context: z.RefinementCtx,
-): void {
-  const message = format === "set" ? partCountError(partCount.trim()) : null;
-
-  if (message !== null) {
-    context.addIssue({ code: "custom", message, path: ["partCount"] });
+  if (count < min) {
+    return `Не меньше ${min.toLocaleString("ru")}`;
   }
+
+  return count > max ? `Не больше ${max.toLocaleString("ru")}` : null;
 }
 
-type PriceField = "originalPrice" | "printPrice";
-type DiscountField = "originalDiscount" | "printDiscount";
+type PriceField = "originalPrice" | "editionPrice" | "printPrice";
+type DiscountField = "originalDiscount" | "editionDiscount" | "printDiscount";
 
 /** Adds the errors of a price and its discount as typed, under their fields. */
 function addPriceIssues(
@@ -85,17 +67,17 @@ function addPriceIssues(
 
 /**
  * Checks the price of the original and its discount, which may both be empty: an original may be
- * sold on request. An original not for sale hides them, keeping their text unchecked.
+ * sold on request. A work not sold as an original hides them, keeping their text unchecked.
  */
 export function refineOriginalPrice(
   {
     originalDiscount,
     originalPrice,
-    originalStatus,
-  }: { originalDiscount: string; originalPrice: string; originalStatus: OriginalFormStatus },
+    saleKind,
+  }: { originalDiscount: string; originalPrice: string; saleKind: WorkSaleKind },
   context: z.RefinementCtx,
 ): void {
-  if (originalStatus !== "notForSale") {
+  if (saleKind === "original") {
     addPriceIssues(
       context,
       [originalPrice, "originalPrice"],
@@ -104,24 +86,60 @@ export function refineOriginalPrice(
   }
 }
 
-/** What is wrong with how many prints are left as typed, or null when it is a valid count. */
-function printQuantityError(text: string): string | null {
-  if (text === "") {
-    return "Введите количество";
+/** Adds the error of a price that must be typed, as of a copy or a print, which goes into the cart. */
+function addRequiredPriceIssue(context: z.RefinementCtx, price: string, field: PriceField): void {
+  if (price.trim() === "") {
+    context.addIssue({ code: "custom", message: "Введите цену", path: [field] });
+  }
+}
+
+/**
+ * Checks the edition: how many copies it has, how many are left, never more, and the price of each,
+ * which a copy always has. A work not sold as an edition hides the fields, keeping their text
+ * unchecked.
+ */
+export function refineEdition(
+  {
+    editionCopies,
+    editionDiscount,
+    editionPrice,
+    editionQuantity,
+    saleKind,
+  }: {
+    editionCopies: string;
+    editionDiscount: string;
+    editionPrice: string;
+    editionQuantity: string;
+    saleKind: WorkSaleKind;
+  },
+  context: z.RefinementCtx,
+): void {
+  if (saleKind !== "edition") {
+    return;
   }
 
-  if (!/^\d+$/.test(text)) {
-    return "Введите целое число";
+  const copiesMessage = countError(editionCopies.trim(), minEditionCopies, maxEditionCopies);
+
+  if (copiesMessage !== null) {
+    context.addIssue({ code: "custom", message: copiesMessage, path: ["editionCopies"] });
   }
 
-  return Number(text) > maxPrintQuantity
-    ? `Не больше ${maxPrintQuantity.toLocaleString("ru")}`
-    : null;
+  // While the copies are wrong, the copies left are only checked as a count of their own.
+  const copies = copiesMessage === null ? Number(editionCopies.trim()) : maxEditionCopies;
+  const quantityMessage = countError(editionQuantity.trim(), 0, copies);
+
+  if (quantityMessage !== null) {
+    context.addIssue({ code: "custom", message: quantityMessage, path: ["editionQuantity"] });
+  }
+
+  addRequiredPriceIssue(context, editionPrice, "editionPrice");
+  addPriceIssues(context, [editionPrice, "editionPrice"], [editionDiscount, "editionDiscount"]);
 }
 
 /**
  * Checks the prints: how many are left, and their price, which a print always has, as it goes into
- * the cart. Without prints the fields are hidden, keeping their text unchecked.
+ * the cart. Without prints, or for an edition, which has none, the fields are hidden, keeping their
+ * text unchecked.
  */
 export function refinePrint(
   {
@@ -129,22 +147,26 @@ export function refinePrint(
     printDiscount,
     printPrice,
     printQuantity,
-  }: { hasPrint: boolean; printDiscount: string; printPrice: string; printQuantity: string },
+    saleKind,
+  }: {
+    hasPrint: boolean;
+    printDiscount: string;
+    printPrice: string;
+    printQuantity: string;
+    saleKind: WorkSaleKind;
+  },
   context: z.RefinementCtx,
 ): void {
-  if (!hasPrint) {
+  if (!hasPrint || saleKind === "edition") {
     return;
   }
 
-  const quantityMessage = printQuantityError(printQuantity.trim());
+  const quantityMessage = countError(printQuantity.trim(), 0, maxPrintQuantity);
 
   if (quantityMessage !== null) {
     context.addIssue({ code: "custom", message: quantityMessage, path: ["printQuantity"] });
   }
 
-  if (printPrice.trim() === "") {
-    context.addIssue({ code: "custom", message: "Введите цену", path: ["printPrice"] });
-  }
-
+  addRequiredPriceIssue(context, printPrice, "printPrice");
   addPriceIssues(context, [printPrice, "printPrice"], [printDiscount, "printDiscount"]);
 }

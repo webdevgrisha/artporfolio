@@ -20,15 +20,11 @@ export const maxWorkPalettes = 5;
 /** The most process photos one work may have. */
 export const maxWorkProcessPhotos = 20;
 
-/** How many works a set may have; two or three are a diptych or a triptych. */
-export const minWorkSetSize = 2;
-export const maxWorkSetSize = 100;
-
 /**
- * What the work is made up of: one work, a diptych or triptych (one work of two or three panels), or
- * a set of separate works, most often prints of an original, which says how many it has.
+ * What the work is made up of: one work, or a diptych or triptych, one work of two or three panels.
+ * How many copies of it there are is not its format: an edition tells that.
  */
-export const workFormats = ["single", "diptych", "triptych", "set"] as const;
+export const workFormats = ["single", "diptych", "triptych"] as const;
 
 export type WorkFormat = (typeof workFormats)[number];
 
@@ -38,7 +34,7 @@ export const maxWorkCityLength = 100;
 /**
  * Whether a visitor can buy anything of the work: something is for sale, the original is reserved
  * for a buyer who has not paid yet, all is sold, or nothing is for sale. The server computes it from
- * the original and the prints.
+ * the original, the edition and the prints.
  */
 export const workSaleStatuses = ["available", "reserved", "sold", "notForSale"] as const;
 
@@ -54,6 +50,10 @@ export type OriginalStatus = (typeof originalStatuses)[number];
 
 /** The most prints of a work for sale at once. */
 export const maxPrintQuantity = 1_000;
+
+/** How many copies an edition may have: two at least, else it is the original. */
+export const minEditionCopies = 2;
+export const maxEditionCopies = 1_000;
 
 /** The only currency a price is set in for now. */
 export const workCurrencies = ["USD"] as const;
@@ -87,6 +87,19 @@ const workOriginalSchema = z.object({
 });
 
 export type WorkOriginal = z.infer<typeof workOriginalSchema>;
+
+/**
+ * The edition the work is, a linocut or a lithograph printed once in so many copies, each an
+ * original: how many were printed, how many are left, and the price of each.
+ */
+const workEditionSchema = z.object({
+  copies: z.number(),
+  /** 0 once sold out. */
+  quantity: z.number(),
+  price: workPriceSchema,
+});
+
+export type WorkEdition = z.infer<typeof workEditionSchema>;
 
 /** The prints of a work on a sheet: how many are left, and the price of each. */
 const workPrintSchema = z.object({
@@ -140,12 +153,12 @@ export const galleryWorkSchema = z.object({
   /** The id of the collection the work was painted for, or null for a work on its own. */
   collectionId: z.string().nullable(),
   format: z.enum(workFormats),
-  /** How many works the set has; null for any other format. */
-  partCount: z.number().nullable(),
-  /** Computed by the server from the original and the prints. */
+  /** Computed by the server from the original, the edition and the prints. */
   saleStatus: z.enum(workSaleStatuses),
-  /** Null when the original is not for sale. The price of a set is for all its works together. */
+  /** Null when the original is not for sale. */
   original: workOriginalSchema.nullable(),
+  /** Null for a work of one original; a work has an original or an edition, never both. */
+  edition: workEditionSchema.nullable(),
   /** Null for a work without prints. */
   print: workPrintSchema.nullable(),
   /** When the work was created, ISO 8601. */

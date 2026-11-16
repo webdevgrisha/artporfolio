@@ -67,7 +67,7 @@ function storedWork(published: boolean) {
     month: 1,
     original: { price, status: "available" },
     paletteIds: [],
-    partCount: null,
+    edition: null,
     photo: {
       alt: "Слон на закате",
       fileName: "slon.png",

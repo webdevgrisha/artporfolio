@@ -119,7 +119,11 @@ export function worksColumns({
       sortFn: "basic",
       sortUndefined: "last",
       cell: ({ row: { original } }) => (
-        <WorkPriceCell original={original.item.original} print={original.item.print} />
+        <WorkPriceCell
+          original={original.item.original}
+          edition={original.item.edition}
+          print={original.item.print}
+        />
       ),
     },
     {
