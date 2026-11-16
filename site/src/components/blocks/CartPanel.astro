@@ -4,7 +4,8 @@
  * whole screen on a phone. It opens from the link of the header and of the menu, and as a work
  * goes into the cart (openCartPanel): the visitor sees what they chose without leaving the page.
  * What it holds the server draws (CartContents), afresh each time it opens; an empty cart says so
- * in the middle of it, as in its mockup. Its button leads on to the page of the cart, which orders.
+ * in the middle of it, as in its mockup, and leads to the gallery, as the empty page of the cart
+ * does. Its button leads on to the page of the cart, which orders.
  *
  * A modal dialog the browser runs, as the menu (SiteMenu): it closes by its cross, by Escape or by
  * a click beside it, and gives the focus back to what opened it. It is cut open from its edge and
@@ -56,6 +57,9 @@ const titleId = `${cartPanelId}-title`;
   <div class="body" data-cart-body></div>
   <div class="empty" data-cart-empty hidden>
     <p class="empty-text">{t(language, "cart.empty")}</p>
+    <FramedButton as="a" class="empty-link" href={localizedPath(language, "/gallery")}>
+      {t(language, "cart.addWorks")}
+    </FramedButton>
   </div>
   <div class="error" data-cart-error hidden>
     <p class="error-text">{t(language, "cart.error")}</p>
@@ -287,9 +291,12 @@ const titleId = `${cartPanelId}-title`;
    * foot, so the words stand where the eye looks.
    */
   .empty {
-    display: grid;
+    display: flex;
     flex: 1;
-    place-items: center;
+    flex-direction: column;
+    gap: var(--layout-space-8);
+    align-items: center;
+    justify-content: center;
     padding-block-end: calc(var(--min-tap-target-size) + var(--layout-space-8));
     text-align: center;
   }
@@ -308,6 +315,10 @@ const titleId = `${cartPanelId}-title`;
     color: var(--color-text-muted);
     text-transform: uppercase;
     letter-spacing: var(--letter-spacing-caps);
+  }
+
+  .empty-link {
+    min-inline-size: min(100%, 16rem);
   }
 
   .wide {
