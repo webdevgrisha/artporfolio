@@ -133,6 +133,42 @@ const focusKey = `${workId}/${offer}`;
       row-gap: var(--space-2);
       column-gap: var(--layout-space-4);
     }
+
+    /*
+     * The words stand on the lines of the frame, as in the mockup: the capitals of the title at its
+     * top, «Remove» on its foot. The frame grows with them when they need more room than it has.
+     */
+    .frame {
+      align-self: stretch;
+    }
+
+    .about {
+      text-box: trim-start cap alphabetic;
+    }
+
+    /* The room a finger needs reaches up from its words. */
+    .remove {
+      display: flex;
+      align-items: end;
+      align-self: end;
+    }
+
+    .remove-text {
+      text-box: trim-end cap alphabetic;
+    }
+  }
+
+  /* Firefox has no `text-box`: the same room is cut by the margins. */
+  @supports not (text-box: trim-both cap alphabetic) {
+    @container cart-lines (width >= 24rem) {
+      .about {
+        margin-block-start: calc(-1 * var(--text-trim));
+      }
+
+      .remove-text {
+        margin-block-end: calc(-1 * var(--text-trim));
+      }
+    }
   }
 
   /*
@@ -155,6 +191,12 @@ const focusKey = `${workId}/${offer}`;
     .cart-line:first-child {
       border-block-start: var(--line-width) solid var(--color-line);
     }
+
+    /* In the row everything stands in its middle, as in the mockup of the page. */
+    .frame,
+    .remove {
+      align-self: center;
+    }
   }
 
   /* The work on a mat in a frame, whole, as in the mockups. */
@@ -162,6 +204,8 @@ const focusKey = `${workId}/${offer}`;
     display: grid;
     grid-area: frame;
     place-items: center;
+    /* The width of its column: an item with its own shape is not stretched to it by default. */
+    justify-self: stretch;
     aspect-ratio: 4 / 3;
     padding: var(--space-3);
     container-type: size;
