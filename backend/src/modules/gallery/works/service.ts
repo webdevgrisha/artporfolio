@@ -14,7 +14,6 @@ import type {
   StoredWork,
   Work,
   WorkBody,
-  WorkSummary,
   WorksResponse,
   WorkUsage,
 } from "#modules/gallery/works/schema";

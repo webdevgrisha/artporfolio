@@ -403,7 +403,15 @@ const galleryWorks = [
     price: 1500,
     discountPercent: 20,
   },
-  { title: "Стрекоза", palette: "dragonfly", size: [21.6, 27.9], year: 2025, collection: "У воды" },
+  // A sketch sold as prints on a sheet as well.
+  {
+    title: "Стрекоза",
+    palette: "dragonfly",
+    size: [21.6, 27.9],
+    year: 2025,
+    collection: "У воды",
+    print: { quantity: 20, price: 60 },
+  },
   {
     title: "Лев",
     palette: "lion",
@@ -412,6 +420,8 @@ const galleryWorks = [
     collection: "Саванна",
     price: 800,
     saleStatus: "sold",
+    // The original is sold, prints are left.
+    print: { quantity: 10, price: 90 },
   },
   {
     title: "Лягушка на листе",
@@ -458,6 +468,8 @@ const galleryWorks = [
     year: 2021,
     format: "triptych",
     saleStatus: "notForSale",
+    // The artist keeps the original and sells prints.
+    print: { quantity: 5, price: 120 },
   },
   {
     title: "Ночная сова",
@@ -516,7 +528,15 @@ const galleryWorks = [
     format: "diptych",
     price: 3600,
   },
-  { title: "Роса", palette: "dragonfly", size: [21, 29.7], year: 2020, price: 300 },
+  // Prints sold out.
+  {
+    title: "Роса",
+    palette: "dragonfly",
+    size: [21, 29.7],
+    year: 2020,
+    price: 300,
+    print: { quantity: 0, price: 40 },
+  },
   { title: "Закат над саванной", palette: "lion", size: [80, 50], year: 2020, price: 1700 },
   // A draft the site does not show yet.
   { title: "Болото", palette: "frog", size: [80, 60], year: 2019, price: 950, published: false },
@@ -904,11 +924,27 @@ async function seedGallery(api) {
       country: work.country ?? null,
       city: work.city ?? "",
       published: work.published ?? true,
-      saleStatus: work.saleStatus ?? "available",
-      price:
-        work.price === undefined
+      original:
+        work.saleStatus === "notForSale"
           ? null
-          : { amount: work.price, currency: "USD", discountPercent: work.discountPercent ?? null },
+          : {
+              status: work.saleStatus ?? "available",
+              price:
+                work.price === undefined
+                  ? null
+                  : {
+                      amount: work.price,
+                      currency: "USD",
+                      discountPercent: work.discountPercent ?? null,
+                    },
+            },
+      print:
+        work.print === undefined
+          ? null
+          : {
+              quantity: work.print.quantity,
+              price: { amount: work.print.price, currency: "USD", discountPercent: null },
+            },
     });
   }
 

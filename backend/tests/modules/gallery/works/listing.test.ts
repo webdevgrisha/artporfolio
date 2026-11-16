@@ -15,12 +15,13 @@ const sections = new Map([
 const lake = workSummaryFixture({
   colorIds: ["blue"],
   id: "lake",
-  price: priceFixture(300),
+  original: { price: priceFixture(300), status: "available" },
   sectionIds: ["landscape"],
 });
 const sea = workSummaryFixture({
   colorIds: ["blue", "white"],
   id: "sea",
+  original: { price: null, status: "sold" },
   saleStatus: "sold",
   sectionIds: ["painting"],
   size: { height: 120, width: 90 },
@@ -28,7 +29,7 @@ const sea = workSummaryFixture({
 const owl = workSummaryFixture({
   colorIds: ["white"],
   id: "owl",
-  price: priceFixture(100),
+  original: { price: priceFixture(100), status: "available" },
   sectionIds: ["graphics"],
   size: { height: 40, width: 40 },
 });

@@ -43,11 +43,27 @@ export const workFormats = ["single", "diptych", "triptych", "set"] as const;
 export const maxWorkCityLength = 100;
 
 /**
- * Whether a visitor can buy the work: it is for sale, reserved for a buyer who has not paid yet,
- * sold, or not for sale at all, such as one the artist keeps. Apart from the price: a sold work
- * keeps the price it was sold for, and a work for sale without a price is sold on request.
+ * Whether a visitor can buy anything of the work, as the gallery filters it: something is for sale,
+ * the original is reserved for a buyer who has not paid yet, all is sold, or nothing is for sale,
+ * such as a work the artist keeps without prints. Not stored: it follows from the original and the
+ * prints (saleStatusOf).
  */
 export const workSaleStatuses = ["available", "reserved", "sold", "notForSale"] as const;
+
+/**
+ * How the original of a work is sold: it is for sale, reserved for a buyer who has not paid yet, or
+ * sold. An original that is not for sale, such as one the artist keeps, is none.
+ */
+export const originalStatuses = ["available", "reserved", "sold"] as const;
+
+/**
+ * What a visitor can buy of a work: the original, one of a kind, or a print of it on a sheet, of
+ * which there may be many.
+ */
+export const workOffers = ["original", "print"] as const;
+
+/** The most prints of a work for sale at once: well above any run, low enough to catch a typo. */
+export const maxPrintQuantity = 1_000;
 
 /** The only currency a price is set in for now; the site will show other currencies converted. */
 export const workCurrencies = ["USD"] as const;
@@ -98,6 +114,21 @@ const workPriceBodySchema = z
     message: "The price after the discount is 0",
     path: ["discountPercent"],
   });
+
+/**
+ * The original as it is sold. A sold original keeps the price it was sold for; one for sale without
+ * a price is sold on request.
+ */
+const workOriginalBodySchema = z.strictObject({
+  status: z.enum(originalStatuses),
+  price: workPriceBodySchema.nullable(),
+});
+
+/** The prints of the work: how many are left, 0 once sold out, and the price of each. */
+const workPrintBodySchema = z.strictObject({
+  quantity: z.number().int().min(0).max(maxPrintQuantity),
+  price: workPriceBodySchema,
+});
 
 /** Ids of the items of a gallery list a work refers to, at least one, each named once. */
 function referenceIdsSchema(max: number) {
@@ -166,9 +197,13 @@ export const workBodySchema = z
     format: z.enum(workFormats),
     /** How many works the set has; null for any other format, which tells its count itself. */
     partCount: z.number().int().min(minWorkSetSize).max(maxWorkSetSize).nullable(),
-    saleStatus: z.enum(workSaleStatuses),
-    /** Null for a work without a price. The price of a set is for all its works together. */
-    price: workPriceBodySchema.nullable(),
+    /**
+     * The original as it is sold, or null when it is not for sale. The price of a set is for all
+     * its works together.
+     */
+    original: workOriginalBodySchema.nullable(),
+    /** The prints for sale, or null for a work without prints. */
+    print: workPrintBodySchema.nullable(),
   })
   .refine(({ month, year }) => !isFutureMonth(year, month), {
     message: "The month cannot be in the future",
@@ -178,6 +213,13 @@ export const workBodySchema = z
     message: "A set needs its count of works, and any other format none",
     path: ["partCount"],
   });
+
+/** A price as stored: what the admin entered, nothing computed. */
+const storedPriceSchema = z.object({
+  amount: z.number(),
+  currency: z.enum(workCurrencies),
+  discountPercent: z.number().nullable(),
+});
 
 /**
  * A work as stored in Firestore, in its own document of the `galleryWorks` collection. Only the
@@ -210,12 +252,16 @@ export const storedWorkSchema = z.object({
   collectionId: z.string().nullable(),
   format: z.enum(workFormats),
   partCount: z.number().nullable(),
-  saleStatus: z.enum(workSaleStatuses),
-  price: z
+  original: z
     .object({
-      amount: z.number(),
-      currency: z.enum(workCurrencies),
-      discountPercent: z.number().nullable(),
+      status: z.enum(originalStatuses),
+      price: storedPriceSchema.nullable(),
+    })
+    .nullable(),
+  print: z
+    .object({
+      quantity: z.number(),
+      price: storedPriceSchema,
     })
     .nullable(),
   /** Set by the server when the work is created. */
@@ -228,6 +274,9 @@ export type WorkParams = z.infer<typeof workParamsSchema>;
 export type WorkSlugParams = z.infer<typeof workSlugParamsSchema>;
 export type WorkBody = z.infer<typeof workBodySchema>;
 export type StoredWork = z.infer<typeof storedWorkSchema>;
+export type StoredPrice = z.infer<typeof storedPriceSchema>;
+export type WorkSaleStatus = (typeof workSaleStatuses)[number];
+export type WorkOffer = (typeof workOffers)[number];
 
 /** The price of a work in a currency other than the one it is set in. */
 export interface CurrencyPrice {
@@ -247,6 +296,21 @@ export interface WorkPrice {
   finalAmount: number;
   /** The price in every other currency in use, by currency code; computed, not stored. */
   prices: Record<string, CurrencyPrice>;
+}
+
+/** The original of a work as the API returns it. */
+export interface WorkOriginal {
+  status: (typeof originalStatuses)[number];
+  /** Null for one sold on request, and for a visitor, for one that cannot be bought now. */
+  price: WorkPrice | null;
+}
+
+/** The prints of a work as the API returns them. */
+export interface WorkPrint {
+  /** How many are left; 0 once sold out. */
+  quantity: number;
+  /** The price of each; null for a visitor once they are sold out. */
+  price: WorkPrice | null;
 }
 
 /** A work as the API returns it. */
@@ -290,9 +354,12 @@ export interface Work {
   format: (typeof workFormats)[number];
   /** How many works the set has; null for any other format. */
   partCount: number | null;
-  saleStatus: (typeof workSaleStatuses)[number];
-  /** Null for a work without a price, and for a visitor, for a work that cannot be bought now. */
-  price: WorkPrice | null;
+  /** Computed from the original and the prints; not stored. */
+  saleStatus: WorkSaleStatus;
+  /** Null when the original is not for sale. */
+  original: WorkOriginal | null;
+  /** Null for a work without prints. */
+  print: WorkPrint | null;
   /** ISO 8601. */
   createdAt: string;
   /** ISO 8601. */

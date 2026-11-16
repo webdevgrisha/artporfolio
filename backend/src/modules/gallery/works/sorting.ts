@@ -1,3 +1,4 @@
+import { lowestPrice } from "#modules/gallery/works/sale";
 import type { WorkSummary } from "#modules/gallery/works/schema";
 
 /**
@@ -9,9 +10,10 @@ export const workSorts = ["price", "-price"] as const;
 export type WorkSort = (typeof workSorts)[number];
 
 /**
- * The works in `sort`, by the price the reader pays (`finalAmount`, in dollars). Works of one price
+ * The works in `sort`, by the lowest price the reader pays, of the original or a print (after the
+ * discount, in dollars). Works of one price
  * keep the order they come in, and works without a price come last in either direction. The works
- * must be as the reader sees them (shownTo): a price hidden from a visitor, such as of a sold work,
+ * must be as the reader sees them (shownTo): a price hidden from a visitor, such as of a sold original,
  * must not show through the place the work takes.
  */
 export function sortWorks(
@@ -25,8 +27,8 @@ export function sortWorks(
   const direction = sort === "price" ? 1 : -1;
 
   return works.toSorted((first, second) => {
-    const a = first.price?.finalAmount ?? null;
-    const b = second.price?.finalAmount ?? null;
+    const a = lowestPrice(first);
+    const b = lowestPrice(second);
 
     if (a === null || b === null) {
       return Number(a === null) - Number(b === null);

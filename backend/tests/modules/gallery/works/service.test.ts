@@ -227,8 +227,8 @@ function storedWork(id: string, title: string, year: number, month: number, crea
     city: "",
     format: "single",
     partCount: null,
-    saleStatus: "available",
-    price: null,
+    original: { status: "available", price: null },
+    print: null,
     collectionId: null,
     size: { width: 50, height: 70 },
     slug: id === elephantId ? "slon" : `work-${id}`,
@@ -267,8 +267,8 @@ const body: WorkBody = {
   collectionId: null,
   format: "single",
   partCount: null,
-  saleStatus: "available",
-  price: null,
+  original: { status: "available", price: null },
+  print: null,
   size: { width: 21.6, height: 27.9 },
   published: true,
   title: "Жираф",
@@ -424,32 +424,48 @@ describe("a hidden work", () => {
   });
 });
 
-describe("the price of a work a visitor cannot buy", () => {
+describe("the price of what a visitor cannot buy", () => {
   const price = { amount: 500, currency: "USD", discountPercent: null } as const;
 
-  function withStatus(saleStatus: "available" | "reserved" | "sold" | "notForSale") {
-    works.set(elephantId, { ...storedWork(elephantId, "Слон", 2023, 5), saleStatus, price });
+  function withStatus(status: "available" | "reserved" | "sold") {
+    works.set(elephantId, {
+      ...storedWork(elephantId, "Слон", 2023, 5),
+      original: { status, price },
+    });
   }
 
-  it.each(["reserved", "sold", "notForSale"] as const)(
-    "is kept from a visitor for a %s work, in the list, by id and by slug",
-    async (saleStatus) => {
-      withStatus(saleStatus);
+  it.each(["reserved", "sold"] as const)(
+    "is kept from a visitor for a %s original, in the list, by id and by slug",
+    async (status) => {
+      withStatus(status);
       const listed = (await listWorks("visitor", everyWork)).data.works.find(
         ({ id }) => id === elephantId,
       );
 
-      expect(listed?.price).toBeNull();
-      expect((await getWork(elephantId, "visitor")).data.price).toBeNull();
-      expect((await getWorkBySlug("slon", "visitor", "de")).data.price).toBeNull();
+      expect(listed?.original?.price).toBeNull();
+      expect((await getWork(elephantId, "visitor")).data.original?.price).toBeNull();
+      expect((await getWorkBySlug("slon", "visitor", "de")).data.original?.price).toBeNull();
     },
   );
+
+  it("is kept from a visitor for prints sold out, and shown while some are left", async () => {
+    const work = storedWork(elephantId, "Слон", 2023, 5);
+
+    works.set(elephantId, { ...work, original: null, print: { quantity: 0, price } });
+    expect((await getWork(elephantId, "visitor")).data.print).toEqual({ quantity: 0, price: null });
+
+    works.set(elephantId, { ...work, original: null, print: { quantity: 2, price } });
+    expect((await getWork(elephantId, "visitor")).data.print?.price).toMatchObject({ amount: 500 });
+  });
 
   it("does not show through the place a visitor's list sorted by price gives the work", async () => {
     withStatus("sold");
     works.set(tigerId, {
       ...storedWork(tigerId, "Тигр", 2024, 2),
-      price: { amount: 900, currency: "USD", discountPercent: null },
+      original: {
+        status: "available",
+        price: { amount: 900, currency: "USD", discountPercent: null },
+      },
     });
     const byPrice = { ...everyWork, sort: "-price" as const };
 
@@ -468,14 +484,18 @@ describe("the price of a work a visitor cannot buy", () => {
       ({ id }) => id === elephantId,
     );
 
-    expect(listed?.price).toMatchObject({ amount: 500 });
-    expect((await getWork(elephantId, "admin")).data.price).toMatchObject({ amount: 500 });
+    expect(listed?.original?.price).toMatchObject({ amount: 500 });
+    expect((await getWork(elephantId, "admin")).data.original?.price).toMatchObject({
+      amount: 500,
+    });
   });
 
   it("is shown to a visitor for a work on sale", async () => {
     withStatus("available");
 
-    expect((await getWork(elephantId, "visitor")).data.price).toMatchObject({ amount: 500 });
+    expect((await getWork(elephantId, "visitor")).data.original?.price).toMatchObject({
+      amount: 500,
+    });
   });
 });
 
@@ -756,40 +776,57 @@ describe("whether the site shows a work", () => {
   });
 });
 
-describe("the sale status of a work", () => {
-  it("saves the sale status", async () => {
-    const { data } = await createWork(newId, { ...body, saleStatus: "sold" });
+describe("the sale of a work", () => {
+  const price = { amount: 500, currency: "USD", discountPercent: null } as const;
 
-    expect(data.saleStatus).toBe("sold");
-    expect(works.get(newId)?.saleStatus).toBe("sold");
+  it("saves the original and the prints", async () => {
+    const original = { status: "sold", price } as const;
+    const print = { quantity: 12, price: { ...price, amount: 40 } };
+    await createWork(newId, { ...body, original, print });
+
+    expect(works.get(newId)).toMatchObject({ original, print });
+  });
+
+  it("computes the sale status from them, without storing it", async () => {
+    const { data } = await createWork(newId, {
+      ...body,
+      original: { status: "sold", price },
+      print: { quantity: 3, price },
+    });
+
+    expect(data.saleStatus).toBe("available");
+    expect(works.get(newId)).not.toHaveProperty("saleStatus");
   });
 });
 
 describe("the price of a work", () => {
   it("saves the price without the amount after the discount, which it computes", async () => {
     const price = { amount: 500, currency: "USD", discountPercent: 10 } as const;
-    const { data } = await createWork(newId, { ...body, price });
+    const { data } = await createWork(newId, { ...body, original: { status: "available", price } });
 
-    expect(data.price).toEqual({ ...price, finalAmount: 450, prices: {} });
-    expect(works.get(newId)?.price).toEqual(price);
+    expect(data.original?.price).toEqual({ ...price, finalAmount: 450, prices: {} });
+    expect(works.get(newId)?.original).toEqual({ status: "available", price });
   });
 
   it("returns the price in the other currencies, computed and not stored", async () => {
     lists.set("site/currencies", { rates: { EUR: 0.8899, PLN: 3.9097 } });
     const price = { amount: 1500, currency: "USD", discountPercent: 20 } as const;
-    const { data } = await createWork(newId, { ...body, price });
+    const { data } = await createWork(newId, { ...body, print: { quantity: 5, price } });
 
-    expect(data.price?.prices).toEqual({
+    expect(data.print?.price?.prices).toEqual({
       EUR: { amount: 1400, finalAmount: 1120 },
       PLN: { amount: 6000, finalAmount: 4800 },
     });
-    expect(works.get(newId)?.price).toEqual(price);
+    expect(works.get(newId)?.print).toEqual({ quantity: 5, price });
   });
 
   it("changes the tag of a work when a rate changes, so a change made before is refused", async () => {
     works.set(elephantId, {
       ...storedWork(elephantId, "Слон", 2024, 3),
-      price: { amount: 500, currency: "USD", discountPercent: null },
+      original: {
+        status: "available",
+        price: { amount: 500, currency: "USD", discountPercent: null },
+      },
     });
     lists.set("site/currencies", { rates: { EUR: 0.9 } });
     const { etag } = await getWork(elephantId, "admin");
@@ -804,19 +841,22 @@ describe("the price of a work", () => {
 
   it("gives the full amount as the final one when there is no discount", async () => {
     const price = { amount: 500, currency: "USD", discountPercent: null } as const;
-    const { data } = await createWork(newId, { ...body, price });
+    const { data } = await createWork(newId, { ...body, original: { status: "available", price } });
 
-    expect(data.price?.finalAmount).toBe(500);
+    expect(data.original?.price?.finalAmount).toBe(500);
   });
 
   it("rounds the amount after the discount to a whole dollar", async () => {
     const { data } = await createWork(newId, {
       ...body,
-      price: { amount: 999, currency: "USD", discountPercent: 15 },
+      original: {
+        status: "available",
+        price: { amount: 999, currency: "USD", discountPercent: 15 },
+      },
     });
 
     // 999 × 0.85 = 849.15
-    expect(data.price?.finalAmount).toBe(849);
+    expect(data.original?.price?.finalAmount).toBe(849);
   });
 
   it("changes the entity tag when only the price changes", async () => {
@@ -826,7 +866,10 @@ describe("the price of a work", () => {
       elephantId,
       {
         ...withoutPrice,
-        price: { amount: 500, currency: "USD", discountPercent: null },
+        original: {
+          status: "available",
+          price: { amount: 500, currency: "USD", discountPercent: null },
+        },
       },
       etag,
     );

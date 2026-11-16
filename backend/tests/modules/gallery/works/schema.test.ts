@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  maxPrintQuantity,
   maxWorkCityLength,
   maxWorkColors,
   maxWorkDiscount,
@@ -16,8 +17,8 @@ import {
   minWorkDiscount,
   minWorkSetSize,
   minWorkYear,
+  originalStatuses,
   workBodySchema,
-  workSaleStatuses,
 } from "#modules/gallery/works/schema";
 
 const work = {
@@ -39,10 +40,15 @@ const work = {
   collectionId: null,
   format: "single",
   partCount: null,
-  saleStatus: "available",
-  price: null,
+  original: null,
+  print: null,
 };
 const price = { amount: 500, currency: "USD", discountPercent: null };
+
+/** The work with its original for sale at `originalPrice`. */
+function withPrice(originalPrice: unknown) {
+  return { ...work, original: { price: originalPrice, status: "available" } };
+}
 
 function isValid(body: unknown): boolean {
   return workBodySchema.safeParse(body).success;
@@ -254,48 +260,66 @@ describe("work body", () => {
     expect(isValid({ ...work, published: "yes" })).toBe(false);
   });
 
-  it("takes each sale status, whatever the price", () => {
-    for (const saleStatus of workSaleStatuses) {
-      expect(isValid({ ...work, saleStatus })).toBe(true);
-      expect(isValid({ ...work, saleStatus, price })).toBe(true);
+  it("takes an original in each status, whatever the price, and none", () => {
+    for (const status of originalStatuses) {
+      expect(isValid({ ...work, original: { price: null, status } })).toBe(true);
+      expect(isValid({ ...work, original: { price, status } })).toBe(true);
     }
 
-    expect(isValid({ ...work, saleStatus: "lost" })).toBe(false);
-    expect(isValid({ ...work, saleStatus: undefined })).toBe(false);
+    expect(isValid({ ...work, original: null })).toBe(true);
+    expect(isValid({ ...work, original: { price: null, status: "notForSale" } })).toBe(false);
+    expect(isValid({ ...work, original: { price: null } })).toBe(false);
+    expect(isValid({ ...work, original: undefined })).toBe(false);
   });
 
-  it("takes a work without a price", () => {
-    expect(isValid({ ...work, price: null })).toBe(true);
-    expect(isValid({ ...work, price: undefined })).toBe(false);
+  it("does not take the sale status, which the API computes", () => {
+    expect(isValid({ ...work, saleStatus: "available" })).toBe(false);
+  });
+
+  it("takes prints with a price and how many are left, and none", () => {
+    expect(isValid({ ...work, print: { price, quantity: 10 } })).toBe(true);
+    expect(isValid({ ...work, print: { price, quantity: 0 } })).toBe(true);
+    expect(isValid({ ...work, print: { price, quantity: maxPrintQuantity } })).toBe(true);
+    expect(isValid({ ...work, print: { price, quantity: maxPrintQuantity + 1 } })).toBe(false);
+    expect(isValid({ ...work, print: { price, quantity: -1 } })).toBe(false);
+    expect(isValid({ ...work, print: { price, quantity: 1.5 } })).toBe(false);
+    expect(isValid({ ...work, print: { price: null, quantity: 10 } })).toBe(false);
+    expect(isValid({ ...work, print: undefined })).toBe(false);
   });
 
   it("takes a price in whole dollars, within the limits", () => {
-    expect(isValid({ ...work, price })).toBe(true);
-    expect(isValid({ ...work, price: { ...price, amount: 1 } })).toBe(true);
-    expect(isValid({ ...work, price: { ...price, amount: maxWorkPrice } })).toBe(true);
-    expect(isValid({ ...work, price: { ...price, amount: 0 } })).toBe(false);
-    expect(isValid({ ...work, price: { ...price, amount: maxWorkPrice + 1 } })).toBe(false);
-    expect(isValid({ ...work, price: { ...price, amount: 499.99 } })).toBe(false);
-    expect(isValid({ ...work, price: { ...price, currency: "EUR" } })).toBe(false);
-    expect(isValid({ ...work, price: { ...price, discountPercent: undefined } })).toBe(false);
+    expect(isValid(withPrice(price))).toBe(true);
+    expect(isValid(withPrice({ ...price, amount: 1 }))).toBe(true);
+    expect(isValid(withPrice({ ...price, amount: maxWorkPrice }))).toBe(true);
+    expect(isValid(withPrice({ ...price, amount: 0 }))).toBe(false);
+    expect(isValid(withPrice({ ...price, amount: maxWorkPrice + 1 }))).toBe(false);
+    expect(isValid(withPrice({ ...price, amount: 499.99 }))).toBe(false);
+    expect(isValid(withPrice({ ...price, currency: "EUR" }))).toBe(false);
+    expect(isValid(withPrice({ ...price, discountPercent: undefined }))).toBe(false);
   });
 
   it("takes a discount of a whole percent, within the limits", () => {
-    expect(isValid({ ...work, price: { ...price, discountPercent: minWorkDiscount } })).toBe(true);
-    expect(isValid({ ...work, price: { ...price, discountPercent: maxWorkDiscount } })).toBe(true);
-    expect(isValid({ ...work, price: { ...price, discountPercent: 0 } })).toBe(false);
-    expect(isValid({ ...work, price: { ...price, discountPercent: 100 } })).toBe(false);
-    expect(isValid({ ...work, price: { ...price, discountPercent: 12.5 } })).toBe(false);
+    expect(isValid(withPrice({ ...price, discountPercent: minWorkDiscount }))).toBe(true);
+    expect(isValid(withPrice({ ...price, discountPercent: maxWorkDiscount }))).toBe(true);
+    expect(isValid(withPrice({ ...price, discountPercent: 0 }))).toBe(false);
+    expect(isValid(withPrice({ ...price, discountPercent: 100 }))).toBe(false);
+    expect(isValid(withPrice({ ...price, discountPercent: 12.5 }))).toBe(false);
   });
 
   it("refuses a discount that leaves nothing to pay", () => {
     // 1 × 0.01 rounds to 0, 50 × 0.01 to 1.
-    expect(isValid({ ...work, price: { ...price, amount: 1, discountPercent: 99 } })).toBe(false);
-    expect(isValid({ ...work, price: { ...price, amount: 50, discountPercent: 99 } })).toBe(true);
+    expect(isValid(withPrice({ ...price, amount: 1, discountPercent: 99 }))).toBe(false);
+    expect(isValid(withPrice({ ...price, amount: 50, discountPercent: 99 }))).toBe(true);
+    expect(
+      isValid({
+        ...work,
+        print: { price: { ...price, amount: 1, discountPercent: 99 }, quantity: 1 },
+      }),
+    ).toBe(false);
   });
 
   it("does not take the price after the discount, which the API computes", () => {
-    expect(isValid({ ...work, price: { ...price, finalAmount: 500 } })).toBe(false);
+    expect(isValid(withPrice({ ...price, finalAmount: 500 }))).toBe(false);
   });
 
   it("rejects unknown fields", () => {

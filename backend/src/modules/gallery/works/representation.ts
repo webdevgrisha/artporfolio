@@ -1,5 +1,6 @@
 import { toPrice } from "#modules/gallery/works/prices";
 import type { KnownData } from "#modules/gallery/works/references";
+import { saleStatusOf } from "#modules/gallery/works/sale";
 import type { StoredWork, Work, WorkSummary } from "#modules/gallery/works/schema";
 import { toPhoto } from "#shared/images/photo";
 import { toListPhoto } from "#shared/images/photo-list";
@@ -30,12 +31,12 @@ export function toWorkSummary(
     format,
     materialIds,
     month,
+    original,
     paletteIds,
     partCount,
     photo,
-    price,
+    print,
     published,
-    saleStatus,
     sectionIds,
     size,
     slug,
@@ -55,12 +56,16 @@ export function toWorkSummary(
     id,
     materialIds: materialIds.filter((materialId) => known.materials.has(materialId)),
     month,
+    original: original && {
+      status: original.status,
+      price: original.price && toPrice(original.price, known.rates),
+    },
     paletteIds: paletteIds.filter((paletteId) => known.palettes.has(paletteId)),
     partCount,
     photo: toPhoto(photo),
-    price: toPrice(price, known.rates),
+    print: print && { quantity: print.quantity, price: toPrice(print.price, known.rates) },
     published,
-    saleStatus,
+    saleStatus: saleStatusOf({ original, print }),
     sectionIds: sectionIds.filter((sectionId) => known.sections.has(sectionId)),
     size,
     sizeInches: { width: toInches(size.width), height: toInches(size.height) },
