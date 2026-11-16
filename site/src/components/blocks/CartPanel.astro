@@ -3,9 +3,8 @@
  * The panel of the cart at the end of the screen, over the dimmed page, as in the mockups; the
  * whole screen on a phone. It opens from the link of the header and of the menu, and as a work
  * goes into the cart (openCartPanel): the visitor sees what they chose without leaving the page.
- * What it holds the server draws (CartContents), afresh each time it opens; an empty cart says so
- * in the middle of it, as in its mockup, and leads to the gallery, as the empty page of the cart
- * does. Its button leads on to the page of the cart, which orders.
+ * What it holds the server draws (CartContents), afresh each time it opens; an empty cart leads to
+ * the gallery. Its button leads on to the page of the cart, which orders.
  *
  * A modal dialog the browser runs, as the menu (SiteMenu): it closes by its cross, by Escape or by
  * a click beside it, and gives the focus back to what opened it. It is cut open from its edge and
@@ -57,7 +56,7 @@ const titleId = `${cartPanelId}-title`;
   <div class="body" data-cart-body></div>
   <div class="empty" data-cart-empty hidden>
     <p class="empty-text">{t(language, "cart.empty")}</p>
-    <FramedButton as="a" class="empty-link" href={localizedPath(language, "/gallery")}>
+    <FramedButton as="a" class="wide" href={localizedPath(language, "/gallery")}>
       {t(language, "cart.addWorks")}
     </FramedButton>
   </div>
@@ -111,21 +110,12 @@ const titleId = `${cartPanelId}-title`;
     inset: 0 0 0 auto;
     display: flex;
     flex-direction: column;
-    /*
-     * The heading stands further from the works than the panel from its edge, so it reads as the
-     * name of the list, not as its first line: with the room above the first work, half as much
-     * again as the margin.
-     */
-    gap: var(--layout-space-12);
+    gap: var(--layout-space-8);
     inline-size: 100%;
     max-inline-size: none;
     block-size: 100dvh;
     max-block-size: none;
-    /*
-     * One margin on every side, as in the mockups: from the capitals of the heading at the top to
-     * the foot of its button at the bottom.
-     */
-    padding: var(--layout-space-12);
+    padding: var(--layout-space-6) var(--page-gutter);
     margin: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -208,6 +198,11 @@ const titleId = `${cartPanelId}-title`;
   @media (width >= 40rem) {
     .cart-panel {
       inline-size: clamp(26rem, 40vw, 46rem);
+      padding-inline: var(--layout-space-8) var(--page-gutter);
+    }
+
+    .cart-panel:dir(rtl) {
+      padding-inline: var(--page-gutter) var(--layout-space-8);
     }
   }
 
@@ -218,21 +213,12 @@ const titleId = `${cartPanelId}-title`;
     justify-content: space-between;
   }
 
-  /* Its box ends at the top of its capitals and at its baseline, so the margin above is the panel's. */
   .heading {
     margin: 0;
     font-size: var(--font-size-1);
     font-weight: inherit;
-    text-box: trim-both cap alphabetic;
     text-transform: uppercase;
     letter-spacing: var(--letter-spacing-caps);
-  }
-
-  /* Firefox has no `text-box`: the same room is cut by the margins. */
-  @supports not (text-box: trim-both cap alphabetic) {
-    .heading {
-      margin-block: calc(-1 * var(--text-trim));
-    }
   }
 
   /* Only where the focus starts or comes back to, not a control: it shows no ring. */
@@ -248,11 +234,6 @@ const titleId = `${cartPanelId}-title`;
     inline-size: var(--min-tap-target-size);
     block-size: var(--min-tap-target-size);
     padding: 0;
-    /*
-     * Its box reaches past the margin, so the cross ends where the panel's content ends and stands
-     * in the middle of the capitals of the heading (their height is 0.7em in Absans), as large.
-     */
-    margin-block: calc(0.35em - var(--min-tap-target-size) / 2);
     margin-inline-end: calc((1.25em - var(--min-tap-target-size)) / 2);
     font: inherit;
     font-size: var(--font-size-1);
@@ -285,26 +266,11 @@ const titleId = `${cartPanelId}-title`;
     opacity: 0.6;
   }
 
+  .empty,
   .error {
     display: flex;
     flex-direction: column;
     gap: var(--layout-space-6);
-  }
-
-  /*
-   * In the middle of the panel, as in its mockup: the room under the heading, less as much at its
-   * foot (the capitals of the heading and the gap under them), so the words stand where the eye
-   * looks. The words and the button close together, one message: empty, and where to go.
-   */
-  .empty {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--layout-space-6);
-    align-items: center;
-    justify-content: center;
-    padding-block-end: calc(0.7 * var(--font-size-1) + var(--layout-space-12));
-    text-align: center;
   }
 
   .empty[hidden],
@@ -321,10 +287,6 @@ const titleId = `${cartPanelId}-title`;
     color: var(--color-text-muted);
     text-transform: uppercase;
     letter-spacing: var(--letter-spacing-caps);
-  }
-
-  .empty-link {
-    min-inline-size: min(100%, 16rem);
   }
 
   .wide {
