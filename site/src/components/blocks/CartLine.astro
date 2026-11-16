@@ -120,6 +120,11 @@ const focusKey = `${workId}/${offer}`;
     padding-block: var(--layout-space-4);
   }
 
+  /* A line between two works, so each reads as one; the panel ends them with the line of its total. */
+  .cart-line + .cart-line {
+    border-block-start: var(--line-width) solid var(--color-line);
+  }
+
   /* From the width of the panel: the frame beside the rest, as in the mockup of the panel. */
   @container cart-lines (width >= 24rem) {
     .cart-line {
@@ -185,11 +190,15 @@ const focusKey = `${workId}/${offer}`;
         calc(2 * var(--min-tap-target-size) + 4ch) var(--min-tap-target-size);
       column-gap: var(--layout-space-6);
       align-items: center;
-      border-block-end: var(--line-width) solid var(--color-line);
     }
 
+    /* The list is closed by lines above and below too, as in the mockup of the page. */
     .cart-line:first-child {
       border-block-start: var(--line-width) solid var(--color-line);
+    }
+
+    .cart-line:last-child {
+      border-block-end: var(--line-width) solid var(--color-line);
     }
 
     /* In the row everything stands in its middle, as in the mockup of the page. */
