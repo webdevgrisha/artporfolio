@@ -13,11 +13,13 @@
  * Until the shop opens, a work on sale is bought by a letter: the button writes one to the artist
  * about this work, its title in the subject and its address in the text. A work that cannot be
  * bought says so in the place of that button, as in the mockups, on a plate filled as the button
- * is under the pointer, yet not a button: a sold work then leads to a letter about a work like it.
+ * is under the pointer, yet not a button: a sold work then leads to a letter about a work like it,
+ * a reserved one to a window that asks where to write once it is free again (NotifyDialog).
  *
  * A text of the artist takes its own direction (`dir="auto"`): one not yet translated, in English
  * or Russian, reads from the left on an Arabic page.
  */
+import NotifyDialog from "@/components/blocks/NotifyDialog.astro";
 import WallView from "@/components/blocks/WallView.astro";
 import FramedButton from "@/components/ui/FramedButton.astro";
 import WallIcon from "@/components/ui/icons/WallIcon.astro";
@@ -53,6 +55,8 @@ const { isOnSale, marks, medium, size, status, year } = label;
 // how many works it is, as a mark over the title.
 const formatMarks = marks.filter(({ kind }) => kind === "format");
 const wallViewId = "wall-view";
+const notifyId = "notify";
+const isReserved = work.saleStatus === "reserved";
 ---
 
 <section class="overview" aria-labelledby="work-title">
@@ -129,11 +133,17 @@ const wallViewId = "wall-view";
               {askSimilar.text}
             </a>
           )}
+          {isReserved && (
+            <button class="closed-link" command="show-modal" commandfor={notifyId} type="button">
+              {t(language, "work.notify")}
+            </button>
+          )}
         </div>
       )
     }
   </div>
   <WallView id={wallViewId} language={language} size={size} work={work} />
+  {status && isReserved && <NotifyDialog heading={status} id={notifyId} language={language} />}
 </section>
 
 <script>
