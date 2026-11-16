@@ -15,6 +15,7 @@
  * or Russian, reads from the left on an Arabic page.
  */
 import ChevronIcon from "@/components/ui/icons/ChevronIcon.astro";
+import Mark from "@/components/ui/Mark.astro";
 import Picture from "@/components/ui/Picture.astro";
 import Price from "@/components/ui/Price.astro";
 import UnitText from "@/components/ui/UnitText.astro";
@@ -84,11 +85,11 @@ const isPrint = isOnSale && shown?.offer === "print";
         (status || isPrint || marks.length > 0) && (
           <ul class="marks" data-card-line="marks">
             {status && (
-              <li class:list={["mark", "status", { sold: work.saleStatus === "sold" }]}>{status}</li>
+              <Mark as="li" class:list={["status", { sold: work.saleStatus === "sold" }]}>{status}</Mark>
             )}
-            {isPrint && <li class="mark">{t(language, "work.print")}</li>}
+            {isPrint && <Mark as="li">{t(language, "work.print")}</Mark>}
             {marks.map(({ kind, text }) => (
-              <li class:list={["mark", kind]}>{text}</li>
+              <Mark as="li" class={kind}>{text}</Mark>
             ))}
           </ul>
         )
@@ -166,22 +167,13 @@ const isPrint = isOnSale && shown?.offer === "print";
     list-style: none;
   }
 
-  .mark {
-    padding: var(--space-1) var(--space-2);
-    font-size: var(--font-size-small);
-    line-height: 1;
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-caps);
-    border: var(--line-width) solid currentColor;
-  }
-
-  .mark.status {
+  .marks :global(.mark.status) {
     color: var(--color-surface);
     background: var(--color-text);
     border-color: var(--color-text);
   }
 
-  .mark.sold {
+  .marks :global(.mark.sold) {
     display: inline-flex;
     align-items: center;
   }
@@ -190,7 +182,7 @@ const isPrint = isOnSale && shown?.offer === "print";
    * A sold work wears the red dot a gallery sticks on the label of a sold work at a show, before
    * the word: a sign known to everyone who buys art. It only adorns: the word says it.
    */
-  .mark.sold::before {
+  .marks :global(.mark.sold)::before {
     flex-shrink: 0;
     inline-size: 0.6em;
     block-size: 0.6em;
@@ -200,7 +192,7 @@ const isPrint = isOnSale && shown?.offer === "print";
     border-radius: 50%;
   }
 
-  .mark.sale {
+  .marks :global(.mark.sale) {
     color: var(--color-sale);
   }
 

@@ -25,6 +25,7 @@ import WallView from "@/components/blocks/WallView.astro";
 import AddToCartButton from "@/components/controls/AddToCartButton.astro";
 import FramedButton from "@/components/ui/FramedButton.astro";
 import WallIcon from "@/components/ui/icons/WallIcon.astro";
+import Mark from "@/components/ui/Mark.astro";
 import Picture from "@/components/ui/Picture.astro";
 import Price from "@/components/ui/Price.astro";
 import UnitText from "@/components/ui/UnitText.astro";
@@ -99,7 +100,7 @@ const isReserved = work.saleStatus === "reserved";
       formatMarks.length > 0 && (
         <ul class="marks">
           {formatMarks.map(({ text }) => (
-            <li class="mark">{text}</li>
+            <Mark as="li">{text}</Mark>
           ))}
         </ul>
       )
@@ -406,15 +407,6 @@ const isReserved = work.saleStatus === "reserved";
     padding: 0;
     margin: 0;
     list-style: none;
-  }
-
-  .mark {
-    padding: var(--space-1) var(--space-2);
-    font-size: var(--font-size-small);
-    line-height: 1;
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-caps);
-    border: var(--line-width) solid currentColor;
   }
 
   /*

@@ -1,0 +1,28 @@
+---
+/**
+ * A mark of what a work is, as in the mockups: small capitals in a thin frame, such as «Print» or
+ * «Diptych». A card colours its own (WorkCard): the status filled, the discount in the colour of a
+ * sale.
+ */
+import type { HTMLTag, Polymorphic } from "astro/types";
+
+type Props<Tag extends HTMLTag> = Polymorphic<{ as: Tag }>;
+
+const { as: Tag = "span", class: className, ...attributes } = Astro.props;
+---
+
+<Tag class:list={["mark", className]} {...attributes}>
+  <slot />
+</Tag>
+
+<style>
+  .mark {
+    display: inline-block;
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-small);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+    border: var(--line-width) solid currentColor;
+  }
+</style>

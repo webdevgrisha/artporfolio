@@ -1,7 +1,7 @@
 ---
 /**
- * A line of the cart, as in the mockups: the work in a frame, its title and what of it, the
- * original or a print, its price, how many when it is prints, and the button that takes it out of
+ * A line of the cart, as in the mockups: the work in a frame, its title and under it a mark of what
+ * of it, the original or a print, as a card marks a print, its price, how many when it is prints, and the button that takes it out of
  * the cart. It lays itself out by the room the list gives it: in a row on the page of the cart,
  * the photo beside the rest in the panel, one under another on a phone (CartContents).
  *
@@ -11,6 +11,7 @@
  */
 import QuantityStepper from "@/components/controls/QuantityStepper.astro";
 import CloseIcon from "@/components/ui/icons/CloseIcon.astro";
+import Mark from "@/components/ui/Mark.astro";
 import Picture from "@/components/ui/Picture.astro";
 import Price from "@/components/ui/Price.astro";
 import type { QuoteLine } from "@/lib/api/cart";
@@ -62,7 +63,9 @@ const focusKey = `${workId}/${offer}`;
     <h3 class="title">
       {href ? <a class="title-link" href={href}>{title}</a> : title}
     </h3>
-    <p class="offer">({t(language, offer === "original" ? "work.original" : "work.print")})</p>
+    <p class="offer">
+      <Mark>{t(language, offer === "original" ? "work.original" : "work.print")}</Mark>
+    </p>
   </div>
   <div class="cost">
     {
@@ -258,6 +261,11 @@ const focusKey = `${workId}/${offer}`;
     margin: 0;
     font-size: inherit;
     font-weight: inherit;
+  }
+
+  /* The mark under the title, apart from it, so it never reads as part of the name. */
+  .offer {
+    margin-block-start: var(--space-2);
   }
 
   .title-link {
