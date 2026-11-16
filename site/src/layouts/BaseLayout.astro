@@ -174,6 +174,36 @@ const name = title ?? artistName;
         );
       }
     </script>
+    <script is:inline define:vars={{ pageEnter: path === "/cart" ? "cart-open" : "fade" }}>
+      // How the page comes in from another of the site (base.css): the cart is cut open from the
+      // edge as its panel is, any other page fades in. Before the first paint, so it starts there.
+      if ("PageRevealEvent" in window) {
+        // The browser carries the old page into this one: the cart names its own way, unless the
+        // visitor comes back to it or reloads it.
+        if (pageEnter === "cart-open") {
+          addEventListener("pagereveal", (event) => {
+            const type = window.navigation?.activation?.navigationType;
+
+            if (type !== "traverse" && type !== "reload") {
+              event.viewTransition?.types?.add(pageEnter);
+            }
+          });
+        }
+      } else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        // Firefox: the page shows itself alike when the visitor followed a link of the site.
+        // Remove once Firefox knows `@view-transition`.
+        let fromSite = false;
+
+        try {
+          fromSite = new URL(document.referrer).origin === location.origin;
+        } catch {
+          // No page before this one, or one the browser does not tell.
+        }
+        if (fromSite && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+          document.documentElement.dataset.pageEnter = pageEnter;
+        }
+      }
+    </script>
     <Font cssVariable="--font-absans" preload />
     <Font cssVariable="--font-manrope" />
     <Font cssVariable="--font-readex-pro" />
