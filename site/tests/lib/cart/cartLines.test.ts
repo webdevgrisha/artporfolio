@@ -1,35 +1,35 @@
 import { describe, expect, it } from "vitest";
 
-import { hasWork, withWork } from "@/lib/cart/cartLines";
+import { hasItem, withItem } from "@/lib/cart/cartLines";
 
-const line = { workId: "w1", slug: "blue", quantity: 1 };
+const original = { offer: "original", quantity: 1, slug: "blue", workId: "w1" } as const;
 
-describe("withWork", () => {
-  it("adds one of a work not in the cart, after the others", () => {
-    expect(withWork([line], "w2", "red")).toEqual([
-      line,
-      { workId: "w2", slug: "red", quantity: 1 },
+describe("withItem", () => {
+  it("adds one of what is not in the cart, after the rest", () => {
+    expect(withItem([original], { offer: "print", slug: "blue", workId: "w1" })).toEqual([
+      original,
+      { offer: "print", quantity: 1, slug: "blue", workId: "w1" },
     ]);
   });
 
-  it("keeps the cart as it is when the work is in it already", () => {
-    const lines = [{ ...line, quantity: 2 }];
+  it("keeps the cart as it is when it holds the same already", () => {
+    const lines = [{ ...original, quantity: 2 }];
 
-    expect(withWork(lines, "w1", "blue")).toEqual(lines);
+    expect(withItem(lines, { offer: "original", slug: "blue", workId: "w1" })).toEqual(lines);
   });
 
   it("never changes the cart it is given", () => {
-    const lines = [line];
-    withWork(lines, "w2", "red");
+    const lines = [original];
+    withItem(lines, { offer: "original", slug: "red", workId: "w2" });
 
-    expect(lines).toEqual([line]);
+    expect(lines).toEqual([original]);
   });
 });
 
-describe("hasWork", () => {
-  it("tells whether a work is in the cart", () => {
-    expect(hasWork([line], "w1")).toBe(true);
-    expect(hasWork([line], "w2")).toBe(false);
-    expect(hasWork([], "w1")).toBe(false);
+describe("hasItem", () => {
+  it("tells whether the cart holds what of a work", () => {
+    expect(hasItem([original], { offer: "original", workId: "w1" })).toBe(true);
+    expect(hasItem([original], { offer: "print", workId: "w1" })).toBe(false);
+    expect(hasItem([original], { offer: "original", workId: "w2" })).toBe(false);
   });
 });

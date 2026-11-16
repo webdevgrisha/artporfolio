@@ -10,10 +10,10 @@ export const cartChangeEvent = "cartchange";
 
 /**
  * The cart as the browser keeps it. Its version names its shape, so a cart kept in an older one is
- * read as empty, never misread.
+ * read as empty, never misread: version 2 names what of a work each line holds.
  */
 const storedCartSchema = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
   lines: z.array(cartLineSchema),
 });
 
@@ -36,7 +36,7 @@ export function storedCart(): CartLine[] {
  */
 export function storeCart(lines: readonly CartLine[]): void {
   try {
-    localStorage.setItem(cartStorageKey, JSON.stringify({ version: 1, lines }));
+    localStorage.setItem(cartStorageKey, JSON.stringify({ version: 2, lines }));
   } catch {
     // Blocked or full: the page still shows what the visitor chose.
   }

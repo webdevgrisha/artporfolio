@@ -41,14 +41,26 @@ describe("workLabel", () => {
     );
   });
 
-  it("marks the discount of a work on sale only", () => {
+  it("marks the discount of the price the card shows: the original's, else a print's", () => {
     const price = priceFixture(400, 25);
+    const marks = (changes: Parameters<typeof workFixture>[0]) =>
+      workLabel(workFixture(changes), materialTitles, "en").marks;
 
-    expect(workLabel(workFixture({ price }), materialTitles, "en").marks).toEqual([
+    expect(marks({ original: { price, status: "available" } })).toEqual([
       { kind: "sale", text: "−25%" },
     ]);
     expect(
-      workLabel(workFixture({ price, saleStatus: "reserved" }), materialTitles, "en").marks,
+      marks({
+        original: { price: priceFixture(900), status: "available" },
+        print: { price, quantity: 3 },
+      }),
+    ).toEqual([]);
+    expect(marks({ original: null, print: { price, quantity: 3 } })).toEqual([
+      { kind: "sale", text: "−25%" },
+    ]);
+    // The API hides the price of what cannot be bought.
+    expect(
+      marks({ original: { price: null, status: "reserved" }, saleStatus: "reserved" }),
     ).toEqual([]);
   });
 

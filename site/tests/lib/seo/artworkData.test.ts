@@ -38,23 +38,38 @@ describe("artworkData", () => {
     });
   });
 
-  it("offers a work on sale at its price after the discount", () => {
-    const data = artworkData(work({ price: priceFixture(400, 25) }), context);
-
-    expect(data["@type"]).toEqual(["VisualArtwork", "Product"]);
-    expect(data.offers).toEqual({
+  it("offers the original and a print on sale, each at its price after the discount", () => {
+    const data = artworkData(
+      work({
+        original: { price: priceFixture(400, 25), status: "available" },
+        print: { price: priceFixture(40), quantity: 5 },
+      }),
+      context,
+    );
+    const offer = {
       "@type": "Offer",
       availability: "https://schema.org/InStock",
-      price: 300,
-      priceCurrency: "USD",
       url: context.url,
-    });
+    };
+
+    expect(data["@type"]).toEqual(["VisualArtwork", "Product"]);
+    expect(data.offers).toEqual([
+      { ...offer, price: 300, priceCurrency: "USD" },
+      { ...offer, price: 40, priceCurrency: "USD" },
+    ]);
   });
 
-  it("offers nothing for a work without a price or that cannot be bought", () => {
+  it("offers nothing without a price, or of what cannot be bought", () => {
     expect(artworkData(work(), context)).not.toHaveProperty("offers");
     expect(
-      artworkData(work({ price: priceFixture(400), saleStatus: "reserved" }), context),
+      artworkData(
+        work({
+          original: { price: null, status: "reserved" },
+          print: { price: null, quantity: 0 },
+          saleStatus: "reserved",
+        }),
+        context,
+      ),
     ).not.toHaveProperty("offers");
   });
 

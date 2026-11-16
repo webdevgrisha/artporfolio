@@ -1,4 +1,5 @@
 import type { Work } from "@/lib/api/gallery";
+import { buyableOffers } from "@/lib/gallery/workOffers";
 import { artistName } from "@/lib/site/artistName";
 
 /** What the page of a work says of it beyond what the visitor reads. */
@@ -22,16 +23,17 @@ function centimetres(value: number) {
 
 /**
  * The work as search engines read it, schema.org in JSON-LD: a VisualArtwork, with its artist,
- * date, place, medium and size. A work on sale is a Product too, with its offer: its price after
- * the discount, in stock, so a search can show its photo with its price. A work that cannot be
- * bought has no price here either, as the API gives none.
+ * date, place, medium and size. A work on sale is a Product too, with its offers, the original and
+ * a print, each at its price after the discount, in stock, so a search can show its photo with its
+ * price. What cannot be bought has no price here either, as the API gives none.
  */
 export function artworkData(work: Work, context: ArtworkContext): Record<string, unknown> {
   const { description, languageTag, medium, place, url } = context;
   const image = work.photo.sources.webp.reduce((widest, next) =>
     next.width > widest.width ? next : widest,
   );
-  const onSale = work.saleStatus === "available" && work.price !== null;
+  const offers = buyableOffers(work);
+  const onSale = offers.length > 0;
 
   return {
     "@context": "https://schema.org",
@@ -47,16 +49,15 @@ export function artworkData(work: Work, context: ArtworkContext): Record<string,
     ...(place && { locationCreated: { "@type": "Place", name: place } }),
     width: centimetres(work.size.width),
     height: centimetres(work.size.height),
-    ...(onSale &&
-      work.price && {
-        offers: {
-          "@type": "Offer",
-          availability: "https://schema.org/InStock",
-          price: work.price.finalAmount,
-          priceCurrency: work.price.currency,
-          url,
-        },
-      }),
+    ...(onSale && {
+      offers: offers.map(({ price }) => ({
+        "@type": "Offer",
+        availability: "https://schema.org/InStock",
+        price: price.finalAmount,
+        priceCurrency: price.currency,
+        url,
+      })),
+    }),
   };
 }
 

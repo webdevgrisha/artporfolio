@@ -1,26 +1,39 @@
 import { z } from "zod";
 
+import { workOffers } from "@/lib/api/gallery";
+
 /**
- * A work in the cart: its id, its slug to read it again by its page, and how many of it. Only what
- * the visitor chose: its price, its title and whether it is still for sale are read again each time
- * the cart is shown, so they are never stale.
+ * A line of the cart: what of which work, by its id and its slug to read it again by its page, and
+ * how many. Only what the visitor chose: its price, its title and whether it is still for sale are
+ * read again each time the cart is shown, so they are never stale.
  */
 export const cartLineSchema = z.object({
   workId: z.string(),
+  offer: z.enum(workOffers),
   slug: z.string(),
   quantity: z.number().int().positive(),
 });
 
 export type CartLine = z.infer<typeof cartLineSchema>;
 
-/** Whether the work `workId` is in the cart. */
-export function hasWork(lines: readonly CartLine[], workId: string): boolean {
-  return lines.some((line) => line.workId === workId);
+/** What of which work a line holds. */
+export type CartItem = Pick<CartLine, "offer" | "workId">;
+
+function isLineOf({ offer, workId }: CartItem): (line: CartLine) => boolean {
+  return (line) => line.workId === workId && line.offer === offer;
 }
 
-/** The cart with one of the work added, or the same cart when the work is already in it. */
-export function withWork(lines: readonly CartLine[], workId: string, slug: string): CartLine[] {
-  if (hasWork(lines, workId)) return [...lines];
+/** Whether the cart holds `item`. */
+export function hasItem(lines: readonly CartLine[], item: CartItem): boolean {
+  return lines.some(isLineOf(item));
+}
 
-  return [...lines, { workId, slug, quantity: 1 }];
+/** The cart with one of `item` added, or the same cart when it holds it already. */
+export function withItem(
+  lines: readonly CartLine[],
+  item: CartItem & Pick<CartLine, "slug">,
+): CartLine[] {
+  if (hasItem(lines, item)) return [...lines];
+
+  return [...lines, { ...item, quantity: 1 }];
 }

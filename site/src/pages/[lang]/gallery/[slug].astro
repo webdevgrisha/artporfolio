@@ -107,10 +107,10 @@ function letter(
   return { href: `mailto:${email}?${query}`, text: t(language, textKey) };
 }
 
-// A work on sale goes into the cart by its price; one without a price is asked about. A sold one
-// leads to a work like it, as galleries do.
+// What has a price goes into the cart; an original for sale without one is asked about. A sold
+// work leads to a work like it, as galleries do.
 const ask =
-  work.saleStatus === "available" && work.price === null
+  work.original?.status === "available" && work.original.price === null
     ? letter(work.title, "work.askSubject", "work.ask")
     : null;
 const askSimilar =

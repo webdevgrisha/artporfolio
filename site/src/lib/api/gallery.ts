@@ -5,8 +5,16 @@ import { photoSchema } from "@/lib/api/image";
 /** How many works a work is: one, two or three panels, or a set, such as prints of one original. */
 export const workFormats = ["single", "diptych", "triptych", "set"] as const;
 
-/** Whether a work can be bought; independent of its price. */
+/**
+ * Whether anything of a work can be bought: its original or a print; else whether the original is
+ * reserved or sold, or nothing is offered. The API computes it from the original and the prints.
+ */
 export const saleStatuses = ["available", "reserved", "sold", "notForSale"] as const;
+
+/** What of a work can be bought: the original, or a print of it on a sheet. */
+export const workOffers = ["original", "print"] as const;
+
+export type WorkOffer = (typeof workOffers)[number];
 
 /** Width and height, in centimetres or in inches. */
 const sizeSchema = z.object({
@@ -28,6 +36,21 @@ const priceSchema = amountsSchema.extend({
   discountPercent: z.number().nullable(),
   /** By currency code. */
   prices: z.record(z.string(), amountsSchema),
+});
+
+/** The original as it is sold; a work whose original is not for sale has none. */
+const originalSchema = z.object({
+  status: z.enum(["available", "reserved", "sold"]),
+  /** Null for one sold on request, and for one that cannot be bought now: its price is private. */
+  price: priceSchema.nullable(),
+});
+
+/** The prints of a work on a sheet. */
+const printSchema = z.object({
+  /** How many are left; 0 once sold out. */
+  quantity: z.number().int().nonnegative(),
+  /** Null once sold out. */
+  price: priceSchema.nullable(),
 });
 
 /** A work in the list of works, with its texts in the language of the page. */
@@ -58,8 +81,10 @@ const workSummarySchema = z.object({
   /** How many works a set has; null for any other format. */
   partCount: z.number().int().nullable(),
   saleStatus: z.enum(saleStatuses),
-  /** Null for a work without a price, and for one that cannot be bought now: its price is private. */
-  price: priceSchema.nullable(),
+  /** Null when the original is not for sale. */
+  original: originalSchema.nullable(),
+  /** Null for a work without prints. */
+  print: printSchema.nullable(),
 });
 
 /** A value of a filter with the number of works it would list with the other filters. */

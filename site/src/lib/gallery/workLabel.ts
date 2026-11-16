@@ -1,4 +1,5 @@
 import type { WorkSummary } from "@/lib/api/gallery";
+import { buyableOffers } from "@/lib/gallery/workOffers";
 import type { Language } from "@/lib/i18n/languages";
 import { languageTag } from "@/lib/i18n/languageTag";
 import { t } from "@/lib/i18n/translate";
@@ -49,8 +50,9 @@ export function workLabel(
     country,
     format,
     materialIds,
+    original,
     partCount,
-    price,
+    print,
     saleStatus,
     size,
     sizeInches,
@@ -69,8 +71,11 @@ export function workLabel(
       : (new Intl.DisplayNames([tag], { type: "region" }).of(country) ?? null);
   const placeParts = [city, countryName].filter((part): part is string => Boolean(part));
 
-  if (isOnSale && price?.discountPercent) {
-    marks.push({ kind: "sale", text: `−${price.discountPercent}%` });
+  // The discount of the price the card shows: the original's, else a print's.
+  const [shown] = buyableOffers({ original, print });
+
+  if (shown?.price.discountPercent) {
+    marks.push({ kind: "sale", text: `−${shown.price.discountPercent}%` });
   }
 
   if (format === "diptych" || format === "triptych") {

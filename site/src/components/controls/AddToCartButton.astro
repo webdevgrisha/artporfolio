@@ -1,7 +1,8 @@
 ---
 /**
- * The button that puts a work in the cart, as in the mockups: «Add to cart», then «In cart» once
- * it is there, in this tab or in another. A screen reader hears that the work was added.
+ * The button that puts what of a work it names, the original or a print, in the cart, as in the
+ * mockups: «Add to cart», then «In cart» once it is there, in this tab or in another. A screen
+ * reader hears that it was added.
  *
  * The cart is kept in the browser (storedCart), so the button needs a script: without one it is
  * not shown. Whatever the block puts in its slot goes inside the button, such as a plate that
@@ -11,18 +12,20 @@
  */
 import FramedButton from "@/components/ui/FramedButton.astro";
 import VisuallyHidden from "@/components/ui/VisuallyHidden.astro";
+import type { WorkOffer } from "@/lib/api/gallery";
 import type { Language } from "@/lib/i18n/languages";
 import { t } from "@/lib/i18n/translate";
 
 interface Props {
   class?: string | undefined;
   language: Language;
+  offer: WorkOffer;
   /** The work, by its id and its slug. */
   slug: string;
   workId: string;
 }
 
-const { class: className, language, slug, workId, ...attributes } = Astro.props;
+const { class: className, language, offer, slug, workId, ...attributes } = Astro.props;
 ---
 
 <div class="add-to-cart" data-add-to-cart hidden>
@@ -30,6 +33,7 @@ const { class: className, language, slug, workId, ...attributes } = Astro.props;
     as="button"
     class:list={["add-to-cart-button", className]}
     data-added={t(language, "cart.added")}
+    data-offer={offer}
     data-slug={slug}
     data-work-id={workId}
     type="button"
@@ -43,25 +47,27 @@ const { class: className, language, slug, workId, ...attributes } = Astro.props;
 </div>
 
 <script>
-  import { hasWork, withWork } from "@/lib/cart/cartLines";
+  import { workOffers } from "@/lib/api/gallery";
+  import { hasItem, withItem } from "@/lib/cart/cartLines";
   import { onCartChange } from "@/lib/cart/onCartChange";
   import { storeCart, storedCart } from "@/lib/cart/storedCart";
 
   for (const block of document.querySelectorAll<HTMLElement>("[data-add-to-cart]")) {
     const button = block.querySelector<HTMLButtonElement>(".add-to-cart-button");
     const status = block.querySelector<HTMLElement>(".add-to-cart-status");
-    const { added = "", slug, workId } = button?.dataset ?? {};
-    if (!button || !status || !slug || !workId) continue;
+    const { added = "", offer, slug, workId } = button?.dataset ?? {};
+    const item = workOffers.find((known) => known === offer);
+    if (!button || !status || !item || !slug || !workId) continue;
 
     const showState = () => {
-      button.toggleAttribute("data-in-cart", hasWork(storedCart(), workId));
+      button.toggleAttribute("data-in-cart", hasItem(storedCart(), { offer: item, workId }));
     };
 
     button.addEventListener("click", () => {
       const lines = storedCart();
-      if (hasWork(lines, workId)) return;
+      if (hasItem(lines, { offer: item, workId })) return;
 
-      storeCart(withWork(lines, workId, slug));
+      storeCart(withItem(lines, { offer: item, slug, workId }));
       status.textContent = added;
     });
     onCartChange(showState);

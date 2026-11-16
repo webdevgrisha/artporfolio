@@ -30,6 +30,7 @@ import Price from "@/components/ui/Price.astro";
 import UnitText from "@/components/ui/UnitText.astro";
 import type { Work } from "@/lib/api/gallery";
 import type { WorkLabel } from "@/lib/gallery/workLabel";
+import { buyableOffers } from "@/lib/gallery/workOffers";
 import type { Language } from "@/lib/i18n/languages";
 import { t } from "@/lib/i18n/translate";
 import { srcset } from "@/lib/images/srcset";
@@ -54,8 +55,16 @@ interface Props {
 }
 
 const { ask, askSimilar, collection, heading, label, language, viewer, work } = Astro.props;
-const { photo, price, title } = work;
+const { photo, title } = work;
 const { isOnSale, marks, medium, size, status, year } = label;
+const offers = buyableOffers(work);
+// A work with prints names each row, the original and the print; one without needs no names.
+const namesOffers = work.print !== null;
+// While prints are on sale, what became of the original is told in its place, quietly.
+const originalNote =
+  isOnSale && (work.original?.status === "sold" || work.original?.status === "reserved")
+    ? t(language, work.original.status === "sold" ? "work.originalSold" : "work.originalReserved")
+    : null;
 // The discount stands by the price and the status in the place of the button, as in the mockups;
 // how many works it is, as a mark over the title.
 const formatMarks = marks.filter(({ kind }) => kind === "format");
@@ -114,21 +123,12 @@ const isReserved = work.saleStatus === "reserved";
       </button>
     </div>
     {
-      isOnSale && (price || ask) && (
+      isOnSale && (offers.length > 0 || ask) && (
         <div class="purchase">
-          {price && <Price class="price" language={language} price={price} showPercent />}
-          {price ? (
-            <AddToCartButton class="buy" language={language} slug={work.slug} workId={work.id}>
-              <span aria-hidden="true" class="plate">
-                <Picture alt="" class="plate-photo" image={photo} sizes="10vw" />
-                <span class="plate-text">
-                  <span class="cart-add">{t(language, "cart.add")}</span>
-                  <span class="cart-in">{t(language, "cart.in")}</span>
-                </span>
-              </span>
-            </AddToCartButton>
-          ) : (
-            ask && (
+          {originalNote && <p class="offer-note">{originalNote}</p>}
+          {ask && (
+            <div class="offer">
+              {namesOffers && <p class="offer-name">{t(language, "work.original")}</p>}
               <FramedButton as="a" class="buy" href={ask.href}>
                 {ask.text}
                 <span aria-hidden="true" class="plate">
@@ -136,8 +136,29 @@ const isReserved = work.saleStatus === "reserved";
                   <span class="plate-text">{ask.text}</span>
                 </span>
               </FramedButton>
-            )
+            </div>
           )}
+          {offers.map(({ offer, price }) => (
+            <div class="offer">
+              {namesOffers && <p class="offer-name">{t(language, `work.${offer}`)}</p>}
+              <Price class="price" language={language} price={price} showPercent />
+              <AddToCartButton
+                class="buy"
+                language={language}
+                offer={offer}
+                slug={work.slug}
+                workId={work.id}
+              >
+                <span aria-hidden="true" class="plate">
+                  <Picture alt="" class="plate-photo" image={photo} sizes="10vw" />
+                  <span class="plate-text">
+                    <span class="cart-add">{t(language, "cart.add")}</span>
+                    <span class="cart-in">{t(language, "cart.in")}</span>
+                  </span>
+                </span>
+              </AddToCartButton>
+            </div>
+          ))}
         </div>
       )
     }
@@ -345,11 +366,30 @@ const isReserved = work.saleStatus === "reserved";
     }
   }
 
-  /* The price and the button close together, as one thing. */
+  /*
+   * Each thing to buy apart, the original first; its name, price and button close together, as
+   * one thing.
+   */
   .purchase {
     display: flex;
     flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .offer {
+    display: flex;
+    flex-direction: column;
     gap: var(--space-4);
+  }
+
+  /* Small and quiet, as the label: the price under it speaks. */
+  .offer-name,
+  .offer-note {
+    margin: 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
   }
 
   /* A step larger than the label, the price before the discount small under it. */
