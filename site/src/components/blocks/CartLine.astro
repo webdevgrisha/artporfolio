@@ -41,17 +41,19 @@ const focusKey = `${workId}/${offer}`;
   data-quantity={quantity}
   data-work-id={workId}
 >
-  <div class="frame" style={work && `--aspect: ${work.photo.width} / ${work.photo.height}`}>
-    {
-      work && (
-        <Picture
-          alt=""
-          class="photo"
-          image={work.photo}
-          sizes="(width >= 40rem) 16rem, 100vw"
-        />
-      )
-    }
+  <div class="frame-cell" style={work && `--aspect: ${work.photo.width} / ${work.photo.height}`}>
+    <div class:list={["frame", { gone: !work }]}>
+      {
+        work && (
+          <Picture
+            alt=""
+            class="photo"
+            image={work.photo}
+            sizes="(width >= 40rem) 16rem, 100vw"
+          />
+        )
+      }
+    </div>
   </div>
   <div class="about">
     <h3 class="title">
@@ -133,6 +135,38 @@ const focusKey = `${workId}/${offer}`;
       row-gap: var(--space-2);
       column-gap: var(--layout-space-4);
     }
+
+    /*
+     * The words stand on the lines of the frame: the capitals of the title at its top, «Remove»
+     * on its foot.
+     */
+    .about {
+      text-box: trim-start cap alphabetic;
+    }
+
+    /* The room a finger needs reaches up from its words. */
+    .remove {
+      display: flex;
+      align-items: end;
+      align-self: end;
+    }
+
+    .remove-text {
+      text-box: trim-end cap alphabetic;
+    }
+  }
+
+  /* Firefox has no `text-box`: the same room is cut by the margins. */
+  @supports not (text-box: trim-both cap alphabetic) {
+    @container cart-lines (width >= 24rem) {
+      .about {
+        margin-block-start: calc(-1 * var(--text-trim));
+      }
+
+      .remove-text {
+        margin-block-end: calc(-1 * var(--text-trim));
+      }
+    }
   }
 
   /*
@@ -155,23 +189,45 @@ const focusKey = `${workId}/${offer}`;
     .cart-line:first-child {
       border-block-start: var(--line-width) solid var(--color-line);
     }
+
+    /* In the row everything stands in its middle, as in the mockup of the page. */
+    .frame-cell,
+    .remove {
+      align-self: center;
+    }
   }
 
-  /* The work on a mat in a frame, whole, as in the mockups. */
-  .frame {
-    display: grid;
+  /* The column of the frame, which sizes it. */
+  .frame-cell {
     grid-area: frame;
-    place-items: center;
-    aspect-ratio: 4 / 3;
-    padding: var(--space-3);
-    container-type: size;
+    container-type: inline-size;
+  }
+
+  /*
+   * The work on a mat in a frame, whole, as in the mockups: the frame takes the shape of the work,
+   * so the mat is as wide on every side, a tenth of the column. A horizontal work fills the column;
+   * an upright one is as tall as a horizontal one of 4 by 3 would be, its frame narrower.
+   */
+  .frame {
+    --mat: 10cqi;
+    /* What the work may take: the column, less the mat and the line of the frame on both sides. */
+    --room: calc(100cqi - 2 * (var(--mat) + var(--line-width)));
+
+    inline-size: fit-content;
+    padding: var(--mat);
     border: var(--line-width) solid var(--color-line);
   }
 
-  /* As large as the mat lets it be, in its own shape. */
   .photo {
-    inline-size: min(100cqi, 100cqb * (var(--aspect)));
+    display: block;
+    inline-size: min(var(--room), var(--room) * 3 / 4 * var(--aspect));
     aspect-ratio: var(--aspect);
+  }
+
+  /* A work no longer on the site: an empty frame of 4 by 3. */
+  .frame.gone {
+    inline-size: 100cqi;
+    aspect-ratio: 4 / 3;
   }
 
   .unavailable .photo {

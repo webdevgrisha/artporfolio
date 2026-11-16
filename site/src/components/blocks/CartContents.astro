@@ -95,6 +95,11 @@ const total = {
     gap: var(--space-4);
   }
 
+  /* The note belongs to the total: closer to it than the button is. */
+  .total + .shipping {
+    margin-block-start: calc(var(--space-2) - var(--space-4));
+  }
+
   .total {
     display: flex;
     flex-wrap: wrap;
@@ -151,8 +156,8 @@ const total = {
   }
 
   /*
-   * The panel: the total under a line at its foot, as in its mockup, however few the lines; after
-   * them when they are many.
+   * The panel: the total at its foot, however few the lines; after them when they are many. No
+   * line above it: the room around the works sets them apart.
    */
   .panel {
     display: flex;
@@ -162,9 +167,7 @@ const total = {
   }
 
   .panel .summary {
-    padding-block-start: var(--layout-space-4);
     margin-block-start: auto;
-    border-block-start: var(--line-width) solid var(--color-line);
   }
 
   .panel .total {
