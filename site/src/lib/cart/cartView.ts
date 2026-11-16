@@ -1,7 +1,7 @@
+import { Idiomorph } from "idiomorph";
 import { workOffers } from "@/lib/api/gallery";
 import type { CartLine } from "@/lib/cart/cartLines";
 import { onCartChange } from "@/lib/cart/onCartChange";
-import { redrawCart } from "@/lib/cart/redrawCart";
 import { storeCart, storedCart } from "@/lib/cart/storedCart";
 import { baseCurrency } from "@/lib/site/currency";
 import { visitorCurrency } from "@/lib/site/visitorCurrency";
@@ -88,7 +88,17 @@ export function cartView(host: HTMLElement, isShown: () => boolean = () => true)
 
     const focusKey = focusedKey();
 
-    redrawCart(body, html);
+    // HTML of the server of the site itself, drawn by its components. Changed in place, only where
+    // it differs: the list keeps where it was scrolled to, each line (by its `id`) its photo. The
+    // page marks a photo once shown (`data-loaded`), which the new HTML lacks: the mark stays, or
+    // the photo would fade in again.
+    Idiomorph.morph(body, html, {
+      callbacks: {
+        beforeAttributeUpdated: (name, _element, change) =>
+          !(name === "data-loaded" && change === "remove"),
+      },
+      morphStyle: "innerHTML",
+    });
     show("ready");
     restoreFocus(focusKey);
     if (changedHere && status) {

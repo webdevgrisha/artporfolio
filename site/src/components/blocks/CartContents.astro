@@ -44,7 +44,7 @@ const total = {
 
 <div class:list={["cart-contents", view]}>
   <ul class="lines" data-cart-lines>
-    {quote.lines.map((line) => <CartLine currency={quote.currency} language={language} line={line} />)}
+    {quote.lines.map((line) => <CartLine currency={quote.currency} language={language} line={line} view={view} />)}
   </ul>
   {
     view === "page" ? (
