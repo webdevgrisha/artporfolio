@@ -10,8 +10,9 @@
  * The work shows whole, in its own shape, as high as the screen at most; it opens on the whole
  * screen, where it can be zoomed to its brushstrokes. Without a script it opens as a file.
  *
- * Until the shop opens, a work on sale is bought by a letter: the button writes one to the artist
- * about this work, its title in the subject and its address in the text. A work that cannot be
+ * A work on sale with a price goes into the cart by its button, as in the mockups; one on sale
+ * without a price is asked about by a letter to the artist, its title in the subject and its
+ * address in the text. A work that cannot be
  * bought says so in the place of that button, as in the mockups, on a plate filled as the button
  * is under the pointer, yet not a button: a sold work then leads to a letter about a work like it,
  * a reserved one to a window that asks where to write once it is free again (NotifyDialog).
@@ -21,6 +22,7 @@
  */
 import NotifyDialog from "@/components/blocks/NotifyDialog.astro";
 import WallView from "@/components/blocks/WallView.astro";
+import AddToCartButton from "@/components/controls/AddToCartButton.astro";
 import FramedButton from "@/components/ui/FramedButton.astro";
 import WallIcon from "@/components/ui/icons/WallIcon.astro";
 import Picture from "@/components/ui/Picture.astro";
@@ -34,7 +36,10 @@ import { srcset } from "@/lib/images/srcset";
 import type { ViewerLabels } from "@/lib/site/photoViewer";
 
 interface Props {
-  /** A letter to the artist about the work, or null when the artist gives no address. */
+  /**
+   * A letter to the artist about a work on sale without a price, or null when the artist gives no
+   * address; a work with a price goes into the cart instead.
+   */
   ask: { href: string; text: string } | null;
   /** For a sold work, a letter to the artist about a work like it, or null. */
   askSimilar: { href: string; text: string } | null;
@@ -112,14 +117,26 @@ const isReserved = work.saleStatus === "reserved";
       isOnSale && (price || ask) && (
         <div class="purchase">
           {price && <Price class="price" language={language} price={price} showPercent />}
-          {ask && (
-            <FramedButton as="a" class="ask" href={ask.href}>
-              {ask.text}
+          {price ? (
+            <AddToCartButton class="buy" language={language} slug={work.slug} workId={work.id}>
               <span aria-hidden="true" class="plate">
                 <Picture alt="" class="plate-photo" image={photo} sizes="10vw" />
-                <span class="plate-text">{ask.text}</span>
+                <span class="plate-text">
+                  <span class="cart-add">{t(language, "cart.add")}</span>
+                  <span class="cart-in">{t(language, "cart.in")}</span>
+                </span>
               </span>
-            </FramedButton>
+            </AddToCartButton>
+          ) : (
+            ask && (
+              <FramedButton as="a" class="buy" href={ask.href}>
+                {ask.text}
+                <span aria-hidden="true" class="plate">
+                  <Picture alt="" class="plate-photo" image={photo} sizes="10vw" />
+                  <span class="plate-text">{ask.text}</span>
+                </span>
+              </FramedButton>
+            )
           )}
         </div>
       )
@@ -424,7 +441,7 @@ const isReserved = work.saleStatus === "reserved";
 
   /* Across the column on a phone and a laptop, as wide as its words on a tablet. */
   @media (width >= 40rem) {
-    .ask,
+    .buy,
     .closed {
       align-self: flex-start;
     }
@@ -442,7 +459,7 @@ const isReserved = work.saleStatus === "reserved";
   }
 
   @media (hover: hover) {
-    .ask {
+    .buy {
       position: relative;
     }
 
@@ -466,7 +483,7 @@ const isReserved = work.saleStatus === "reserved";
       clip-path: inset(0 0 0 100%);
     }
 
-    .ask:is(:hover, :focus-visible) .plate {
+    .buy:is(:hover, :focus-visible) .plate {
       clip-path: inset(0);
     }
 
@@ -474,7 +491,7 @@ const isReserved = work.saleStatus === "reserved";
      * The stroke is the sign of the pointer here: the colors of the button do not change places
      * under it (FramedButton), or a white button would flash ahead of the stroke as it fills.
      */
-    .purchase .ask:is(:hover, :focus-visible) {
+    .purchase .buy:is(:hover, :focus-visible) {
       color: var(--color-text);
       background: var(--color-surface);
     }
@@ -510,7 +527,7 @@ const isReserved = work.saleStatus === "reserved";
       margin-block-start: auto;
     }
 
-    .ask,
+    .buy,
     .closed {
       align-self: stretch;
     }

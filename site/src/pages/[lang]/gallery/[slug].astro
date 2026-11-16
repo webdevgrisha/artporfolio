@@ -107,8 +107,12 @@ function letter(
   return { href: `mailto:${email}?${query}`, text: t(language, textKey) };
 }
 
-// A work on sale is asked about; a sold one leads to a work like it, as galleries do.
-const ask = work.saleStatus === "available" ? letter(work.title, "work.askSubject", "work.ask") : null;
+// A work on sale goes into the cart by its price; one without a price is asked about. A sold one
+// leads to a work like it, as galleries do.
+const ask =
+  work.saleStatus === "available" && work.price === null
+    ? letter(work.title, "work.askSubject", "work.ask")
+    : null;
 const askSimilar =
   work.saleStatus === "sold" ? letter(work.title, "work.askSimilarSubject", "work.askSimilar") : null;
 const viewer = {

@@ -1,0 +1,87 @@
+---
+/**
+ * The button that puts a work in the cart, as in the mockups: «Add to cart», then «In cart» once
+ * it is there, in this tab or in another. A screen reader hears that the work was added.
+ *
+ * The cart is kept in the browser (storedCart), so the button needs a script: without one it is
+ * not shown. Whatever the block puts in its slot goes inside the button, such as a plate that
+ * fills it under the pointer: that plate shows the same words when it holds both labels with the
+ * classes `cart-add` and `cart-in`. The block places the button itself, by `class`: the wrapper
+ * around it, which holds what a screen reader hears, takes no room.
+ */
+import FramedButton from "@/components/ui/FramedButton.astro";
+import VisuallyHidden from "@/components/ui/VisuallyHidden.astro";
+import type { Language } from "@/lib/i18n/languages";
+import { t } from "@/lib/i18n/translate";
+
+interface Props {
+  class?: string | undefined;
+  language: Language;
+  /** The work, by its id and its slug. */
+  slug: string;
+  workId: string;
+}
+
+const { class: className, language, slug, workId, ...attributes } = Astro.props;
+---
+
+<div class="add-to-cart" data-add-to-cart hidden>
+  <FramedButton
+    as="button"
+    class:list={["add-to-cart-button", className]}
+    data-added={t(language, "cart.added")}
+    data-slug={slug}
+    data-work-id={workId}
+    type="button"
+    {...attributes}
+  >
+    <span class="cart-add">{t(language, "cart.add")}</span>
+    <span class="cart-in">{t(language, "cart.in")}</span>
+    <slot />
+  </FramedButton>
+  <VisuallyHidden class="add-to-cart-status" role="status" />
+</div>
+
+<script>
+  import { hasWork, withWork } from "@/lib/cart/cartLines";
+  import { onCartChange } from "@/lib/cart/onCartChange";
+  import { storeCart, storedCart } from "@/lib/cart/storedCart";
+
+  for (const block of document.querySelectorAll<HTMLElement>("[data-add-to-cart]")) {
+    const button = block.querySelector<HTMLButtonElement>(".add-to-cart-button");
+    const status = block.querySelector<HTMLElement>(".add-to-cart-status");
+    const { added = "", slug, workId } = button?.dataset ?? {};
+    if (!button || !status || !slug || !workId) continue;
+
+    const showState = () => {
+      button.toggleAttribute("data-in-cart", hasWork(storedCart(), workId));
+    };
+
+    button.addEventListener("click", () => {
+      const lines = storedCart();
+      if (hasWork(lines, workId)) return;
+
+      storeCart(withWork(lines, workId, slug));
+      status.textContent = added;
+    });
+    onCartChange(showState);
+    showState();
+    block.hidden = false;
+  }
+</script>
+
+<style>
+  .add-to-cart[hidden] {
+    display: none;
+  }
+
+  .add-to-cart {
+    display: contents;
+  }
+
+  /* One of the two labels, here and in a plate in the slot. */
+  .add-to-cart-button:not([data-in-cart]) :global(.cart-in),
+  .add-to-cart-button[data-in-cart] :global(.cart-add) {
+    display: none;
+  }
+</style>
