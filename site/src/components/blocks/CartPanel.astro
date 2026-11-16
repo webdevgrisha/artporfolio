@@ -72,6 +72,7 @@ const titleId = `${cartPanelId}-title`;
 <script>
   import { cartPanelOpenEvent, openCartPanel } from "@/lib/cart/cartPanel";
   import { cartView } from "@/lib/cart/cartView";
+  import { markMoreBelow } from "@/lib/cart/markMoreBelow";
   import { showCartCount } from "@/lib/cart/showCartCount";
   import { returnFocusQuietly } from "@/lib/site/returnFocusQuietly";
   import { rollUpOnClose } from "@/lib/site/rollUpOnClose";
@@ -83,6 +84,7 @@ const titleId = `${cartPanelId}-title`;
     rollUpOnClose(panel);
     returnFocusQuietly(panel);
     standInDialogControls(panel);
+    markMoreBelow(panel);
 
     // Drawn while open only: a closed panel is drawn afresh as it opens.
     const view = cartView(panel, () => panel.open);
@@ -103,8 +105,8 @@ const titleId = `${cartPanelId}-title`;
 <style>
   /*
    * At the end of the screen, its full height, as wide as in the mockups; the whole screen on a
-   * phone. Its own column: the heading and the cross at the top, then what the cart holds, which
-   * scrolls when it is long.
+   * phone. Its own column: the heading and the cross at the top, then what the cart holds. On a
+   * low screen all of it scrolls; on a taller one only the works do (CartContents).
    */
   .cart-panel {
     inset: 0 0 0 auto;
@@ -259,6 +261,20 @@ const titleId = `${cartPanelId}-title`;
     display: flex;
     flex: 1;
     flex-direction: column;
+  }
+
+  /*
+   * Tall enough for the heading, the total and its button to stay and leave the works room: only
+   * the works scroll, the total and the button always in sight, as in the carts of shops.
+   */
+  @media (height >= 37.5rem) {
+    .cart-panel {
+      overflow: hidden;
+    }
+
+    .body:not([hidden]) {
+      min-block-size: 0;
+    }
   }
 
   /* While the lines are drawn again, they stay, a little faded. */
