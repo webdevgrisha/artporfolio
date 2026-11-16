@@ -112,7 +112,11 @@ const titleId = `${cartPanelId}-title`;
     max-inline-size: none;
     block-size: 100dvh;
     max-block-size: none;
-    padding: var(--layout-space-6) var(--page-gutter);
+    /*
+     * One margin on every side, as in the mockups: from the capitals of the heading at the top to
+     * the foot of its button at the bottom.
+     */
+    padding: var(--layout-space-12);
     margin: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -195,11 +199,6 @@ const titleId = `${cartPanelId}-title`;
   @media (width >= 40rem) {
     .cart-panel {
       inline-size: clamp(26rem, 40vw, 46rem);
-      padding-inline: var(--layout-space-12) var(--page-gutter);
-    }
-
-    .cart-panel:dir(rtl) {
-      padding-inline: var(--page-gutter) var(--layout-space-12);
     }
   }
 
@@ -210,12 +209,21 @@ const titleId = `${cartPanelId}-title`;
     justify-content: space-between;
   }
 
+  /* Its box ends at the top of its capitals and at its baseline, so the margin above is the panel's. */
   .heading {
     margin: 0;
     font-size: var(--font-size-1);
     font-weight: inherit;
+    text-box: trim-both cap alphabetic;
     text-transform: uppercase;
     letter-spacing: var(--letter-spacing-caps);
+  }
+
+  /* Firefox has no `text-box`: the same room is cut by the margins. */
+  @supports not (text-box: trim-both cap alphabetic) {
+    .heading {
+      margin-block: calc(-1 * var(--text-trim));
+    }
   }
 
   /* Only where the focus starts or comes back to, not a control: it shows no ring. */
@@ -231,6 +239,11 @@ const titleId = `${cartPanelId}-title`;
     inline-size: var(--min-tap-target-size);
     block-size: var(--min-tap-target-size);
     padding: 0;
+    /*
+     * Its box reaches past the margin, so the cross ends where the panel's content ends and stands
+     * in the middle of the capitals of the heading (their height is 0.7em in Absans), as large.
+     */
+    margin-block: calc(0.35em - var(--min-tap-target-size) / 2);
     margin-inline-end: calc((1.25em - var(--min-tap-target-size)) / 2);
     font: inherit;
     font-size: var(--font-size-1);
