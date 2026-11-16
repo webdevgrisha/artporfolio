@@ -1,7 +1,13 @@
 import type { z } from "zod";
 
-import { maxWorkSetSize, minWorkSetSize, type WorkFormat } from "@/entities/gallery";
+import {
+  maxPrintQuantity,
+  maxWorkSetSize,
+  minWorkSetSize,
+  type WorkFormat,
+} from "@/entities/gallery";
 
+import type { OriginalFormStatus } from "./workOriginalStatus";
 import { discountError, priceError } from "./workPriceInput";
 
 /** Whether the month has not come yet; read when the form is checked. */
@@ -56,19 +62,89 @@ export function refinePartCount(
   }
 }
 
-/** Checks the price and the discount, which may both be empty: a work may have no price. */
-export function refinePrice(
-  { discountPercent, price }: { discountPercent: string; price: string },
+type PriceField = "originalPrice" | "printPrice";
+type DiscountField = "originalDiscount" | "printDiscount";
+
+/** Adds the errors of a price and its discount as typed, under their fields. */
+function addPriceIssues(
   context: z.RefinementCtx,
+  [price, priceField]: [string, PriceField],
+  [discount, discountField]: [string, DiscountField],
 ): void {
   const priceMessage = priceError(price);
-  const discountMessage = discountError(discountPercent, price);
+  const discountMessage = discountError(discount, price);
 
   if (priceMessage !== null) {
-    context.addIssue({ code: "custom", message: priceMessage, path: ["price"] });
+    context.addIssue({ code: "custom", message: priceMessage, path: [priceField] });
   }
 
   if (discountMessage !== null) {
-    context.addIssue({ code: "custom", message: discountMessage, path: ["discountPercent"] });
+    context.addIssue({ code: "custom", message: discountMessage, path: [discountField] });
   }
+}
+
+/**
+ * Checks the price of the original and its discount, which may both be empty: an original may be
+ * sold on request. An original not for sale hides them, keeping their text unchecked.
+ */
+export function refineOriginalPrice(
+  {
+    originalDiscount,
+    originalPrice,
+    originalStatus,
+  }: { originalDiscount: string; originalPrice: string; originalStatus: OriginalFormStatus },
+  context: z.RefinementCtx,
+): void {
+  if (originalStatus !== "notForSale") {
+    addPriceIssues(
+      context,
+      [originalPrice, "originalPrice"],
+      [originalDiscount, "originalDiscount"],
+    );
+  }
+}
+
+/** What is wrong with how many prints are left as typed, or null when it is a valid count. */
+function printQuantityError(text: string): string | null {
+  if (text === "") {
+    return "Введите количество";
+  }
+
+  if (!/^\d+$/.test(text)) {
+    return "Введите целое число";
+  }
+
+  return Number(text) > maxPrintQuantity
+    ? `Не больше ${maxPrintQuantity.toLocaleString("ru")}`
+    : null;
+}
+
+/**
+ * Checks the prints: how many are left, and their price, which a print always has, as it goes into
+ * the cart. Without prints the fields are hidden, keeping their text unchecked.
+ */
+export function refinePrint(
+  {
+    hasPrint,
+    printDiscount,
+    printPrice,
+    printQuantity,
+  }: { hasPrint: boolean; printDiscount: string; printPrice: string; printQuantity: string },
+  context: z.RefinementCtx,
+): void {
+  if (!hasPrint) {
+    return;
+  }
+
+  const quantityMessage = printQuantityError(printQuantity.trim());
+
+  if (quantityMessage !== null) {
+    context.addIssue({ code: "custom", message: quantityMessage, path: ["printQuantity"] });
+  }
+
+  if (printPrice.trim() === "") {
+    context.addIssue({ code: "custom", message: "Введите цену", path: ["printPrice"] });
+  }
+
+  addPriceIssues(context, [printPrice, "printPrice"], [printDiscount, "printDiscount"]);
 }

@@ -1,6 +1,9 @@
 import type { ListPhotoItem, PhotoBody } from "@/shared/api/photo";
 
-import type { WorkFormat, WorkPrice, WorkSaleStatus, WorkSize } from "../../model/galleryWork";
+import type { OriginalStatus, WorkFormat, WorkPrice, WorkSize } from "../../model/galleryWork";
+
+/** A price as the admin sets it; the server computes the amount after the discount. */
+type WorkPriceBody = Omit<WorkPrice, "finalAmount">;
 
 /** A work as the admin saves it: every field at once. */
 export interface GalleryWorkBody {
@@ -34,7 +37,8 @@ export interface GalleryWorkBody {
   format: WorkFormat;
   /** How many works the set has; null for any other format. */
   partCount: number | null;
-  saleStatus: WorkSaleStatus;
-  /** Null for a work without a price; the server computes the amount after the discount. */
-  price: Omit<WorkPrice, "finalAmount"> | null;
+  /** The original as it is sold, or null when it is not for sale. */
+  original: { status: OriginalStatus; price: WorkPriceBody | null } | null;
+  /** The prints for sale, or null for a work without prints. */
+  print: { quantity: number; price: WorkPriceBody } | null;
 }

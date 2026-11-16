@@ -70,7 +70,8 @@ function apiWork(title: string): GalleryWork {
     format: "single",
     partCount: null,
     saleStatus: "available",
-    price: null,
+    original: { status: "available", price: null },
+    print: null,
     size: { height: 27.9, width: 21.6 },
     title,
     updatedAt: "2026-01-15T10:00:00.000Z",
@@ -139,8 +140,8 @@ describe("useCreateWork", () => {
           collectionId: null,
           format: "single",
           partCount: null,
-          saleStatus: "available",
-          price: null,
+          original: { status: "available", price: null },
+          print: null,
           size: { height: 27.9, width: 21.6 },
           title: "Стрекоза",
           year: 2025,
@@ -217,7 +218,7 @@ describe("useSaveWork", () => {
     ]);
   });
 
-  it("sends the sale status, the price in dollars and the discount as numbers", async () => {
+  it("sends the original and the prints, the prices in dollars and the discounts as numbers", async () => {
     const puts = handlePuts(() =>
       HttpResponse.json(apiWork("Стрекоза"), { headers: { ETag: savedEtag } }),
     );
@@ -225,14 +226,25 @@ describe("useSaveWork", () => {
 
     await saveWork.mutateAsync({
       etag: '"read"',
-      values: { ...values(), saleStatus: "sold", price: "1 500", discountPercent: " 10 " },
+      values: {
+        ...values(),
+        originalStatus: "sold",
+        originalPrice: "1 500",
+        originalDiscount: " 10 ",
+        hasPrint: true,
+        printQuantity: "20",
+        printPrice: "40",
+      },
     });
 
     expect(puts).toEqual([
       expect.objectContaining({
         body: expect.objectContaining({
-          saleStatus: "sold",
-          price: { amount: 1500, currency: "USD", discountPercent: 10 },
+          original: {
+            status: "sold",
+            price: { amount: 1500, currency: "USD", discountPercent: 10 },
+          },
+          print: { quantity: 20, price: { amount: 40, currency: "USD", discountPercent: null } },
         }),
       }),
     ]);

@@ -36,12 +36,24 @@ export type WorkFormat = (typeof workFormats)[number];
 export const maxWorkCityLength = 100;
 
 /**
- * Whether a visitor can buy the work: for sale, reserved for a buyer who has not paid yet, sold, or
- * not for sale at all. Apart from the price: a sold work keeps the price it was sold for.
+ * Whether a visitor can buy anything of the work: something is for sale, the original is reserved
+ * for a buyer who has not paid yet, all is sold, or nothing is for sale. The server computes it from
+ * the original and the prints.
  */
 export const workSaleStatuses = ["available", "reserved", "sold", "notForSale"] as const;
 
 export type WorkSaleStatus = (typeof workSaleStatuses)[number];
+
+/**
+ * How the original is sold: for sale, reserved or sold. An original that is not for sale, such as
+ * one the artist keeps, is none.
+ */
+export const originalStatuses = ["available", "reserved", "sold"] as const;
+
+export type OriginalStatus = (typeof originalStatuses)[number];
+
+/** The most prints of a work for sale at once. */
+export const maxPrintQuantity = 1_000;
 
 /** The only currency a price is set in for now. */
 export const workCurrencies = ["USD"] as const;
@@ -66,6 +78,24 @@ const workPriceSchema = z.object({
 });
 
 export type WorkPrice = z.infer<typeof workPriceSchema>;
+
+/** The original as it is sold; a sold one keeps the price it was sold for. */
+const workOriginalSchema = z.object({
+  status: z.enum(originalStatuses),
+  /** Null for one sold on request. */
+  price: workPriceSchema.nullable(),
+});
+
+export type WorkOriginal = z.infer<typeof workOriginalSchema>;
+
+/** The prints of a work on a sheet: how many are left, and the price of each. */
+const workPrintSchema = z.object({
+  /** 0 once sold out. */
+  quantity: z.number(),
+  price: workPriceSchema,
+});
+
+export type WorkPrint = z.infer<typeof workPrintSchema>;
 
 /** The largest side of a work in centimetres. */
 export const maxWorkSide = 10_000;
@@ -112,9 +142,12 @@ export const galleryWorkSchema = z.object({
   format: z.enum(workFormats),
   /** How many works the set has; null for any other format. */
   partCount: z.number().nullable(),
+  /** Computed by the server from the original and the prints. */
   saleStatus: z.enum(workSaleStatuses),
-  /** Null for a work without a price. The price of a set is for all its works together. */
-  price: workPriceSchema.nullable(),
+  /** Null when the original is not for sale. The price of a set is for all its works together. */
+  original: workOriginalSchema.nullable(),
+  /** Null for a work without prints. */
+  print: workPrintSchema.nullable(),
   /** When the work was created, ISO 8601. */
   createdAt: z.iso.datetime(),
   /** When the admin last saved the work, ISO 8601. */

@@ -8,12 +8,17 @@ import {
   maxWorkProcessPhotos,
   maxWorkSections,
   workFormats,
-  workSaleStatuses,
 } from "@/entities/gallery";
 import { photoFieldsShape, refinePhoto } from "@/shared/lib/photoForm";
 import { photoListRowsSchema } from "@/shared/lib/photoListForm";
 import { yearSchema } from "../../model/yearField";
-import { refineMonth, refinePartCount, refinePrice } from "./workFormRefinements";
+import {
+  refineMonth,
+  refineOriginalPrice,
+  refinePartCount,
+  refinePrint,
+} from "./workFormRefinements";
+import { originalFormStatuses } from "./workOriginalStatus";
 import { sideSchema } from "./workSide";
 
 // Mirror the server rules in backend/src/modules/gallery/works/schema.ts.
@@ -89,16 +94,26 @@ export const workFormSchema = z
     format: z.enum(workFormats),
     /** The count of works of a set, as typed; empty for a new work. */
     partCount: z.string(),
-    saleStatus: z.enum(workSaleStatuses),
-    /** The price in whole dollars, as typed; empty for a work without a price. */
-    price: z.string(),
-    /** The percent taken off the price, as typed; empty for none. */
-    discountPercent: z.string(),
+    /** How the original is sold, or not for sale, which saves none. */
+    originalStatus: z.enum(originalFormStatuses),
+    /** The price of the original in whole dollars, as typed; empty for one sold on request. */
+    originalPrice: z.string(),
+    /** The percent taken off the price of the original, as typed; empty for none. */
+    originalDiscount: z.string(),
+    /** Whether prints of the work on a sheet are sold. */
+    hasPrint: z.boolean(),
+    /** How many prints are left, as typed; 0 once sold out. */
+    printQuantity: z.string(),
+    /** The price of each print in whole dollars, as typed. */
+    printPrice: z.string(),
+    /** The percent taken off the price of a print, as typed; empty for none. */
+    printDiscount: z.string(),
   })
   // A work is shown by its photo, so it cannot be removed, only replaced.
   .superRefine(refinePhoto)
   .superRefine(refineMonth)
   .superRefine(refinePartCount)
-  .superRefine(refinePrice);
+  .superRefine(refineOriginalPrice)
+  .superRefine(refinePrint);
 
 export type WorkFormValues = z.infer<typeof workFormSchema>;

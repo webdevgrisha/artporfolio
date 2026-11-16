@@ -1,4 +1,4 @@
-import type { GalleryWork, WorkSize } from "@/entities/gallery";
+import type { GalleryWork, WorkPrice, WorkSize } from "@/entities/gallery";
 import { toPhotoFormValues } from "@/shared/lib/photoForm";
 import { toPhotoListRows } from "@/shared/lib/photoListForm";
 
@@ -29,10 +29,22 @@ export const emptyWorkFormValues: WorkFormValues = {
   collectionId: "",
   format: "single",
   partCount: "",
-  saleStatus: "available",
-  price: "",
-  discountPercent: "",
+  originalStatus: "available",
+  originalPrice: "",
+  originalDiscount: "",
+  hasPrint: false,
+  printQuantity: "",
+  printPrice: "",
+  printDiscount: "",
 };
+
+/** A price as the form holds it: the amount and the discount as typed, empty for none. */
+function toPriceText(price: WorkPrice | null): { amount: string; discount: string } {
+  return {
+    amount: price === null ? "" : String(price.amount),
+    discount: price?.discountPercent == null ? "" : String(price.discountPercent),
+  };
+}
 
 /** The values of a work as stored on the server. */
 export function toWorkFormValues({
@@ -46,17 +58,20 @@ export function toWorkFormValues({
   month,
   paletteIds,
   partCount,
+  original,
   photo,
-  price,
+  print,
   processDescription,
   processPhotos,
   published,
-  saleStatus,
   sectionIds,
   size,
   title,
   year,
 }: GalleryWork): WorkFormValues {
+  const originalPrice = toPriceText(original?.price ?? null);
+  const printPrice = toPriceText(print?.price ?? null);
+
   return {
     description,
     height: formatSide(size.height),
@@ -77,10 +92,13 @@ export function toWorkFormValues({
     collectionId: collectionId ?? "",
     format,
     partCount: partCount === null ? "" : String(partCount),
-    saleStatus,
-    price: price === null ? "" : String(price.amount),
-    discountPercent:
-      price === null || price.discountPercent === null ? "" : String(price.discountPercent),
+    originalStatus: original?.status ?? "notForSale",
+    originalPrice: originalPrice.amount,
+    originalDiscount: originalPrice.discount,
+    hasPrint: print !== null,
+    printQuantity: print === null ? "" : String(print.quantity),
+    printPrice: printPrice.amount,
+    printDiscount: printPrice.discount,
   };
 }
 
