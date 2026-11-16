@@ -10,7 +10,5 @@ export function createSession({ idToken }: CreateSessionParams): Promise<AuthUse
     path: "/auth/login",
     body: { idToken },
     schema: authUserSchema,
-    // There is no session yet, so there is no CSRF token either.
-    withCsrfToken: false,
   });
 }

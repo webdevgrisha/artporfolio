@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { GallerySection } from "@/entities/gallery";
 import { useCreateSection } from "@/features/edit-gallery/section/model/useCreateSection";
 
-import { csrfHandler, problem } from "../../../../support/handlers";
+import { problem } from "../../../../support/handlers";
 import { recordRequests, server } from "../../../../support/server";
 
 const id = "11111111-1111-4111-8111-111111111111";
@@ -46,9 +46,7 @@ function recordPreconditions(): { ifMatch: string | null; ifNoneMatch: string | 
   return headers;
 }
 
-beforeEach(() => {
-  server.use(csrfHandler);
-});
+beforeEach(() => {});
 
 describe("useCreateSection", () => {
   it("creates the section the form named, only if there is none yet", async () => {
@@ -81,6 +79,6 @@ describe("useCreateSection", () => {
     const requests = recordRequests();
 
     await expect(createSection.mutateAsync({ id, values })).rejects.toMatchObject({ status: 409 });
-    expect(requests).toEqual(["GET /api/auth/csrf", `PUT ${path}`]);
+    expect(requests).toEqual([`PUT ${path}`]);
   });
 });

@@ -11,7 +11,7 @@ import { useCreateProject } from "@/features/edit-projects/model/useCreateProjec
 import { useSaveProject } from "@/features/edit-projects/model/useSaveProject";
 import { useSaveProjectsIntro } from "@/features/edit-projects/model/useSaveProjectsIntro";
 
-import { csrfHandler, problem } from "../../../support/handlers";
+import { problem } from "../../../support/handlers";
 import { recordRequests, server } from "../../../support/server";
 
 const id = "11111111-1111-4111-8111-111111111111";
@@ -55,9 +55,7 @@ function recordPreconditions(): { ifMatch: string | null; ifNoneMatch: string | 
   return headers;
 }
 
-beforeEach(() => {
-  server.use(csrfHandler);
-});
+beforeEach(() => {});
 
 describe("useCreateProject", () => {
   it("creates the project the form named, only if there is none yet", async () => {

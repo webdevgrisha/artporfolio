@@ -10,8 +10,6 @@ const originSchema = z.url().refine((origin) => {
 
 const envSchema = z.object({
   ADMIN_UID: z.string().trim().min(1),
-  /** A Secret Manager value, which the function receives as a variable; see firebase.ts. */
-  CSRF_SECRET: z.string().trim().min(32),
   CORS_ORIGINS: z
     .string()
     .default(isLocalRuntime ? "http://localhost:5173" : "")
@@ -33,7 +31,6 @@ const envSchema = z.object({
 interface Env {
   adminUid: string;
   corsOrigins: ReadonlySet<string>;
-  csrfSecret: string;
   sessionTtlMilliseconds: number;
 }
 
@@ -50,7 +47,6 @@ export function getEnv(): Env {
     env = Object.freeze({
       adminUid: parsed.ADMIN_UID,
       corsOrigins: new Set(parsed.CORS_ORIGINS),
-      csrfSecret: parsed.CSRF_SECRET,
       sessionTtlMilliseconds: parsed.SESSION_TTL_MINUTES * 60 * 1_000,
     });
   }

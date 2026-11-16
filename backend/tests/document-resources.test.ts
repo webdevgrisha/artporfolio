@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { adminHeaders, adminSessionCookie } from "./support/adminSession.js";
+import { adminHeaders, crossSiteHeaders } from "./support/adminSession.js";
 import { startTestServer, type TestServer } from "./support/testServer.js";
 
 type Fields = Record<string, unknown>;
@@ -223,7 +223,7 @@ describe.each(resources)("$url", ({ body, data, empty, field, invalid, path, url
 
   it("saves the admin's change against the ETag it was read with", async () => {
     const response = await put(url, body, {
-      ...(await adminHeaders(server.baseUrl)),
+      ...adminHeaders(),
       "If-Match": entityTag(empty),
     });
 
@@ -237,7 +237,7 @@ describe.each(resources)("$url", ({ body, data, empty, field, invalid, path, url
     store.set(path, { photo: "saved" });
 
     const response = await put(url, body, {
-      ...(await adminHeaders(server.baseUrl)),
+      ...adminHeaders(),
       "If-Match": entityTag(empty),
     });
 
@@ -247,7 +247,7 @@ describe.each(resources)("$url", ({ body, data, empty, field, invalid, path, url
 
   it("refuses a change made from an outdated read", async () => {
     const response = await put(url, body, {
-      ...(await adminHeaders(server.baseUrl)),
+      ...adminHeaders(),
       "If-Match": '"outdated"',
     });
 
@@ -256,14 +256,14 @@ describe.each(resources)("$url", ({ body, data, empty, field, invalid, path, url
   });
 
   it("requires If-Match", async () => {
-    const response = await put(url, body, await adminHeaders(server.baseUrl));
+    const response = await put(url, body, adminHeaders());
 
     expect(response.status).toBe(428);
   });
 
   it("rejects a body that breaks the rules", async () => {
     const response = await put(url, invalid, {
-      ...(await adminHeaders(server.baseUrl)),
+      ...adminHeaders(),
       "If-Match": entityTag(empty),
     });
 
@@ -275,7 +275,7 @@ describe.each(resources)("$url", ({ body, data, empty, field, invalid, path, url
     const response = await fetch(`${server.baseUrl}${url}`, {
       body: "text",
       headers: {
-        ...(await adminHeaders(server.baseUrl)),
+        ...adminHeaders(),
         "Content-Type": "text/plain",
         "If-Match": entityTag(empty),
       },
@@ -293,9 +293,9 @@ describe.each(resources)("$url", ({ body, data, empty, field, invalid, path, url
     expect(response.status).toBe(401);
   });
 
-  it("rejects a change without a CSRF token", async () => {
+  it("rejects a change from another site", async () => {
     const response = await put(url, body, {
-      Cookie: adminSessionCookie,
+      ...crossSiteHeaders(),
       "If-Match": entityTag(empty),
     });
 
@@ -321,7 +321,7 @@ describe("the currency rates", () => {
     const response = await put(
       "/api/currencies",
       { rates: { EUR: 0.92 } },
-      { ...(await adminHeaders(server.baseUrl)), "If-Match": entityTag(rates) },
+      { ...adminHeaders(), "If-Match": entityTag(rates) },
     );
 
     expect(response.status).toBe(200);

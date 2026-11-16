@@ -6,16 +6,16 @@ export const networkErrorMessage =
 const unavailableErrorMessage = "Сервис временно недоступен. Попробуйте позже";
 
 // Signing in on this page would lose the unsaved changes. A sign-in in another tab renews the
-// session cookie for this one too, and a save asks for a fresh CSRF token anyway.
+// session cookie for this one too.
 export const sessionExpiredMessage =
   "Сессия истекла. Войдите снова в новой вкладке и сохраните здесь ещё раз";
 
 // A save sends the version the form was opened with; a reload shows the one saved since.
 export const conflictMessage = "Данные уже изменили в другой вкладке. Обновите страницу";
 
-/** A change was rejected because the admin session or its CSRF token is no longer valid. */
+/** A change was rejected because the admin session is no longer valid. */
 export function isSessionExpiredError(error: unknown): boolean {
-  return error instanceof HttpError && (error.status === 401 || error.status === 403);
+  return error instanceof HttpError && error.status === 401;
 }
 
 /**

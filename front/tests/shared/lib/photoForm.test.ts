@@ -10,7 +10,7 @@ import {
   toPhotoFormValues,
 } from "@/shared/lib/photoForm";
 
-import { csrfHandler, uploadId, uploadsHandler } from "../../support/handlers";
+import { uploadId, uploadsHandler } from "../../support/handlers";
 import { apiPhoto, imageFile } from "../../support/images";
 import { fieldErrors } from "../../support/schema";
 import { server } from "../../support/server";
@@ -53,7 +53,7 @@ describe("photo form fields", () => {
 
 describe("toPhotoBody", () => {
   it("uploads a picked file and refers to it with its description", async () => {
-    server.use(csrfHandler, uploadsHandler);
+    server.use(uploadsHandler);
 
     await expect(toPhotoBody({ photo: imageFile(), photoAlt: "Портрет" })).resolves.toEqual({
       alt: "Портрет",

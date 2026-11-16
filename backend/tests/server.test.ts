@@ -49,7 +49,7 @@ describe("CORS", () => {
   it("allows credentialed requests from the configured origin", async () => {
     const response = await fetch(`${server.baseUrl}/api/auth/login`, {
       headers: {
-        "Access-Control-Request-Headers": "content-type,x-csrf-token",
+        "Access-Control-Request-Headers": "content-type",
         "Access-Control-Request-Method": "POST",
         Origin: "http://localhost:5173",
       },
@@ -74,10 +74,10 @@ describe("CORS", () => {
     },
   );
 
-  it("allows every header a change sends: the CSRF token and the preconditions", async () => {
+  it("allows every header a change sends: its type and the preconditions", async () => {
     const response = await fetch(`${server.baseUrl}/api/gallery/works/id`, {
       headers: {
-        "Access-Control-Request-Headers": "content-type,if-match,if-none-match,x-csrf-token",
+        "Access-Control-Request-Headers": "content-type,if-match,if-none-match",
         "Access-Control-Request-Method": "PUT",
         Origin: "http://localhost:5173",
       },
@@ -86,7 +86,7 @@ describe("CORS", () => {
 
     expect(response.status).toBe(204);
     expect(response.headers.get("access-control-allow-headers")?.toLowerCase().split(",")).toEqual(
-      expect.arrayContaining(["content-type", "if-match", "if-none-match", "x-csrf-token"]),
+      expect.arrayContaining(["content-type", "if-match", "if-none-match"]),
     );
   });
 

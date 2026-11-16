@@ -12,7 +12,7 @@ import {
 import { HttpError } from "@/shared/api/httpError";
 import { UploadError } from "@/shared/api/upload";
 
-import { csrfHandler, problem } from "../../../support/handlers";
+import { problem } from "../../../support/handlers";
 import { apiListPhoto } from "../../../support/images";
 import { server } from "../../../support/server";
 
@@ -39,9 +39,7 @@ function keepB() {
   return { etag, rows: [{ alt: b.alt, file: null, photo: b, status: "saved" as const }] };
 }
 
-beforeEach(() => {
-  server.use(csrfHandler);
-});
+beforeEach(() => {});
 
 describe("useSaveProcessPhotos", () => {
   it("puts the saved list into the cache without loading it again", async () => {

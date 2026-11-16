@@ -1,7 +1,6 @@
 import { type ActionFunctionArgs, redirect, replace } from "react-router";
 
 import { getCurrentUser } from "@/entities/user";
-import { http } from "@/shared/api/http";
 import { HttpError } from "@/shared/api/httpError";
 import { queryClient } from "@/shared/api/queryClient";
 import { getRequestErrorMessage } from "@/shared/api/requestErrorMessages";
@@ -36,7 +35,7 @@ async function logout(): Promise<void> {
     await endSession();
   } catch (error) {
     if (!(error instanceof HttpError)) throw error;
-    // The API gives no CSRF token without a session cookie: the user is already signed out.
+    // Without a session cookie the user is already signed out.
     if (error.status === 401) return;
     if (error.status < 500) throw error;
     // The server clears the session cookie before it revokes the session, so an error while
@@ -63,7 +62,6 @@ export async function logoutAction({ request }: ActionFunctionArgs) {
 
   // The data of the session stays in the tab no longer than the session.
   queryClient.clear();
-  http.forgetCsrfToken();
 
   return redirect(routes.login);
 }

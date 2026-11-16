@@ -616,7 +616,6 @@ const projects = [
 
 class Api {
   #cookie = "";
-  #csrfToken = "";
 
   /** Signs in as the admin, the way the admin panel does: an ID token for a session cookie. */
   async signIn() {
@@ -638,9 +637,6 @@ class Api {
       .getSetCookie()
       .map((cookie) => cookie.split(";")[0])
       .join("; ");
-
-    const { csrfToken } = await (await this.#send("GET", "/auth/csrf")).json();
-    this.#csrfToken = csrfToken;
   }
 
   /** A change that replaces whatever is saved: the seed does not edit, it starts over. */
@@ -666,7 +662,6 @@ class Api {
     const headers = {};
 
     if (this.#cookie) headers.Cookie = this.#cookie;
-    if (method !== "GET" && this.#csrfToken) headers["X-CSRF-Token"] = this.#csrfToken;
     if (ifMatch) headers["If-Match"] = ifMatch;
     if (ifNoneMatch) headers["If-None-Match"] = ifNoneMatch;
     if (json) headers["Content-Type"] = "application/json";

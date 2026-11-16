@@ -72,7 +72,7 @@ describe("contacts routes", () => {
   it("changes the links only at their own resource", async () => {
     const response = await fetch(`${server.baseUrl}/api/contacts`, {
       body: JSON.stringify(links),
-      headers: { ...(await adminHeaders(server.baseUrl)), "Content-Type": "application/json" },
+      headers: { ...adminHeaders(), "Content-Type": "application/json" },
       method: "PUT",
     });
 

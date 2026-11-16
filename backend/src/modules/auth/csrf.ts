@@ -1,50 +1,40 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
-import type { RequestHandler } from "express";
+import type { Request, RequestHandler } from "express";
 
-import { readSessionCookie } from "#modules/auth/session-cookie";
 import { getEnv } from "#shared/config/env";
-import { ForbiddenError, UnauthorizedError } from "#shared/http/errors";
+import { ForbiddenError } from "#shared/http/errors";
 
-/** The client sends the token back in the X-CSRF-Token header of every change. */
-export interface CsrfTokenResponse {
-  csrfToken: string;
+/**
+ * Whether a request comes from a page of the admin rather than from another site, by what the
+ * browser itself says of it (Fetch Metadata, as Go's http.CrossOriginProtection reads it):
+ *
+ * - `Sec-Fetch-Site: same-origin` is a page of this origin; `none` is the visitor's own action,
+ *   such as an address typed in. Any other value is a page of another origin.
+ * - A browser too old to send `Sec-Fetch-Site` still sends `Origin` with every change.
+ * - A request with neither comes from no browser, such as the seed script, so there are no
+ *   cookies of a visitor it could act with.
+ *
+ * An origin the API allows (CORS_ORIGINS) passes as well, so a page of the admin served from
+ * another origin, such as the dev server, keeps working.
+ */
+function isSameOrigin(request: Request): boolean {
+  const site = request.get("Sec-Fetch-Site");
+  const origin = request.get("Origin");
+
+  if (site === "same-origin" || site === "none") return true;
+  if (origin !== undefined && getEnv().corsOrigins.has(origin)) return true;
+
+  return site === undefined && origin === undefined;
 }
 
 /**
- * The token of a session is an HMAC of its cookie. Only a page allowed to read the API responses
- * gets it, and every tab of a session gets the same one. A new session has a new token, so the
- * token of an ended session is rejected. Firebase Hosting passes no cookie but the session one,
- * so the token cannot be kept in a second cookie.
+ * Refuses a change sent from another site with the admin's cookies (CSRF). The session cookie is
+ * SameSite=Strict as well, but that keeps out other sites only, not other origins of the same
+ * site, such as another subdomain; and CORS refuses foreign origins only as long as its list is
+ * kept narrow. This check holds whatever either becomes.
  */
-function csrfTokenFor(session: string): string {
-  return createHmac("sha256", getEnv().csrfSecret).update(session).digest("base64url");
-}
-
-export const issueCsrfToken: RequestHandler<object, CsrfTokenResponse> = (request, response) => {
-  const session = readSessionCookie(request);
-
-  if (!session) {
-    throw new UnauthorizedError();
-  }
-
-  response.status(200).json({ csrfToken: csrfTokenFor(session) });
-};
-
-export const requireCsrfToken: RequestHandler = (request, _response, next) => {
-  const session = readSessionCookie(request);
-
-  // A forged request acts with the cookies of the browser. Without a session cookie it has nothing
-  // to act with, and what needs a session rejects it in verifySession.
-  if (!session) {
-    next();
-    return;
-  }
-
-  const token = Buffer.from(request.get("X-CSRF-Token") ?? "");
-  const expected = Buffer.from(csrfTokenFor(session));
-
-  if (token.length !== expected.length || !timingSafeEqual(token, expected)) {
-    throw new ForbiddenError("Invalid CSRF token");
+export const requireSameOrigin: RequestHandler = (request, _response, next) => {
+  if (!isSameOrigin(request)) {
+    throw new ForbiddenError("Cross-origin request");
   }
 
   next();

@@ -78,7 +78,7 @@ function send(method: string, path: string, headers: Record<string, string> = {}
 
 async function changeHeaders(): Promise<Record<string, string>> {
   return {
-    ...(await adminHeaders(server.baseUrl)),
+    ...adminHeaders(),
     "Content-Type": "application/json",
     "If-Match": etag,
   };
@@ -197,14 +197,18 @@ describe("creating a project", () => {
     expect(service.createProject).not.toHaveBeenCalled();
   });
 
-  it("rejects creating without a session or a CSRF token", async () => {
-    const { "X-CSRF-Token": _, ...withoutCsrfHeaders } = await createHeaders();
-    const withoutCsrf = await send("PUT", `/${id}`, withoutCsrfHeaders, body);
+  it("rejects creating without a session or from another site", async () => {
+    const fromAnotherSite = await send(
+      "PUT",
+      `/${id}`,
+      { ...(await createHeaders()), "Sec-Fetch-Site": "cross-site" },
+      body,
+    );
     const headers = await createHeaders();
     auth.verifySession.mockRejectedValue(new UnauthorizedError());
     const withoutSession = await send("PUT", `/${id}`, headers, body);
 
-    expect(withoutCsrf.status).toBe(403);
+    expect(fromAnotherSite.status).toBe(403);
     expect(withoutSession.status).toBe(401);
     expect(service.createProject).not.toHaveBeenCalled();
   });
@@ -266,7 +270,7 @@ describe("deleting a project", () => {
   });
 
   it("returns 428 without If-Match", async () => {
-    const response = await send("DELETE", `/${id}`, await adminHeaders(server.baseUrl));
+    const response = await send("DELETE", `/${id}`, adminHeaders());
 
     expect(response.status).toBe(428);
     expect(service.deleteProject).not.toHaveBeenCalled();

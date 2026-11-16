@@ -5,7 +5,7 @@ import { logoutAction } from "@/features/logout";
 import { queryClient } from "@/shared/api/queryClient";
 import { showErrorToast } from "@/shared/ui/toast";
 
-import { csrfHandler, noContent, problem } from "../../../support/handlers";
+import { noContent, problem } from "../../../support/handlers";
 import { formActionArgs } from "../../../support/router";
 import { server } from "../../../support/server";
 
@@ -18,10 +18,7 @@ function logout(returnTo: string) {
 beforeEach(() => {
   vi.mocked(showErrorToast).mockReset();
   queryClient.setQueryData(["about"], { text: null });
-  server.use(
-    csrfHandler,
-    mswHttp.post("/api/auth/logout", () => noContent()),
-  );
+  server.use(mswHttp.post("/api/auth/logout", () => noContent()));
 });
 
 describe("logoutAction", () => {
@@ -74,7 +71,7 @@ describe("logoutAction", () => {
   });
 
   it("goes to the login page when the session is already gone", async () => {
-    server.use(mswHttp.get("/api/auth/csrf", () => problem(401)));
+    server.use(mswHttp.post("/api/auth/logout", () => problem(401)));
 
     const response = await logout("/admin/about");
 
@@ -89,7 +86,7 @@ describe("logoutAction", () => {
     ],
     [
       "the server was not reached",
-      () => server.use(mswHttp.get("/api/auth/csrf", () => HttpResponse.error())),
+      () => server.use(mswHttp.post("/api/auth/logout", () => HttpResponse.error())),
     ],
   ])("keeps the user on their page when %s", async (_name, failLogout) => {
     failLogout();
@@ -102,7 +99,7 @@ describe("logoutAction", () => {
   });
 
   it("names the reason of a failed logout", async () => {
-    server.use(mswHttp.get("/api/auth/csrf", () => HttpResponse.error()));
+    server.use(mswHttp.post("/api/auth/logout", () => HttpResponse.error()));
 
     await logout("/admin/about");
 

@@ -1,19 +1,15 @@
 import { HttpResponse, http as mswHttp } from "msw/http";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ZodError, z } from "zod";
 
 import { http } from "@/shared/api/http";
 import { HttpError } from "@/shared/api/httpError";
 import { NetworkError } from "@/shared/api/networkError";
 
-import { csrfHandler, csrfToken, problem } from "../../support/handlers";
-import { recordRequests, server } from "../../support/server";
+import { problem } from "../../support/handlers";
+import { server } from "../../support/server";
 
 const itemSchema = z.object({ name: z.string() });
-
-beforeEach(() => {
-  server.use(csrfHandler);
-});
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -36,7 +32,7 @@ describe("http", () => {
     );
   });
 
-  it("sends an object as JSON with its headers and the CSRF token", async () => {
+  it("sends an object as JSON with its headers", async () => {
     let request: Request | undefined;
     server.use(
       mswHttp.post("/api/items/1", ({ request: received }) => {
@@ -54,7 +50,6 @@ describe("http", () => {
 
     expect(request?.headers.get("Content-Type")).toBe("application/json");
     expect(request?.headers.get("X-Request")).toBe("edit");
-    expect(request?.headers.get("X-CSRF-Token")).toBe(csrfToken);
     await expect(request?.json()).resolves.toEqual({ name: "Холст" });
   });
 
@@ -149,7 +144,6 @@ describe("http entity tags", () => {
 
     expect(request?.headers.get("Content-Type")).toBe("application/json");
     expect(request?.headers.get("If-Match")).toBe(etag);
-    expect(request?.headers.get("X-CSRF-Token")).toBe(csrfToken);
     expect(result).toEqual({ data: { name: "Холст" }, etag: '"new-tag"' });
   });
 
@@ -164,7 +158,6 @@ describe("http entity tags", () => {
 
     await expect(http.deleteResource({ path: "/items/1" })).resolves.toBeUndefined();
     expect(request?.headers.get("If-Match")).toBe("*");
-    expect(request?.headers.get("X-CSRF-Token")).toBe(csrfToken);
   });
 
   it("rejects a response without the ETag it was asked for", async () => {
@@ -173,85 +166,5 @@ describe("http entity tags", () => {
     await expect(http.getWithETag({ path: "/untagged", schema: itemSchema })).rejects.toThrow(
       "has no ETag",
     );
-  });
-});
-
-describe("http CSRF token", () => {
-  /** The X-CSRF-Token header of each request to /api/items, in order. */
-  function recordTokens(): (string | null)[] {
-    const tokens: (string | null)[] = [];
-    server.events.on("request:start", ({ request }) => {
-      if (new URL(request.url).pathname.startsWith("/api/items")) {
-        tokens.push(request.headers.get("X-CSRF-Token"));
-      }
-    });
-    return tokens;
-  }
-
-  beforeEach(() => {
-    server.use(
-      mswHttp.get("/api/items/1", () => HttpResponse.json({ name: "Холст" })),
-      mswHttp.post("/api/items/:id", () => new HttpResponse(null, { status: 204 })),
-    );
-  });
-
-  it("asks for the token once and sends it with every change, not with a read", async () => {
-    const requests = recordRequests();
-    const tokens = recordTokens();
-
-    await Promise.all([http.postVoid({ path: "/items/1" }), http.postVoid({ path: "/items/2" })]);
-    await http.get({ path: "/items/1", schema: itemSchema });
-
-    expect(requests.filter((request) => request === "GET /api/auth/csrf")).toHaveLength(1);
-    expect(tokens).toEqual([csrfToken, csrfToken, null]);
-  });
-
-  it("sends a change made without a session without asking for a token", async () => {
-    const requests = recordRequests();
-
-    await http.postVoid({ path: "/items/1", withCsrfToken: false });
-
-    expect(requests).toEqual(["POST /api/items/1"]);
-  });
-
-  it("sends a change once more with a new token after the session changed", async () => {
-    let session = "old";
-    server.use(
-      mswHttp.get("/api/auth/csrf", () => HttpResponse.json({ csrfToken: `token-${session}` })),
-      mswHttp.post("/api/items/1", ({ request }) =>
-        request.headers.get("X-CSRF-Token") === `token-${session}`
-          ? new HttpResponse(null, { status: 204 })
-          : problem(403),
-      ),
-    );
-    await http.postVoid({ path: "/items/1" });
-    session = "new";
-    const tokens = recordTokens();
-
-    await expect(http.postVoid({ path: "/items/1" })).resolves.toBeUndefined();
-    expect(tokens).toEqual(["token-old", "token-new"]);
-  });
-
-  it("sends a change once more at most", async () => {
-    server.use(mswHttp.post("/api/items/1", () => problem(403)));
-    const tokens = recordTokens();
-
-    await expect(http.postVoid({ path: "/items/1" })).rejects.toMatchObject({ status: 403 });
-    expect(tokens).toHaveLength(2);
-  });
-
-  it("asks again after the token was not received", async () => {
-    server.use(mswHttp.get("/api/auth/csrf", () => HttpResponse.error(), { once: true }));
-
-    await expect(http.postVoid({ path: "/items/1" })).rejects.toBeInstanceOf(NetworkError);
-    await expect(http.postVoid({ path: "/items/1" })).resolves.toBeUndefined();
-  });
-
-  it("rejects a change with the reason the token was not received", async () => {
-    server.use(mswHttp.get("/api/auth/csrf", () => problem(401)));
-    const requests = recordRequests();
-
-    await expect(http.postVoid({ path: "/items/1" })).rejects.toMatchObject({ status: 401 });
-    expect(requests).toEqual(["GET /api/auth/csrf"]);
   });
 });

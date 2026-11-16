@@ -5,7 +5,7 @@ import { saveProcessPhotos } from "@/features/edit-about/model/saveProcessPhotos
 import { UploadError } from "@/shared/api/upload";
 import { toPhotoListRow } from "@/shared/lib/photoListForm";
 
-import { csrfHandler, problem } from "../../../support/handlers";
+import { problem } from "../../../support/handlers";
 import { apiListPhoto, imageFile } from "../../../support/images";
 import { recordRequests, server } from "../../../support/server";
 
@@ -23,7 +23,7 @@ function uploadsApi() {
 }
 
 beforeEach(() => {
-  server.use(csrfHandler, uploadsApi());
+  server.use(uploadsApi());
 });
 
 describe("saveProcessPhotos", () => {
@@ -49,7 +49,6 @@ describe("saveProcessPhotos", () => {
     });
 
     expect(requests).toEqual([
-      "GET /api/auth/csrf",
       "POST /api/uploads",
       "POST /api/uploads",
       "PUT /api/about/process-photos",

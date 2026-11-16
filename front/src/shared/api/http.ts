@@ -1,19 +1,9 @@
-import { type ZodType, z } from "zod";
+import type { ZodType, z } from "zod";
 
 import { HttpError } from "./httpError";
 import { NetworkError } from "./networkError";
 
-const csrfTokenResponseSchema = z.object({
-  csrfToken: z.string().min(1),
-});
-
-type HttpOptions = Omit<RequestInit, "body" | "credentials" | "method"> & {
-  /**
-   * Whether a change carries the CSRF token of the session in its X-CSRF-Token header; on by
-   * default. Only a request made without a session, such as signing in, goes without it.
-   */
-  withCsrfToken?: boolean;
-};
+type HttpOptions = Omit<RequestInit, "body" | "credentials" | "method">;
 
 interface GetOptions<TSchema extends ZodType> extends HttpOptions {
   path: string;
@@ -71,8 +61,6 @@ function readETag(response: Response): string {
 
 class Http {
   private readonly baseUrl: string;
-  /** The CSRF token of the current session, asked for by the first change and then reused. */
-  private csrfToken: Promise<string> | undefined;
 
   constructor(baseUrl: string) {
     this.baseUrl = baseUrl;
@@ -203,58 +191,13 @@ class Http {
     });
   }
 
-  /** Forgets the CSRF token, e.g. once its session has ended. */
-  forgetCsrfToken(): void {
-    this.csrfToken = undefined;
-  }
-
-  private getCsrfToken(): Promise<string> {
-    if (!this.csrfToken) {
-      const token = this.get({ path: "/auth/csrf", schema: csrfTokenResponseSchema }).then(
-        (response) => response.csrfToken,
-      );
-      this.csrfToken = token;
-      // A failed request is not kept: the next change asks again.
-      token.catch(() => {
-        if (this.csrfToken === token) this.forgetCsrfToken();
-      });
-    }
-
-    return this.csrfToken;
-  }
-
+  /**
+   * Sends the request with the cookies of the session. A change needs no token: the browser tells
+   * the API itself that it comes from a page of the admin (Sec-Fetch-Site).
+   */
   private async request(
     path: string,
-    { withCsrfToken = true, ...options }: RequestOptions,
-  ): Promise<Response> {
-    let response: Response;
-
-    if (options.method === "GET" || !withCsrfToken) {
-      response = await this.send(path, options);
-    } else {
-      const token = this.getCsrfToken();
-      response = await this.send(path, options, await token);
-
-      if (response.status === 403) {
-        // The session changed since the token was received, e.g. after signing in again in
-        // another tab. The server rejects a wrong token before it handles the change, so the
-        // change is sent once more with the token of the new session.
-        if (this.csrfToken === token) this.forgetCsrfToken();
-        response = await this.send(path, options, await this.getCsrfToken());
-      }
-    }
-
-    if (!response.ok) {
-      throw new HttpError(response.status);
-    }
-
-    return response;
-  }
-
-  private async send(
-    path: string,
-    { body, headers, ...options }: Omit<RequestOptions, "withCsrfToken">,
-    csrfToken?: string,
+    { body, headers, ...options }: RequestOptions,
   ): Promise<Response> {
     const isFormData = body instanceof FormData;
     const requestBody = isFormData ? body : body ? JSON.stringify(body) : undefined;
@@ -265,12 +208,10 @@ class Http {
       requestHeaders.set("Content-Type", "application/json");
     }
 
-    if (csrfToken) {
-      requestHeaders.set("X-CSRF-Token", csrfToken);
-    }
+    let response: Response;
 
     try {
-      return await fetch(`${this.baseUrl}${path}`, {
+      response = await fetch(`${this.baseUrl}${path}`, {
         ...options,
         body: requestBody,
         credentials: "include",
@@ -280,6 +221,12 @@ class Http {
       // fetch rejects with a TypeError, which a bug in the code throws as well.
       throw new NetworkError(error);
     }
+
+    if (!response.ok) {
+      throw new HttpError(response.status);
+    }
+
+    return response;
   }
 }
 
