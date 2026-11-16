@@ -54,6 +54,65 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: ci-placeholder
         run: pnpm build
 
+  # The site in Chromium, Firefox and WebKit, on a desktop and a phone (site/e2e), against the
+  # emulators with the demo content. Separate from quality, which the deploy needs, as the audit is.
+  e2e:
+    name: Site in three browser engines
+    runs-on: ubuntu-latest
+    env:
+      # The site keeps the address of the API it was built with; the demo project needs no account.
+      API_URL: http://127.0.0.1:5501/demo-artportfolio/europe-west1/api/api
+      SITE_URL: http://localhost:4321
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The Firestore emulator needs Java.
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install the browsers
+        run: pnpm --filter site exec playwright install --with-deps chromium firefox webkit
+
+      # The emulators load both functions, so both are built. The API accepts this admin, whom the
+      # seed signs in as; translating is paused by the seed, so DeepL is never asked.
+      - name: Build the API and the site
+        run: |
+          printf 'ADMIN_UID=e2e-admin\n' > backend/.env.local
+          printf 'DEEPL_API_KEY=unused\n' > backend/.secret.local
+          pnpm --filter artportfolio-backend build
+          pnpm --filter site build
+
+      - name: Run the browsers against the emulators
+        run: >-
+          pnpm exec firebase emulators:exec --project demo-artportfolio
+          --only auth,firestore,functions,storage,tasks
+          "node scripts/create-emulator-admin.mjs && node scripts/seed-emulators.mjs && pnpm e2e"
+
+      - name: Keep the report of a failure
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report
+          path: site/playwright-report
+          retention-days: 14
+
   # Separate from quality, which the deploy needs: a new advisory shows as a failed check, but
   # does not block an urgent deploy. Ignored advisories are listed in package.json, pnpm.auditConfig:
   # both are in @grpc/grpc-js, which only the Node build of Firestore uses; the front bundles the

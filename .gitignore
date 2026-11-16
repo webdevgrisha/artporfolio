@@ -11,3 +11,7 @@ gha-creds-*.json
 !.env.example
 .secret.local
 /dist/
+
+# Playwright (site/e2e)
+test-results/
+playwright-report/

@@ -19,7 +19,8 @@ const [email = "admin@example.com", password = "admin123"] = process.argv.slice(
 
 const { projects: firebaseProjects } = JSON.parse(readFileSync(".firebaserc", "utf8"));
 const { emulators } = JSON.parse(readFileSync("firebase.json", "utf8"));
-const projectId = firebaseProjects.default;
+// emulators:exec names the project it runs, such as the demo project of CI.
+const projectId = process.env.GCLOUD_PROJECT ?? firebaseProjects.default;
 const apiUrl = `http://127.0.0.1:${emulators.functions.port}/${projectId}/europe-west1/api/api`;
 const authUrl = `http://127.0.0.1:${emulators.auth.port}/identitytoolkit.googleapis.com/v1`;
 const firestoreDocumentsUrl = `http://127.0.0.1:${emulators.firestore.port}/emulator/v1/projects/${projectId}/databases/(default)/documents`;

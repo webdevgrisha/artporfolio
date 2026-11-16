@@ -22,6 +22,7 @@
     "type-check": "pnpm -r type-check",
     "test": "pnpm -r --if-present test",
     "test:emulators": "firebase emulators:exec --only auth,firestore,storage --project demo-artportfolio \"pnpm --filter artportfolio-backend test:integration\"",
+    "e2e": "pnpm --filter site e2e",
     "test:watch": "pnpm --filter artportfolio-backend test:watch",
     "coverage": "pnpm -r --if-present coverage",
     "lint": "biome lint .",
