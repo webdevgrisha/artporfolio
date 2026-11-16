@@ -111,7 +111,12 @@ const titleId = `${cartPanelId}-title`;
     inset: 0 0 0 auto;
     display: flex;
     flex-direction: column;
-    gap: var(--layout-space-8);
+    /*
+     * The heading stands further from the works than the panel from its edge, so it reads as the
+     * name of the list, not as its first line: with the room above the first work, half as much
+     * again as the margin.
+     */
+    gap: var(--layout-space-12);
     inline-size: 100%;
     max-inline-size: none;
     block-size: 100dvh;
@@ -288,16 +293,17 @@ const titleId = `${cartPanelId}-title`;
 
   /*
    * In the middle of the panel, as in its mockup: the room under the heading, less as much at its
-   * foot, so the words stand where the eye looks.
+   * foot (the capitals of the heading and the gap under them), so the words stand where the eye
+   * looks. The words and the button close together, one message: empty, and where to go.
    */
   .empty {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--layout-space-8);
+    gap: var(--layout-space-6);
     align-items: center;
     justify-content: center;
-    padding-block-end: calc(var(--min-tap-target-size) + var(--layout-space-8));
+    padding-block-end: calc(0.7 * var(--font-size-1) + var(--layout-space-12));
     text-align: center;
   }
 

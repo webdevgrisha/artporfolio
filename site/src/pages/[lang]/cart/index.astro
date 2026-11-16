@@ -94,12 +94,15 @@ const language = lang;
     transition: opacity var(--motion-duration-standard) var(--motion-easing-standard);
   }
 
-  /* An empty cart: the words and the way to the gallery in the middle, as in the mockup. */
+  /*
+   * An empty cart: the words and the way to the gallery in the middle, as in the mockup, close
+   * together, one message.
+   */
   .empty,
   .error {
     display: flex;
     flex-direction: column;
-    gap: var(--layout-space-8);
+    gap: var(--layout-space-6);
     align-items: center;
     padding-block: var(--layout-space-16);
     text-align: center;
