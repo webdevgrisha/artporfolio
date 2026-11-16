@@ -1,0 +1,368 @@
+---
+/**
+ * TRIAL, not for the site: a collection shown as an exhibition, one work at a time. Each work fills
+ * the screen with its own colors: behind it lies the same work, blurred and darkened, as the plate
+ * of the button to ask about a work. Scrolling down, the next work comes in by the stroke of a brush
+ * of the menu, from the start of the line to its end; the scroll draws the stroke, so it can be
+ * stopped halfway and taken back. The works keep their real sizes to one another.
+ *
+ * Without the script, or with less motion, the works stand one under another, each on its screen.
+ * `?c=Саванна` picks a collection by its title; without it, the one with the most works.
+ */
+import { z } from "zod";
+
+import Picture from "@/components/ui/Picture.astro";
+import Price from "@/components/ui/Price.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { worksSchema } from "@/lib/api/gallery";
+import { getEveryPage } from "@/lib/api/getEveryPage";
+import { getJson } from "@/lib/api/getJson";
+import { isLanguage } from "@/lib/i18n/languages";
+import { languageTag } from "@/lib/i18n/languageTag";
+import { localizedPath } from "@/lib/site/localizedPath";
+import { formatSize } from "@/lib/text/formatSize";
+
+const { lang } = Astro.params;
+
+if (!isLanguage(lang)) {
+  return Astro.rewrite("/404");
+}
+
+const language = lang;
+
+const collectionsSchema = z.object({
+  collections: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      description: z.string(),
+      startYear: z.number(),
+      endYear: z.number().nullable(),
+      workIds: z.array(z.string()),
+    }),
+  ),
+});
+
+const [{ collections }, works] = await Promise.all([
+  getJson("gallery/collections", collectionsSchema, { language }),
+  getEveryPage("gallery/works", worksSchema, (page) => page.works, { language }),
+]);
+
+const chosen = Astro.url.searchParams.get("c");
+const collection =
+  collections.find(({ title }) => title === chosen) ??
+  collections.toSorted((a, b) => b.workIds.length - a.workIds.length)[0];
+const byId = new Map(works.map((work) => [work.id, work]));
+// The first work first: the exhibition follows the series as it was painted.
+const shown = (collection?.workIds ?? []).flatMap((id) => byId.get(id) ?? []).toReversed();
+const tallest = Math.max(1, ...shown.map(({ size }) => size.height));
+const widest = Math.max(1, ...shown.map(({ size }) => size.width));
+const years = collection
+  ? [collection.startYear, collection.endYear].filter((year) => year !== null).join("–")
+  : "";
+const paragraphs = (collection?.description ?? "").split(/\n\s*\n/);
+const pad = (value: number) => String(value).padStart(2, "0");
+---
+
+<BaseLayout indexed={false} language={language} path="/trial/exhibit" title="Exhibit">
+  <section class="intro">
+    <p class="kicker">Коллекция · {years} · {shown.length} работы</p>
+    <h1 class="heading" dir="auto">{collection?.title}</h1>
+    <div class="description">
+      {paragraphs.map((paragraph) => <p dir="auto">{paragraph}</p>)}
+    </div>
+  </section>
+
+  <section
+    aria-label={collection?.title}
+    class="stage"
+    data-stage
+    style={`--tallest: ${tallest}; --widest: ${widest}`}
+  >
+    <div class="room">
+    <ol class="scenes">
+      {
+        shown.map((work, index) => (
+          <li class="scene" data-scene style={`--w: ${work.size.width}; --h: ${work.size.height}`}>
+            <Picture alt="" class="backdrop" image={work.photo} sizes="20vw" />
+            <a class="piece" href={localizedPath(language, `/gallery/${work.slug}`)}>
+              <Picture
+                alt={work.photo.alt}
+                class="canvas"
+                image={work.photo}
+                priority={index === 0}
+                sizes="(min-width: 48rem) 60vw, 90vw"
+              />
+              <span class="label">
+                <span class="number">
+                  {pad(index + 1)} / {pad(shown.length)}
+                </span>
+                <span class="title" dir="auto">
+                  {work.title}
+                </span>
+                <span class="details">
+                  {work.year} · {formatSize(work.size, "centimeter", languageTag(language))}
+                </span>
+                {work.original?.status === "available" && work.original.price && (
+                  <Price class="cost" language={language} price={work.original.price} />
+                )}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="track" aria-hidden="true"><span class="progress" data-progress></span></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const stage = document.querySelector<HTMLElement>("[data-stage]");
+  const scenes = [...document.querySelectorAll<HTMLElement>("[data-scene]")];
+  const progress = document.querySelector<HTMLElement>("[data-progress]");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (stage && progress && scenes.length > 1 && !reduced) {
+    stage.classList.add("is-live");
+
+    const rtl = getComputedStyle(stage).direction === "rtl";
+    /** How much of its screen a work stands still before the next one comes in. */
+    const hold = 0.3;
+    let frame = 0;
+
+    const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
+    /** Slow at both ends, as a hand starts and finishes a stroke. */
+    const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+
+    const move = () => {
+      frame = 0;
+      const screen = window.innerHeight;
+      const length = (scenes.length - 1) * screen;
+      const passed = Math.min(Math.max(-stage.getBoundingClientRect().top, 0), length);
+      const position = passed / screen;
+
+      scenes.forEach((scene, index) => {
+        if (index === 0) return;
+
+        const arrived = ease(clamp((position - (index - 1) - hold) / (1 - hold)));
+        const cut = `${((1 - arrived) * 100).toFixed(3)}%`;
+
+        scene.style.clipPath = rtl ? `inset(0 0 0 ${cut})` : `inset(0 ${cut} 0 0)`;
+        scene.style.setProperty("--arrived", String(arrived));
+      });
+
+      progress.style.scale = `${length === 0 ? 1 : passed / length} 1`;
+    };
+
+    /** The stage as tall as its screens: one screen of scroll for each work after the first. */
+    const measure = () => {
+      stage.style.blockSize = `${scenes.length * window.innerHeight}px`;
+      move();
+    };
+
+    // A work reached by the keyboard is brought to the screen: the room stands still, so the
+    // browser alone would not scroll to it.
+    scenes.forEach((scene, index) => {
+      scene.addEventListener("focusin", () => {
+        const top = stage.getBoundingClientRect().top + window.scrollY;
+
+        window.scrollTo({ top: top + index * window.innerHeight, behavior: "instant" });
+      });
+    });
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (frame === 0) frame = requestAnimationFrame(move);
+      },
+      { passive: true },
+    );
+    window.addEventListener("resize", measure);
+    measure();
+  }
+</script>
+
+<style>
+  .intro {
+    display: grid;
+    gap: var(--space-6);
+    align-content: center;
+    max-inline-size: var(--page-max-inline-size);
+    min-block-size: 80svh;
+    padding: var(--layout-space-16) var(--page-gutter);
+    margin-inline: auto;
+  }
+
+  .kicker {
+    margin: 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  .heading {
+    margin: 0;
+    font-size: var(--font-size-display);
+    line-height: var(--line-height-display);
+    text-transform: uppercase;
+  }
+
+  .description {
+    max-inline-size: var(--text-max-inline-size);
+    font-size: var(--font-size-3);
+    line-height: var(--line-height-lead);
+
+    & p {
+      margin: 0;
+    }
+  }
+
+  .stage {
+    --dir: 1;
+
+    position: relative;
+    color: var(--color-on-photo);
+    background: #000;
+  }
+
+  .stage:dir(rtl) {
+    --dir: -1;
+  }
+
+  .scenes {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  /* Each work on a screen of its own colors. */
+  .scene {
+    position: relative;
+    display: grid;
+    place-items: center;
+    block-size: 100svh;
+    container-type: size;
+    overflow: hidden;
+  }
+
+  /* The work itself, blurred and darkened, a little larger, so no edge of the blur shows. */
+  .scene :global(.backdrop) {
+    position: absolute;
+    inset: 0;
+    max-inline-size: none;
+  }
+
+  .scene :global(.backdrop img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    filter: blur(4cqmax) brightness(0.45) saturate(1.2);
+    scale: 1.2;
+  }
+
+  /*
+   * The works at their real sizes to one another: centimetres to pixels by the tallest and the
+   * widest work of the collection, so each fits its screen with its label under it.
+   */
+  .piece {
+    --cm: min(calc((100cqb - 14rem) / var(--tallest)), calc(86cqi / var(--widest)));
+
+    position: relative;
+    display: grid;
+    gap: var(--space-4);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .piece:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-4);
+  }
+
+  .piece :global(.canvas) {
+    inline-size: calc(var(--w) * var(--cm));
+    block-size: calc(var(--h) * var(--cm));
+    box-shadow:
+      0 2em 4em -1em rgb(0 0 0 / 60%),
+      0 0.3em 0.6em rgb(0 0 0 / 25%);
+  }
+
+  /* The label under the work, as a museum puts it beside the foot of one. */
+  .label {
+    display: grid;
+    gap: var(--space-1);
+    inline-size: max-content;
+    max-inline-size: 100cqi;
+    font-size: var(--font-size-small);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  .number,
+  .details {
+    opacity: 0.7;
+  }
+
+  .details {
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .title {
+    font-size: var(--font-size-body);
+  }
+
+  .label :global(.cost) {
+    font-size: var(--font-size-body);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  /* How far along the exhibition the visitor is. */
+  .track {
+    display: none;
+  }
+
+  /* With the script, the works lie on one another in a room that stays on the screen. */
+  .stage.is-live {
+    & .room {
+      position: sticky;
+      inset-block-start: 0;
+      block-size: 100svh;
+      overflow: hidden;
+    }
+
+    & .scene {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* The work coming in slides a little behind the stroke, as if carried by it. */
+    & .scene + .scene .piece {
+      translate: calc((1 - var(--arrived, 1)) * var(--dir) * 8cqi) 0;
+    }
+
+    & .track {
+      position: absolute;
+      inset-block-end: var(--layout-space-6);
+      inset-inline: var(--page-gutter);
+      display: block;
+      block-size: var(--line-width);
+      background: rgb(255 255 255 / 25%);
+    }
+  }
+
+  .progress {
+    display: block;
+    block-size: 100%;
+    background: var(--color-on-photo);
+    transform-origin: left;
+    scale: 0 1;
+  }
+
+  .progress:dir(rtl) {
+    transform-origin: right;
+  }
+</style>
