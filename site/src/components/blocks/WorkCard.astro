@@ -48,6 +48,8 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
   materialTitles,
   language,
 );
+// The price shown is of a print: a mark says so, as it says a diptych.
+const isPrint = isOnSale && shown?.offer === "print";
 ---
 
 <article class="card" data-work-card style={`--work-transition-name: work-${work.id}; --photo-ratio: ${ratio}`}>
@@ -74,17 +76,17 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
       {
         isOnSale && shown && (
           <div class="offer" data-card-line="price">
-            {shown.offer === "print" && <span class="offer-name">{t(language, "work.print")}</span>}
             <Price class="price" language={language} price={shown.price} />
           </div>
         )
       }
       {
-        (status || marks.length > 0) && (
+        (status || isPrint || marks.length > 0) && (
           <ul class="marks" data-card-line="marks">
             {status && (
               <li class:list={["mark", "status", { sold: work.saleStatus === "sold" }]}>{status}</li>
             )}
+            {isPrint && <li class="mark">{t(language, "work.print")}</li>}
             {marks.map(({ kind, text }) => (
               <li class:list={["mark", kind]}>{text}</li>
             ))}
@@ -326,26 +328,11 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
     font-variant-numeric: tabular-nums;
   }
 
-  /*
-   * The price of a print says so before it, small and quiet as the label, on its line: the price of
-   * the original, which most cards show, needs no name.
-   */
   .offer {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
     align-items: baseline;
-  }
-
-  .offer-name {
-    text-box: trim-both cap alphabetic;
-    color: var(--color-text-muted);
-  }
-
-  @supports not (text-box: trim-both cap alphabetic) {
-    .offer-name {
-      margin-block: calc(-1 * var(--text-trim));
-    }
   }
 
   /*
