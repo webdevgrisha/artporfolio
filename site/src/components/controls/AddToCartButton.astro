@@ -2,7 +2,7 @@
 /**
  * The button that puts what of a work it names, the original or a print, in the cart, as in the
  * mockups: «Add to cart», then «In cart» once it is there, in this tab or in another. A screen
- * reader hears that it was added.
+ * reader hears that it was added. Either way it opens the panel of the cart (CartPanel).
  *
  * The cart is kept in the browser (storedCart), so the button needs a script: without one it is
  * not shown. Whatever the block puts in its slot goes inside the button, such as a plate that
@@ -49,6 +49,7 @@ const { class: className, language, offer, slug, workId, ...attributes } = Astro
 <script>
   import { workOffers } from "@/lib/api/gallery";
   import { hasItem, withItem } from "@/lib/cart/cartLines";
+  import { openCartPanel } from "@/lib/cart/cartPanel";
   import { onCartChange } from "@/lib/cart/onCartChange";
   import { storeCart, storedCart } from "@/lib/cart/storedCart";
 
@@ -63,12 +64,15 @@ const { class: className, language, offer, slug, workId, ...attributes } = Astro
       button.toggleAttribute("data-in-cart", hasItem(storedCart(), { offer: item, workId }));
     };
 
+    // Put in the cart, or there already, the work shows in the panel of the cart.
     button.addEventListener("click", () => {
       const lines = storedCart();
-      if (hasItem(lines, { offer: item, workId })) return;
 
-      storeCart(withItem(lines, { offer: item, slug, workId }));
-      status.textContent = added;
+      if (!hasItem(lines, { offer: item, workId })) {
+        storeCart(withItem(lines, { offer: item, slug, workId }));
+        status.textContent = added;
+      }
+      openCartPanel();
     });
     onCartChange(showState);
     showState();

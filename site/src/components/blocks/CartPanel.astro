@@ -1,0 +1,285 @@
+---
+/**
+ * The panel of the cart at the end of the screen, over the dimmed page, as in the mockups; the
+ * whole screen on a phone. It opens from the link of the header and of the menu, and as a work
+ * goes into the cart (openCartPanel): the visitor sees what they chose without leaving the page.
+ * What it holds the server draws (CartContents), afresh each time it opens; an empty cart leads to
+ * the gallery. Its button leads on to the page of the cart, which orders.
+ *
+ * A modal dialog the browser runs, as the menu (SiteMenu): it closes by its cross, by Escape or by
+ * a click beside it, and gives the focus back to what opened it. It is cut open from its edge and
+ * back the same way in every browser (rollUpOnClose), as the menu unrolls from the top.
+ */
+import FramedButton from "@/components/ui/FramedButton.astro";
+import CloseIcon from "@/components/ui/icons/CloseIcon.astro";
+import VisuallyHidden from "@/components/ui/VisuallyHidden.astro";
+import { cartPanelId } from "@/lib/cart/cartPanel";
+import type { Language } from "@/lib/i18n/languages";
+import { t } from "@/lib/i18n/translate";
+import { localizedPath } from "@/lib/site/localizedPath";
+
+// The server draws the lines later (CartContents), so their styles come with the page: Astro
+// bundles the styles of every component a page imports.
+import "@/components/blocks/CartContents.astro";
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const titleId = `${cartPanelId}-title`;
+---
+
+<dialog
+  aria-labelledby={titleId}
+  class="cart-panel"
+  closedby="any"
+  data-cart-panel
+  data-endpoint={`${localizedPath(language, "/cart/contents")}?view=panel`}
+  id={cartPanelId}
+>
+  <div class="head">
+    {/* The focus starts here, in every browser: the panel reads from its heading. */}
+    <h2 autofocus class="heading" data-cart-focus id={titleId} tabindex="-1">
+      {t(language, "cart.title")}
+    </h2>
+    <button
+      aria-label={t(language, "cart.close")}
+      class="close"
+      command="request-close"
+      commandfor={cartPanelId}
+      type="button"
+    >
+      <CloseIcon />
+    </button>
+  </div>
+  <div class="body" data-cart-body></div>
+  <div class="empty" data-cart-empty hidden>
+    <p class="empty-text">{t(language, "cart.empty")}</p>
+    <FramedButton as="a" class="wide" href={localizedPath(language, "/gallery")}>
+      {t(language, "cart.addWorks")}
+    </FramedButton>
+  </div>
+  <div class="error" data-cart-error hidden>
+    <p class="error-text">{t(language, "cart.error")}</p>
+    <FramedButton as="button" class="wide" data-cart-retry type="button">
+      {t(language, "cart.retry")}
+    </FramedButton>
+  </div>
+  <VisuallyHidden data-cart-status role="status" />
+</dialog>
+
+<script>
+  import { cartPanelOpenEvent } from "@/lib/cart/cartPanel";
+  import { cartView } from "@/lib/cart/cartView";
+  import { returnFocusQuietly } from "@/lib/site/returnFocusQuietly";
+  import { rollUpOnClose } from "@/lib/site/rollUpOnClose";
+  import { standInDialogControls } from "@/lib/site/standInDialogControls";
+
+  const panel = document.querySelector<HTMLDialogElement>("[data-cart-panel]");
+
+  if (panel) {
+    rollUpOnClose(panel);
+    returnFocusQuietly(panel);
+    standInDialogControls(panel);
+
+    // Drawn while open only: a closed panel is drawn afresh as it opens.
+    const view = cartView(panel, () => panel.open);
+
+    panel.addEventListener(cartPanelOpenEvent, () => void view.refresh());
+  }
+</script>
+
+<style>
+  /*
+   * At the end of the screen, its full height, as wide as in the mockups; the whole screen on a
+   * phone. Its own column: the heading and the cross at the top, then what the cart holds, which
+   * scrolls when it is long.
+   */
+  .cart-panel {
+    inset: 0 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-space-8);
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100dvh;
+    max-block-size: none;
+    padding: var(--layout-space-6) var(--page-gutter);
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 0;
+    /*
+     * Cut open from the edge of the screen as it opens, from where it starts (`@starting-style`),
+     * and back while still open, marked `data-closing` until it closes (rollUpOnClose): what it
+     * holds stays still, as in the menu. On a screen without motion it comes and goes at once.
+     */
+    clip-path: inset(0 0 0 100%);
+    transition: clip-path var(--motion-duration-panel) var(--motion-easing-standard);
+  }
+
+  .cart-panel:not([open]) {
+    display: none;
+  }
+
+  .cart-panel[open] {
+    clip-path: inset(0);
+  }
+
+  .cart-panel[open][data-closing] {
+    clip-path: inset(0 0 0 100%);
+  }
+
+  @starting-style {
+    .cart-panel[open] {
+      clip-path: inset(0 0 0 100%);
+    }
+  }
+
+  /* In a right-to-left language it comes from the left. */
+  .cart-panel:dir(rtl) {
+    inset: 0 auto 0 0;
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .cart-panel:dir(rtl)[open] {
+    clip-path: inset(0);
+  }
+
+  .cart-panel:dir(rtl)[open][data-closing] {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  @starting-style {
+    .cart-panel:dir(rtl)[open] {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+
+  /* The page dims under it, as in the mockup, and fades back as it closes. */
+  .cart-panel::backdrop {
+    background: var(--color-shadow);
+    opacity: 0;
+    transition: opacity var(--motion-duration-panel) var(--motion-easing-standard);
+  }
+
+  .cart-panel[open]::backdrop {
+    opacity: 1;
+  }
+
+  .cart-panel[open][data-closing]::backdrop {
+    opacity: 0;
+  }
+
+  @starting-style {
+    .cart-panel[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* The page under it does not scroll. */
+  :global(html:has(.cart-panel[open])) {
+    overflow: hidden;
+  }
+
+  @media (width >= 40rem) {
+    .cart-panel {
+      inline-size: clamp(26rem, 40vw, 46rem);
+      padding-inline: var(--layout-space-8) var(--page-gutter);
+    }
+
+    .cart-panel:dir(rtl) {
+      padding-inline: var(--page-gutter) var(--layout-space-8);
+    }
+  }
+
+  .head {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .heading {
+    margin: 0;
+    font-size: var(--font-size-1);
+    font-weight: inherit;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  /* Only where the focus starts or comes back to, not a control: it shows no ring. */
+  .heading:focus {
+    outline: none;
+  }
+
+  /* Its box past the padding, so the cross ends where the panel's content ends. */
+  .close {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: var(--min-tap-target-size);
+    block-size: var(--min-tap-target-size);
+    padding: 0;
+    margin-inline-end: calc((1.25em - var(--min-tap-target-size)) / 2);
+    font: inherit;
+    font-size: var(--font-size-1);
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  @media (hover: hover) {
+    .close:hover {
+      opacity: 0.6;
+    }
+  }
+
+  .close:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: calc(-1 * var(--space-1));
+  }
+
+  /* What the cart holds fills the rest of the panel, so its total stands at the foot. */
+  .body:not([hidden]) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  /* While the lines are drawn again, they stay, a little faded. */
+  .cart-panel[aria-busy] .body {
+    opacity: 0.6;
+  }
+
+  .empty,
+  .error {
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-space-6);
+  }
+
+  .empty[hidden],
+  .error[hidden] {
+    display: none;
+  }
+
+  .empty-text,
+  .error-text {
+    margin: 0;
+  }
+
+  .empty-text {
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  .wide {
+    inline-size: 100%;
+  }
+</style>

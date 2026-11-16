@@ -150,15 +150,20 @@ const total = {
     }
   }
 
-  /* The panel: the total under a line after the lines, as in its mockup. */
+  /*
+   * The panel: the total under a line at its foot, as in its mockup, however few the lines; after
+   * them when they are many.
+   */
   .panel {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: var(--layout-space-6);
   }
 
   .panel .summary {
     padding-block-start: var(--layout-space-4);
+    margin-block-start: auto;
     border-block-start: var(--line-width) solid var(--color-line);
   }
 

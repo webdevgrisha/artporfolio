@@ -1,6 +1,7 @@
 ---
 import { Font } from "astro:assets";
 
+import CartPanel from "@/components/blocks/CartPanel.astro";
 import MenuPanel from "@/components/blocks/MenuPanel.astro";
 import PageHero from "@/components/blocks/PageHero.astro";
 import SiteFooter from "@/components/blocks/SiteFooter.astro";
@@ -260,6 +261,7 @@ const name = title ?? artistName;
       </main>
       {frame === "page" && <SiteFooter language={language} links={links} path={path} />}
     </div>
+    {frame !== "none" && <CartPanel language={language} />}
   </body>
 </html>
 

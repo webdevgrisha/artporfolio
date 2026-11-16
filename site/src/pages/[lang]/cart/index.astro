@@ -87,9 +87,9 @@ const language = lang;
     letter-spacing: var(--letter-spacing-caps);
   }
 
-  .heading:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: var(--space-1);
+  /* Only where the focus comes back to as a line goes, not a control: it shows no ring. */
+  .heading:focus {
+    outline: none;
   }
 
   /* While the lines are drawn again, they stay, a little faded. */
