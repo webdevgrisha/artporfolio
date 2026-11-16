@@ -9,6 +9,10 @@
  * A modal dialog the browser runs, as the menu (SiteMenu): it closes by its cross, by Escape or by
  * a click beside it, and gives the focus back to what opened it. It is cut open from its edge and
  * back the same way in every browser (rollUpOnClose), as the menu unrolls from the top.
+ *
+ * On the home page (`wide`) it covers the whole screen, as the menu there does, and holds the cart
+ * as its page lays it out, as in the mockups of the home page: the works, and the summary beside
+ * them with the button that orders.
  */
 import FramedButton from "@/components/ui/FramedButton.astro";
 import CloseIcon from "@/components/ui/icons/CloseIcon.astro";
@@ -24,18 +28,20 @@ import "@/components/blocks/CartContents.astro";
 
 interface Props {
   language: Language;
+  /** The whole screen with the cart laid out as on its page, as on the home page. */
+  wide?: boolean;
 }
 
-const { language } = Astro.props;
+const { language, wide = false } = Astro.props;
 const titleId = `${cartPanelId}-title`;
 ---
 
 <dialog
   aria-labelledby={titleId}
-  class="cart-panel"
+  class:list={["cart-panel", { wide }]}
   closedby="any"
   data-cart-panel
-  data-endpoint={`${localizedPath(language, "/cart/contents")}?view=panel`}
+  data-endpoint={`${localizedPath(language, "/cart/contents")}?view=${wide ? "page" : "panel"}`}
   id={cartPanelId}
 >
   <div class="head">
@@ -206,6 +212,16 @@ const titleId = `${cartPanelId}-title`;
     }
   }
 
+  /*
+   * The whole screen, its content between the gutters of the page, as the menu over the home page.
+   * The summary stands beside the works, not under them, so the whole of it scrolls together.
+   */
+  .cart-panel.wide {
+    inline-size: 100%;
+    padding-inline: var(--page-gutter);
+    overflow-y: auto;
+  }
+
   .head {
     display: flex;
     gap: var(--space-4);
@@ -266,11 +282,11 @@ const titleId = `${cartPanelId}-title`;
    * the works scroll, the total and the button always in sight, as in the carts of shops.
    */
   @media (height >= 37.5rem) {
-    .cart-panel {
+    .cart-panel:not(.wide) {
       overflow: hidden;
     }
 
-    .body:not([hidden]) {
+    .cart-panel:not(.wide) .body:not([hidden]) {
       min-block-size: 0;
     }
   }

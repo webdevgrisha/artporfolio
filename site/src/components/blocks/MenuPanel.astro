@@ -106,16 +106,12 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
           );
         })
       }
-      {/*
-        Last, as in the mockup. In the menu of the header it opens the panel of the cart
-        (CartPanel), else its page; on the home page it leads to the page of the cart, the whole
-        width of the screen, as in the mockups of the home page.
-      */}
+      {/* Last, as in the mockup: it opens the panel of the cart (CartPanel), else its page. */}
       <li style={`--item: ${menu.length}`}>
         <TextLink
           class="page-link"
           aria-current={path === "/cart" ? "page" : undefined}
-          data-cart-open={place === "dialog" ? true : undefined}
+          data-cart-open
           href={localizedPath(language, "/cart")}
           label={t(language, "menu.cart")}
         >

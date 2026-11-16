@@ -291,7 +291,7 @@ const name = title ?? artistName;
       </main>
       {frame === "page" && <SiteFooter language={language} links={links} path={path} />}
     </div>
-    {frame !== "none" && <CartPanel language={language} />}
+    {frame !== "none" && <CartPanel language={language} wide={frame === "menu"} />}
   </body>
 </html>
 
