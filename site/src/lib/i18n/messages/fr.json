@@ -69,7 +69,6 @@
   "cart.in": "Dans le panier",
   "cart.added": "Ajouté au panier",
   "cart.title": "Panier",
-  "cart.open": "Panier, œuvres qu'il contient : {count}",
   "cart.close": "Fermer le panier",
   "cart.empty": "Votre panier est vide",
   "cart.addWorks": "Ajouter des œuvres au panier",

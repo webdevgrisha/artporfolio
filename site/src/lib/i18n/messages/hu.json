@@ -69,7 +69,6 @@
   "cart.in": "Kosárban",
   "cart.added": "Kosárba tett",
   "cart.title": "Kosár",
-  "cart.open": "Kosár, benne lévő művek: {count}",
   "cart.close": "Kosár bezárása",
   "cart.empty": "A kosár üres",
   "cart.addWorks": "Művek hozzáadása a kosárhoz",

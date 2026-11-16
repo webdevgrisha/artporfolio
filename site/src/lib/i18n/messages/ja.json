@@ -69,7 +69,6 @@
   "cart.in": "カートに追加済み",
   "cart.added": "カートに追加しました",
   "cart.title": "ショッピングカート",
-  "cart.open": "カート、その中の作品：{count}",
   "cart.close": "カートを閉じる",
   "cart.empty": "カートは空です",
   "cart.addWorks": "作品をカートに追加",

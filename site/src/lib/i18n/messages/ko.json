@@ -69,7 +69,6 @@
   "cart.in": "장바구니에 담김",
   "cart.added": "장바구니에 담음",
   "cart.title": "장바구니",
-  "cart.open": "장바구니, 그 안의 작품: {count}",
   "cart.close": "장바구니 닫기",
   "cart.empty": "장바구니가 비어 있습니다",
   "cart.addWorks": "작품을 장바구니에 담기",

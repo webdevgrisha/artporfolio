@@ -69,7 +69,6 @@
   "cart.in": "Sepette",
   "cart.added": "Sepete eklendi",
   "cart.title": "Alışveriş sepeti",
-  "cart.open": "Sepet ve içindeki eserler: {count}",
   "cart.close": "Sepeti kapat",
   "cart.empty": "Sepetiniz boş",
   "cart.addWorks": "Eserleri sepete ekle",

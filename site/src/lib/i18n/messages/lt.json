@@ -69,7 +69,6 @@
   "cart.in": "Krepšelyje",
   "cart.added": "Įdėta į krepšelį",
   "cart.title": "Pirkinių krepšelis",
-  "cart.open": "Krepšelis, jame esantys kūriniai: {count}",
   "cart.close": "Uždaryti krepšelį",
   "cart.empty": "Jūsų krepšelis tuščias",
   "cart.addWorks": "Įdėkite kūrinius į krepšelį",

@@ -69,7 +69,6 @@
   "cart.in": "Im Warenkorb",
   "cart.added": "In den Warenkorb gelegt",
   "cart.title": "Warenkorb",
-  "cart.open": "Warenkorb, darin enthaltene Werke: {count}",
   "cart.close": "Warenkorb schließen",
   "cart.empty": "Ihr Warenkorb ist leer",
   "cart.addWorks": "Werke in den Warenkorb legen",

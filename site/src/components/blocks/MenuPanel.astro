@@ -47,7 +47,7 @@ const year = new Date().getFullYear();
 
 // The names of the pages in this language, and the letters of the longest word among them, which
 // sets their size where the column is narrow.
-const pageNames = menu.map((page) => t(language, page.label));
+const pageNames = [...menu.map((page) => t(language, page.label)), t(language, "menu.cart")];
 const longestWord = Math.max(...pageNames.map(longestWordLength));
 
 // In the menu, the focus starts on its pages as it opens (see the style). The modal dialog that
@@ -106,6 +106,18 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
           );
         })
       }
+      {/* Last, as in the mockup: it opens the panel of the cart (CartPanel), else its page. */}
+      <li style={`--item: ${menu.length}`}>
+        <TextLink
+          class="page-link"
+          aria-current={path === "/cart" ? "page" : undefined}
+          data-cart-open
+          href={localizedPath(language, "/cart")}
+          label={t(language, "menu.cart")}
+        >
+          {t(language, "menu.cart")}<sup class="cart-count" data-cart-count="{count}"></sup>
+        </TextLink>
+      </li>
     </ul>
   </nav>
   {
@@ -123,6 +135,13 @@ const focusStart = place === "dialog" ? { autofocus: true, tabindex: -1 } : {};
 </Container>
 
 <style>
+  /* How many works the cart holds, small over the end of its name, as in the header. */
+  .cart-count {
+    margin-inline-start: 0.1em;
+    font-size: 0.5em;
+    line-height: 0;
+  }
+
   /*
    * On a phone, as in the mockup, one column down the middle: the switches at the top, with the
    * button that closes the menu at its end, the name at the bottom, and between them, in the middle

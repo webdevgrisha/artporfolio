@@ -69,7 +69,6 @@
   "cart.in": "Nel carrello",
   "cart.added": "Aggiunto al carrello",
   "cart.title": "Carrello",
-  "cart.open": "Carrello, opere al suo interno: {count}",
   "cart.close": "Chiudi il carrello",
   "cart.empty": "Il tuo carrello è vuoto",
   "cart.addWorks": "Aggiungi opere al carrello",

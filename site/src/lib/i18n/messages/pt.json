@@ -69,7 +69,6 @@
   "cart.in": "No carrinho",
   "cart.added": "Adicionado ao carrinho",
   "cart.title": "Cesta de compras",
-  "cart.open": "Carrinho, obras nele: {count}",
   "cart.close": "Fechar o carrinho",
   "cart.empty": "Seu carrinho está vazio",
   "cart.addWorks": "Adicionar obras ao carrinho",

@@ -69,7 +69,6 @@
   "cart.in": "In cart",
   "cart.added": "Added to cart",
   "cart.title": "Shopping cart",
-  "cart.open": "Cart, works in it: {count}",
   "cart.close": "Close the cart",
   "cart.empty": "Your cart is empty",
   "cart.addWorks": "Add works to cart",

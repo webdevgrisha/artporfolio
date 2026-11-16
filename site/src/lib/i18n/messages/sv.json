@@ -69,7 +69,6 @@
   "cart.in": "I varukorgen",
   "cart.added": "Lagt i varukorgen",
   "cart.title": "Varukorg",
-  "cart.open": "Varukorgen, verk i den: {count}",
   "cart.close": "Stäng varukorgen",
   "cart.empty": "Din varukorg är tom",
   "cart.addWorks": "Lägg till verk i varukorgen",

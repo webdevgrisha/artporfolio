@@ -70,8 +70,9 @@ const titleId = `${cartPanelId}-title`;
 </dialog>
 
 <script>
-  import { cartPanelOpenEvent } from "@/lib/cart/cartPanel";
+  import { cartPanelOpenEvent, openCartPanel } from "@/lib/cart/cartPanel";
   import { cartView } from "@/lib/cart/cartView";
+  import { showCartCount } from "@/lib/cart/showCartCount";
   import { returnFocusQuietly } from "@/lib/site/returnFocusQuietly";
   import { rollUpOnClose } from "@/lib/site/rollUpOnClose";
   import { standInDialogControls } from "@/lib/site/standInDialogControls";
@@ -88,6 +89,15 @@ const titleId = `${cartPanelId}-title`;
 
     panel.addEventListener(cartPanelOpenEvent, () => void view.refresh());
   }
+
+  // The links to the cart, in the header and in the menu, open the panel instead of the page.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-cart-open]")) {
+    link.addEventListener("click", (event) => {
+      if (openCartPanel()) event.preventDefault();
+    });
+  }
+
+  showCartCount();
 </script>
 
 <style>
