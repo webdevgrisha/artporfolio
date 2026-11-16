@@ -41,17 +41,19 @@ const focusKey = `${workId}/${offer}`;
   data-quantity={quantity}
   data-work-id={workId}
 >
-  <div class="frame" style={work && `--aspect: ${work.photo.width} / ${work.photo.height}`}>
-    {
-      work && (
-        <Picture
-          alt=""
-          class="photo"
-          image={work.photo}
-          sizes="(width >= 40rem) 16rem, 100vw"
-        />
-      )
-    }
+  <div class="frame-cell" style={work && `--aspect: ${work.photo.width} / ${work.photo.height}`}>
+    <div class:list={["frame", { gone: !work }]}>
+      {
+        work && (
+          <Picture
+            alt=""
+            class="photo"
+            image={work.photo}
+            sizes="(width >= 40rem) 16rem, 100vw"
+          />
+        )
+      }
+    </div>
   </div>
   <div class="about">
     <h3 class="title">
@@ -136,17 +138,13 @@ const focusKey = `${workId}/${offer}`;
       grid-template-rows: auto auto auto 1fr;
       grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
       row-gap: var(--space-2);
-      column-gap: var(--layout-space-4);
+      column-gap: var(--layout-space-6);
     }
 
     /*
      * The words stand on the lines of the frame, as in the mockup: the capitals of the title at its
-     * top, «Remove» on its foot. The frame grows with them when they need more room than it has.
+     * top, «Remove» on its foot.
      */
-    .frame {
-      align-self: stretch;
-    }
-
     .about {
       text-box: trim-start cap alphabetic;
     }
@@ -186,10 +184,11 @@ const focusKey = `${workId}/${offer}`;
       grid-template-areas: "frame about cost quantity remove";
       grid-template-rows: auto;
       grid-template-columns:
-        minmax(5rem, 10rem) minmax(0, 1.4fr) minmax(0, 1fr)
+        minmax(5rem, 11.25rem) minmax(0, 1.4fr) minmax(0, 1fr)
         calc(2 * var(--min-tap-target-size) + 4ch) var(--min-tap-target-size);
       column-gap: var(--layout-space-6);
       align-items: center;
+      padding-block: var(--layout-space-6);
     }
 
     /* The list is closed by lines above and below too, as in the mockup of the page. */
@@ -202,29 +201,42 @@ const focusKey = `${workId}/${offer}`;
     }
 
     /* In the row everything stands in its middle, as in the mockup of the page. */
-    .frame,
+    .frame-cell,
     .remove {
       align-self: center;
     }
   }
 
-  /* The work on a mat in a frame, whole, as in the mockups. */
-  .frame {
-    display: grid;
+  /* The column of the frame, which sizes it. */
+  .frame-cell {
     grid-area: frame;
-    place-items: center;
-    /* The width of its column: an item with its own shape is not stretched to it by default. */
-    justify-self: stretch;
-    aspect-ratio: 4 / 3;
-    padding: var(--space-3);
-    container-type: size;
+    container-type: inline-size;
+  }
+
+  /*
+   * The work on a mat in a frame, whole, as in the mockups: the frame takes the shape of the work,
+   * so the mat is as wide on every side, a tenth of the column. A horizontal work fills the column;
+   * an upright one is as tall as a horizontal one of 4 by 3 would be, its frame narrower.
+   */
+  .frame {
+    --mat: 10cqi;
+    /* What the work may take: the column, less the mat and the line of the frame on both sides. */
+    --room: calc(100cqi - 2 * (var(--mat) + var(--line-width)));
+
+    inline-size: fit-content;
+    padding: var(--mat);
     border: var(--line-width) solid var(--color-line);
   }
 
-  /* As large as the mat lets it be, in its own shape. */
   .photo {
-    inline-size: min(100cqi, 100cqb * (var(--aspect)));
+    inline-size: min(var(--room), var(--room) * 3 / 4 * var(--aspect));
     aspect-ratio: var(--aspect);
+  }
+
+  /* A work no longer on the site: an empty frame in the shape of the mockups. */
+  .frame.gone {
+    inline-size: 100cqi;
+    aspect-ratio: 7 / 5;
   }
 
   .unavailable .photo {
