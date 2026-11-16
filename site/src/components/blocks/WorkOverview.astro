@@ -165,7 +165,7 @@ const isReserved = work.saleStatus === "reserved";
     {
       status && (
         <div class="closed">
-          <p class="status">{status}</p>
+          <p class:list={["status", { sold: work.saleStatus === "sold" }]}>{status}</p>
           {askSimilar && (
             <a class="closed-link" href={askSimilar.href}>
               <span class="closed-link-text">{askSimilar.text}</span>
@@ -446,6 +446,20 @@ const isReserved = work.saleStatus === "reserved";
     letter-spacing: var(--letter-spacing-caps);
     background: var(--color-text);
     border: var(--line-width) solid var(--color-text);
+  }
+
+  /*
+   * A sold work wears the red dot a gallery sticks on the label of a sold work at a show, before
+   * the word: a sign known to everyone who buys art. It only adorns: the word says it.
+   */
+  .status.sold::before {
+    flex-shrink: 0;
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    margin-inline-end: 0.6em;
+    content: "";
+    background: var(--color-sale);
+    border-radius: 50%;
   }
 
   /*

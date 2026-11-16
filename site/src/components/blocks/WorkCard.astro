@@ -82,7 +82,9 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
       {
         (status || marks.length > 0) && (
           <ul class="marks" data-card-line="marks">
-            {status && <li class="mark status">{status}</li>}
+            {status && (
+              <li class:list={["mark", "status", { sold: work.saleStatus === "sold" }]}>{status}</li>
+            )}
             {marks.map(({ kind, text }) => (
               <li class:list={["mark", kind]}>{text}</li>
             ))}
@@ -175,6 +177,25 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
     color: var(--color-surface);
     background: var(--color-text);
     border-color: var(--color-text);
+  }
+
+  .mark.sold {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /*
+   * A sold work wears the red dot a gallery sticks on the label of a sold work at a show, before
+   * the word: a sign known to everyone who buys art. It only adorns: the word says it.
+   */
+  .mark.sold::before {
+    flex-shrink: 0;
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    margin-inline-end: 0.6em;
+    content: "";
+    background: var(--color-sale);
+    border-radius: 50%;
   }
 
   .mark.sale {
