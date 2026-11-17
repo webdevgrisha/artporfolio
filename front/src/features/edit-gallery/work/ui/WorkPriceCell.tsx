@@ -1,22 +1,22 @@
-import type { WorkEdition, WorkOriginal, WorkPrint } from "@/entities/gallery";
+import type { WorkEdition, WorkOriginal } from "@/entities/gallery";
 
 import { formatPrice } from "../model/formatPrice";
+import { workPrice } from "../model/workPrice";
 import { NoValue } from "./NoValue";
 import styles from "./WorksList.module.css";
 
 interface WorkPriceCellProps {
   original: WorkOriginal | null;
   edition: WorkEdition | null;
-  print: WorkPrint | null;
 }
 
 /**
  * The price a visitor pays for the original, or for a copy of the edition, with the discount under
- * it, muted; then, muted, how many copies the edition has and are left, and what a print costs, from
- * the lowest price of its sizes, and how many are left of all of them.
+ * it, muted; then, muted, how many copies the edition has and are left. The prices of a print are
+ * in the table of prints.
  */
-export function WorkPriceCell({ edition, original, print }: WorkPriceCellProps) {
-  const price = edition?.price ?? original?.price ?? null;
+export function WorkPriceCell({ edition, original }: WorkPriceCellProps) {
+  const price = workPrice({ edition, original });
 
   return (
     <>
@@ -37,33 +37,6 @@ export function WorkPriceCell({ edition, original, print }: WorkPriceCellProps) 
           Тираж {edition.copies}, осталось {edition.quantity}
         </div>
       )}
-      {print === null ? null : <PrintSummary print={print} />}
     </>
-  );
-}
-
-/**
- * What a print costs, from the lowest price of its sizes on all papers, and how many are left of
- * all of them. A print shown by its work has a size at least.
- */
-function PrintSummary({ print: { papers } }: { print: WorkPrint }) {
-  const sizes = papers.flatMap((paper) => paper.sizes);
-  const [first, ...others] = sizes;
-
-  if (first === undefined) {
-    return null;
-  }
-
-  const cheapest = others.reduce(
-    (lowest, size) => (size.price.finalAmount < lowest.price.finalAmount ? size : lowest),
-    first,
-  );
-  const left = sizes.reduce((sum, { quantity }) => sum + quantity, 0);
-  const price = formatPrice(cheapest.price.finalAmount, cheapest.price.currency);
-
-  return (
-    <div className={styles.muted}>
-      Принт: {sizes.length === 1 ? price : `от ${price}`}, осталось {left}
-    </div>
   );
 }

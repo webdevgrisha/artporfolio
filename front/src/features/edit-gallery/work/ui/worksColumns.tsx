@@ -14,8 +14,8 @@ import {
   RowActions,
 } from "@/shared/ui/data-table";
 import { PhotoThumbnail } from "@/shared/ui/media-preview";
-import { lowestPrice } from "../model/lowestPrice";
 import { formatWorkPlace } from "../model/workPlace";
+import { workPrice } from "../model/workPrice";
 import { titlesOf } from "../model/workReferences";
 import { sectionLabels } from "../model/workSections";
 import { formatWorkSize } from "../model/workSize";
@@ -114,16 +114,12 @@ export function worksColumns({
       id: "price",
       header: "Цена",
       meta: { className: styles.priceColumn, hiddenOnPhone: true },
-      // The lowest price a visitor pays, as the site sorts; works without a price stay last.
-      accessorFn: (row) => lowestPrice(row.item),
+      // The price of the work itself, as the cell shows it; works without a price stay last.
+      accessorFn: (row) => workPrice(row.item)?.finalAmount,
       sortFn: "basic",
       sortUndefined: "last",
       cell: ({ row: { original } }) => (
-        <WorkPriceCell
-          original={original.item.original}
-          edition={original.item.edition}
-          print={original.item.print}
-        />
+        <WorkPriceCell original={original.item.original} edition={original.item.edition} />
       ),
     },
     {
