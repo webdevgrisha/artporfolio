@@ -6,8 +6,12 @@ import {
   emptyPrintFormValues,
   toPrintFormValues,
 } from "@/features/edit-gallery/print/model/printFormValues";
+import { printLines } from "@/features/edit-gallery/print/model/printLines";
 import type { PrintSizeRow } from "@/features/edit-gallery/print/model/printRows";
-import { formatPrintPrices, printsLeft } from "@/features/edit-gallery/print/model/printSummary";
+import {
+  fewestPrintsLeft,
+  lowestPrintPrice,
+} from "@/features/edit-gallery/print/model/printSummary";
 import { worksWithoutPrint } from "@/features/edit-gallery/print/model/printsTableView";
 import { toPrintBody } from "@/features/edit-gallery/print/model/toPrintBody";
 
@@ -180,7 +184,7 @@ describe("the table of prints", () => {
     price: price(finalAmount),
   });
 
-  it("names the prices of a print from the cheapest to the dearest, and how many are left", () => {
+  it("sorts a print by its cheapest size and by the size with the fewest left", () => {
     const print = {
       papers: [
         { paperId: "cotton", sizes: [sized("a", 80, 2), sized("b", 40, 3)] },
@@ -188,12 +192,28 @@ describe("the table of prints", () => {
       ],
     };
 
-    expect(formatPrintPrices(print)).toBe(`40–${(1500).toLocaleString("ru")} $`);
-    expect(formatPrintPrices({ papers: [{ paperId: "cotton", sizes: [sized("a", 40, 1)] }] })).toBe(
-      "40 $",
-    );
-    expect(formatPrintPrices({ papers: [] })).toBe("—");
-    expect(printsLeft(print)).toBe(5);
+    expect(lowestPrintPrice(print)).toBe(40);
+    // One size sold out is what the admin looks for, whatever is left of the others.
+    expect(fewestPrintsLeft(print)).toBe(0);
+    expect(lowestPrintPrice({ papers: [] })).toBeUndefined();
+    expect(fewestPrintsLeft({ papers: [] })).toBeUndefined();
+  });
+
+  it("lists the sizes of a print paper by paper, naming each paper over its first size", () => {
+    const print = {
+      papers: [
+        { paperId: "cotton", sizes: [sized("a", 80, 2), sized("b", 40, 3)] },
+        { paperId: "gone", sizes: [sized("c", 1500, 0)] },
+      ],
+    };
+    const papers = [{ id: "cotton", title: "Хлопок" }];
+
+    expect(printLines(print, papers).map(({ id, paperTitle }) => [id, paperTitle])).toEqual([
+      ["a", "Хлопок"],
+      ["b", null],
+      // A paper deleted meanwhile still shows its sizes.
+      ["c", "Бумага"],
+    ]);
   });
 
   it("offers a new print of the works without one", () => {

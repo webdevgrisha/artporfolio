@@ -1,7 +1,5 @@
 import type { PrintSize, WorkPrint } from "@/entities/gallery";
 
-import { formatPrice } from "../../work/model/formatPrice";
-
 /** Every size of the print, of all its papers. */
 function sizesOf({ papers }: WorkPrint): PrintSize[] {
   return papers.flatMap(({ sizes }) => sizes);
@@ -15,29 +13,11 @@ export function lowestPrintPrice(print: WorkPrint): number | undefined {
 }
 
 /**
- * What a print costs after the discount, from its cheapest size to its dearest: «40–80 $», or one
- * price when they are all the same; a dash for none.
+ * How many prints are left of the size with the fewest, on any paper: 0 when a size is sold out,
+ * even if others are not; undefined for none.
  */
-export function formatPrintPrices(print: WorkPrint): string {
-  const sizes = sizesOf(print);
-  const [first] = sizes;
+export function fewestPrintsLeft(print: WorkPrint): number | undefined {
+  const quantities = sizesOf(print).map(({ quantity }) => quantity);
 
-  if (first === undefined) {
-    return "—";
-  }
-
-  const amounts = sizes.map(({ price }) => price.finalAmount);
-  const lowest = Math.min(...amounts);
-  const highest = Math.max(...amounts);
-  const { currency } = first.price;
-
-  // The currency once, after the range, as the admin reads a range of prices.
-  return lowest === highest
-    ? formatPrice(lowest, currency)
-    : `${lowest.toLocaleString("ru")}–${formatPrice(highest, currency)}`;
-}
-
-/** How many prints are left of every size on every paper. */
-export function printsLeft(print: WorkPrint): number {
-  return sizesOf(print).reduce((sum, { quantity }) => sum + quantity, 0);
+  return quantities.length === 0 ? undefined : Math.min(...quantities);
 }

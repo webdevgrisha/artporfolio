@@ -6,6 +6,7 @@ import { useConfirmation } from "@/shared/lib/useConfirmation";
 import { ConfirmDeleteDialog } from "@/shared/ui/confirm-dialog";
 import { DataTable } from "@/shared/ui/data-table";
 
+import { createPrintFilters } from "../model/printFilters";
 import { matchesPrintQuery, printsSortableColumns, toPrintRows } from "../model/printsTableView";
 import { useDeletePrint, useDeletingPrintIds } from "../model/useDeletePrint";
 import styles from "./PrintsList.module.css";
@@ -22,7 +23,8 @@ interface PrintsListProps {
 }
 
 /**
- * The print of every work that has one, in a table; a print opens by the pencil and is deleted
+ * The print of every work that has one, in a table, filtered by its papers and by what is left of
+ * it; a print opens by the pencil and is deleted
  * after a confirmation, its work staying.
  */
 export function PrintsList({ className, papers, prints, works }: PrintsListProps) {
@@ -30,10 +32,11 @@ export function PrintsList({ className, papers, prints, works }: PrintsListProps
   const deletingIds = useDeletingPrintIds();
   const confirmation = useConfirmation(deletePrint);
   const { ask } = confirmation;
-  const rows = React.useMemo(() => toPrintRows(prints, works), [prints, works]);
+  const rows = React.useMemo(() => toPrintRows(prints, works, papers), [papers, prints, works]);
+  const filters = React.useMemo(() => createPrintFilters(papers), [papers]);
   const columns = React.useMemo(
-    () => printsColumns({ deletingIds, onDelete: ask, papers }),
-    [ask, deletingIds, papers],
+    () => printsColumns({ deletingIds, onDelete: ask }),
+    [ask, deletingIds],
   );
 
   return (
@@ -44,6 +47,7 @@ export function PrintsList({ className, papers, prints, works }: PrintsListProps
         caption="Принты"
         columns={columns}
         items={rows}
+        filters={filters}
         getId={(row) => row.id}
         matches={matchesPrintQuery}
         sortableColumns={printsSortableColumns}

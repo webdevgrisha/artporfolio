@@ -1,5 +1,7 @@
-import type { GalleryPrint, GalleryWorkSummary } from "@/entities/gallery";
+import type { GalleryPaper, GalleryPrint, GalleryWorkSummary } from "@/entities/gallery";
 import { containsText } from "@/shared/lib/containsText";
+
+import { type PrintLine, printLines } from "./printLines";
 
 /** A row of the table of prints: the print with the work it is of, which names it. */
 export interface PrintRow {
@@ -9,22 +11,28 @@ export interface PrintRow {
   title: string;
   work: GalleryWorkSummary;
   print: GalleryPrint;
+  /** Every size of the print on its papers, a line of the table each. */
+  lines: PrintLine[];
 }
 
 /**
  * The prints in the order of their works, as the site shows the works: the latest first. A print
- * comes with its work; one whose work is not in `works`, deleted meanwhile, is left out.
+ * comes with its work and its sizes, its papers named from `papers`; one whose work is not in
+ * `works`, deleted meanwhile, is left out.
  */
 export function toPrintRows(
   prints: readonly GalleryPrint[],
   works: readonly GalleryWorkSummary[],
+  papers: readonly GalleryPaper[],
 ): PrintRow[] {
   const byWork = new Map(prints.map((print) => [print.workId, print]));
 
   return works.flatMap((work) => {
     const print = byWork.get(work.id);
 
-    return print ? [{ id: work.id, print, title: work.title, work }] : [];
+    return print
+      ? [{ id: work.id, lines: printLines(print, papers), print, title: work.title, work }]
+      : [];
   });
 }
 

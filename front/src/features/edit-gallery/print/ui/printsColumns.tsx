@@ -1,5 +1,6 @@
-import type { GalleryPaper } from "@/entities/gallery";
-import { galleryPrintPath } from "@/shared/config/routes";
+import { Link } from "react-router";
+
+import { galleryPrintPath, galleryWorkPath } from "@/shared/config/routes";
 import { compareText } from "@/shared/lib/compareText";
 import {
   actionsColumn,
@@ -9,27 +10,27 @@ import {
 } from "@/shared/ui/data-table";
 import { PhotoThumbnail } from "@/shared/ui/media-preview";
 
+import { formatPrice } from "../../work/model/formatPrice";
 import { formatWorkSize } from "../../work/model/workSize";
-import { formatPrintPrices, lowestPrintPrice, printsLeft } from "../model/printSummary";
+import { fewestPrintsLeft, lowestPrintPrice } from "../model/printSummary";
 import type { PrintRow } from "../model/printsTableView";
+import { PrintLinesCell } from "./PrintLinesCell";
 import styles from "./PrintsList.module.css";
 
 interface PrintsColumnsParams {
   /** The works whose prints are being deleted, by id. */
   deletingIds: readonly string[];
   onDelete: (row: PrintRow) => void;
-  /** The papers of the gallery, to name the papers of each print. */
-  papers: readonly GalleryPaper[];
 }
 
-/** The columns of the table of prints. */
+/**
+ * The columns of the table of prints: a row for each print, and in it a line for each size on each
+ * paper, read across «Бумага», «Размер», «Осталось» and «Цена».
+ */
 export function printsColumns({
   deletingIds,
   onDelete,
-  papers,
 }: PrintsColumnsParams): DataTableColumn<PrintRow>[] {
-  const titles = new Map(papers.map(({ id, title }) => [id, title]));
-
   return [
     positionColumn({ isSortable: true }),
     {
@@ -44,41 +45,72 @@ export function printsColumns({
       header: "Работа",
       accessorFn: (row) => row.item.title,
       sortFn: (a, b) => compareText(a.original.item.title, b.original.item.title),
-    },
-    {
-      id: "papers",
-      header: "Бумага и размеры",
-      meta: { hiddenOnPhone: true },
-      enableSorting: false,
+      // The work the print is of opens by its title; the print opens by the pencil.
       cell: ({ row: { original } }) => (
-        <ul className={styles.papers}>
-          {original.item.print.papers.map(({ paperId, sizes }) => (
-            <li key={paperId}>
-              {titles.get(paperId) ?? "Бумага"}
-              <div className={styles.muted}>
-                {sizes.map(({ size }) => formatWorkSize(size)).join(", ")}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <Link className={styles.workLink} to={galleryWorkPath(original.item.id)}>
+          {original.item.title}
+        </Link>
       ),
     },
     {
-      id: "price",
-      header: "Цена",
-      meta: { className: styles.priceColumn },
-      // By the lowest price, as the site sorts; a print without a size stays last.
-      accessorFn: (row) => lowestPrintPrice(row.item.print),
-      sortFn: "basic",
-      sortUndefined: "last",
-      cell: ({ row: { original } }) => formatPrintPrices(original.item.print),
+      id: "paper",
+      header: "Бумага",
+      meta: { className: styles.paperColumn, hiddenOnPhone: true },
+      enableSorting: false,
+      cell: ({ row: { original } }) => (
+        <PrintLinesCell lines={original.item.lines} render={({ paperTitle }) => paperTitle} />
+      ),
+    },
+    {
+      id: "size",
+      header: "Размер",
+      meta: { className: styles.sizeColumn, hiddenOnPhone: true },
+      enableSorting: false,
+      cell: ({ row: { original } }) => (
+        <PrintLinesCell lines={original.item.lines} render={({ size }) => formatWorkSize(size)} />
+      ),
     },
     {
       id: "left",
       header: "Осталось",
       meta: { className: styles.countColumn, hiddenOnPhone: true },
-      // The fewest first: a print to make more of.
-      accessorFn: (row) => printsLeft(row.item.print),
+      // By the size with the fewest, so a print with a size sold out comes first.
+      accessorFn: (row) => fewestPrintsLeft(row.item.print),
+      sortFn: "basic",
+      sortUndefined: "last",
+      cell: ({ row: { original } }) => (
+        <PrintLinesCell
+          lines={original.item.lines}
+          render={({ quantity }) => (
+            <span className={quantity === 0 ? styles.soldOut : undefined}>{quantity}</span>
+          )}
+        />
+      ),
+    },
+    {
+      id: "price",
+      header: "Цена",
+      meta: { className: styles.priceColumn, hiddenOnPhone: true },
+      // By the lowest price, as the site sorts; a print without a size stays last.
+      accessorFn: (row) => lowestPrintPrice(row.item.print),
+      sortFn: "basic",
+      sortUndefined: "last",
+      // What a visitor pays, with the discount under it, muted, as the table of works shows it.
+      cell: ({ row: { original } }) => (
+        <PrintLinesCell
+          lines={original.item.lines}
+          render={({ price }) => (
+            <>
+              {formatPrice(price.finalAmount, price.currency)}
+              {price.discountPercent === null ? null : (
+                <div className={styles.muted}>
+                  −{price.discountPercent}% от {formatPrice(price.amount, price.currency)}
+                </div>
+              )}
+            </>
+          )}
+        />
+      ),
     },
     actionsColumn((row) => (
       <RowActions
