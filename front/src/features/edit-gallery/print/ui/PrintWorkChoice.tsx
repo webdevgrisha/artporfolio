@@ -14,13 +14,14 @@ interface PrintWorkChoiceProps {
 
 /**
  * The work a new print is of, found by its title: one without a print, as a work has one print at
- * most. Each is named with its date, as works of one title are told apart.
+ * most. Each is named with its date, as works of one title are told apart, and a hidden one says so.
  */
 export function PrintWorkChoice({ isSaving, works }: PrintWorkChoiceProps) {
   const { control } = useFormContext<PrintFormValues>();
   const { field, fieldState } = useController({ control, name: "workId" });
+  // A hidden work is named so: its print shows on the site only once the work is published.
   const options = works.map((work) => ({
-    label: `${work.title}, ${formatWorkDate(work)}`,
+    label: `${work.title}, ${formatWorkDate(work)}${work.published ? "" : " — скрыта"}`,
     value: work.id,
   }));
 
