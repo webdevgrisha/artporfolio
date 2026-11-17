@@ -8,8 +8,8 @@ export function isVisibleTo(work: StoredWork, reader: Reader): boolean {
 
 /**
  * The work as `reader` sees it: a price is public only while what it is for can be bought. A
- * visitor gets a reserved or sold original, and an edition or prints sold out, without their price, which is
- * then the artist's own, as the price agreed with a buyer; the admin keeps it, to remember it.
+ * visitor gets a reserved or sold original, and an edition or a paper of the prints sold out,
+ * without their price, which is then the artist's own, as the price agreed with a buyer; the admin keeps it, to remember it.
  * Back on sale, it shows again.
  */
 export function shownTo<T extends WorkSummary>(work: T, reader: Reader): T {
@@ -26,6 +26,12 @@ export function shownTo<T extends WorkSummary>(work: T, reader: Reader): T {
       price: original.status === "available" ? original.price : null,
     },
     edition: edition && { ...edition, price: edition.quantity > 0 ? edition.price : null },
-    print: print && { ...print, price: print.quantity > 0 ? print.price : null },
+    print: print && {
+      ...print,
+      papers: print.papers.map((paper) => ({
+        ...paper,
+        price: paper.quantity > 0 ? paper.price : null,
+      })),
+    },
   };
 }

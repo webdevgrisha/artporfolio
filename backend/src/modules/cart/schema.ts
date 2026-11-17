@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { currencies } from "#modules/currencies/schema";
-import { maxPrintQuantity, workOffers } from "#modules/gallery/works/schema";
+import { maxPrintQuantity } from "#modules/gallery/works/schema";
 import type { Photo } from "#shared/images/photo";
 
 /** The most lines one cart may have: far more than one buyer takes, few enough to read at once. */
@@ -10,12 +10,32 @@ export const maxCartLines = 50;
 /** The currencies a cart can be priced in: US dollars, which prices are set in, and the others. */
 export const cartCurrencies = ["USD", ...currencies] as const;
 
-/** A line of the cart as the site keeps it: what of which work, and how many. */
-const cartLineSchema = z.strictObject({
-  workId: z.uuid(),
-  offer: z.enum(workOffers),
-  quantity: z.number().int().min(1).max(maxPrintQuantity),
-});
+const lineQuantitySchema = z.number().int().min(1).max(maxPrintQuantity);
+
+/**
+ * A line of the cart as the site keeps it: what of which work, and how many: the original, or
+ * prints on a paper, by the id of the gallery material it is.
+ */
+const cartLineSchema = z.discriminatedUnion("offer", [
+  z.strictObject({
+    workId: z.uuid(),
+    offer: z.literal("original"),
+    quantity: lineQuantitySchema,
+  }),
+  z.strictObject({
+    workId: z.uuid(),
+    offer: z.literal("print"),
+    materialId: z.uuid(),
+    quantity: lineQuantitySchema,
+  }),
+]);
+
+/** What a line is of, which one cart names once. */
+function lineKey(line: z.infer<typeof cartLineSchema>): string {
+  return line.offer === "print"
+    ? `${line.workId}/print/${line.materialId}`
+    : `${line.workId}/${line.offer}`;
+}
 
 /**
  * The cart the site asks to price: its lines, each naming what of a work once, and the currency of
@@ -27,9 +47,8 @@ export const quoteBodySchema = z.strictObject({
     .array(cartLineSchema)
     .max(maxCartLines)
     .refine(
-      (lines) =>
-        new Set(lines.map(({ offer, workId }) => `${workId}/${offer}`)).size === lines.length,
-      "Each offer of a work must appear once",
+      (lines) => new Set(lines.map(lineKey)).size === lines.length,
+      "Each offer of a work must appear once, and prints on each paper once",
     ),
 });
 
@@ -38,8 +57,8 @@ export type CartLine = QuoteBody["lines"][number];
 
 /**
  * What became of a line: it can be bought as asked; fewer are left than asked, so it holds those;
- * or nothing of it can be bought now, as a sold original, prints sold out or a work taken off the
- * site.
+ * or nothing of it can be bought now, as a sold original, prints on the paper sold out, a paper no
+ * longer offered or a work taken off the site.
  */
 export type QuoteLineStatus = "ok" | "reduced" | "unavailable";
 
@@ -52,9 +71,12 @@ export interface UnitPrice {
 }
 
 /** A line of the cart as priced now. */
-export interface QuoteLine extends CartLine {
+export type QuoteLine = CartLine & QuoteLineState;
+
+/** What a line holds when priced now. */
+interface QuoteLineState {
   status: QuoteLineStatus;
-  /** The most that can be bought now: 1 for an original, the prints left; 0 for none. */
+  /** The most that can be bought now: 1 for an original, the prints on the paper left; 0 for none. */
   available: number;
   /** What the work is, to show the line; null for a work the site no longer shows. */
   work: { slug: string; title: string; photo: Photo } | null;

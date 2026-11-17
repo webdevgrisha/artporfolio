@@ -20,8 +20,26 @@ function work(changes: Partial<QuotedWork> = {}): QuotedWork {
   };
 }
 
-function line(changes: Partial<CartLine> = {}): CartLine {
+const cottonId = "22222222-2222-4222-8222-222222222222";
+const riceId = "33333333-3333-4333-8333-333333333333";
+
+function line(changes: Partial<Extract<CartLine, { offer: "original" }>> = {}): CartLine {
   return { offer: "original", quantity: 1, workId, ...changes };
+}
+
+function printLine(changes: Partial<Extract<CartLine, { offer: "print" }>> = {}): CartLine {
+  return { materialId: cottonId, offer: "print", quantity: 1, workId, ...changes };
+}
+
+/** Prints on cotton paper, and on rice paper at 90 with none left. */
+function printOnCotton(quantity: number, amount = 40): QuotedWork["print"] {
+  return {
+    size: { height: 40, width: 30 },
+    papers: [
+      { materialId: cottonId, price: { ...price, amount }, quantity },
+      { materialId: riceId, price: { ...price, amount: 90 }, quantity: 0 },
+    ],
+  };
 }
 
 describe("quoteLine", () => {
@@ -78,29 +96,35 @@ describe("quoteLine", () => {
 
   it("cannot sell an original that is not for sale, nor prints a work has none of", () => {
     expect(quoteLine(line(), work({ original: null }), "USD", rates).status).toBe("unavailable");
-    expect(quoteLine(line({ offer: "print" }), work(), "USD", rates).status).toBe("unavailable");
+    expect(quoteLine(printLine(), work(), "USD", rates).status).toBe("unavailable");
   });
 
-  it("sells the prints left, cutting the quantity to them", () => {
-    const printed = work({ print: { price: { ...price, amount: 40 }, quantity: 3 } });
+  it("sells the prints left on the paper, at its price, cutting the quantity to them", () => {
+    const printed = work({ print: printOnCotton(3) });
 
-    expect(quoteLine(line({ offer: "print", quantity: 2 }), printed, "USD", rates)).toMatchObject({
+    expect(quoteLine(printLine({ quantity: 2 }), printed, "USD", rates)).toMatchObject({
       available: 3,
       quantity: 2,
       status: "ok",
       total: 80,
     });
-    expect(quoteLine(line({ offer: "print", quantity: 5 }), printed, "USD", rates)).toMatchObject({
+    expect(quoteLine(printLine({ quantity: 5 }), printed, "USD", rates)).toMatchObject({
       quantity: 3,
       status: "reduced",
       total: 120,
     });
   });
 
-  it("cannot sell prints sold out", () => {
-    const soldOut = work({ print: { price, quantity: 0 } });
+  it("cannot sell prints on a paper sold out, nor on a paper not offered", () => {
+    const printed = work({ print: printOnCotton(3) });
+    const elsewhere = "44444444-4444-4444-8444-444444444444";
 
-    expect(quoteLine(line({ offer: "print" }), soldOut, "USD", rates).status).toBe("unavailable");
+    expect(quoteLine(printLine({ materialId: riceId }), printed, "USD", rates).status).toBe(
+      "unavailable",
+    );
+    expect(quoteLine(printLine({ materialId: elsewhere }), printed, "USD", rates).status).toBe(
+      "unavailable",
+    );
   });
 
   it("cannot sell what of a work the site does not show, and has nothing to show of it", () => {
@@ -113,11 +137,11 @@ describe("quoteLine", () => {
 
 describe("quoteCart", () => {
   it("prices each line in the order sent and adds up their totals", () => {
-    const printed = work({ print: { price: { ...price, amount: 40 }, quantity: 10 } });
+    const printed = work({ print: printOnCotton(10) });
     const quote = quoteCart(
       {
         currency: "USD",
-        lines: [line({ offer: "print", quantity: 2 }), line(), line({ workId: "gone" })],
+        lines: [printLine({ quantity: 2 }), line(), line({ workId: "gone" })],
       },
       new Map([[workId, printed]]),
       rates,

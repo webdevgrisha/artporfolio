@@ -1,7 +1,9 @@
 import { type QuotedWork, quoteCart } from "#modules/cart/quote";
 import type { Quote, QuoteBody } from "#modules/cart/schema";
 import { currencyRates } from "#modules/currencies/resource";
+import { galleryMaterials, materialIdsIn } from "#modules/gallery/materials/resource";
 import { readWork, workDocument } from "#modules/gallery/works/document";
+import { knownPapers } from "#modules/gallery/works/papers";
 import { workTranslations } from "#modules/gallery/works/translations";
 import { firestore } from "#shared/firebase/firestore";
 import { UnprocessableContentError } from "#shared/http/errors";
@@ -19,10 +21,12 @@ export async function priceCart(
   language: Language = sourceLanguage,
 ): Promise<Quote> {
   const ids = [...new Set(body.lines.map(({ workId }) => workId))];
-  const [snapshots, ratesSnapshot] = await Promise.all([
+  const [snapshots, ratesSnapshot, materialsSnapshot] = await Promise.all([
     ids.length === 0 ? [] : firestore().getAll(...ids.map(workDocument)),
     currencyRates.document().get(),
+    galleryMaterials.document().get(),
   ]);
+  const materials = materialIdsIn(materialsSnapshot);
   const { rates } = currencyRates.read(ratesSnapshot);
 
   if (body.currency !== "USD" && rates[body.currency] === undefined) {
@@ -47,7 +51,7 @@ export async function priceCart(
         {
           original: stored.original,
           photo: { ...toPhoto(stored.photo), alt: textIn("alt", stored.photo.alt) },
-          print: stored.print,
+          print: stored.print && knownPapers(stored.print, materials),
           slug: stored.slug,
           title: textIn("title", stored.title),
         },

@@ -2,7 +2,7 @@ import type { StoredWork, WorkSaleStatus, WorkSummary } from "#modules/gallery/w
 
 /**
  * Whether a visitor can buy anything of the work, as the gallery filters it: something is for sale
- * while the original is, or a copy of the edition or a print is left; else the original tells,
+ * while the original is, or a copy of the edition or a print on any paper is left; else the original tells,
  * reserved or sold; an edition or prints sold out without an original for sale are sold too; and
  * nothing offered is not for sale.
  */
@@ -14,7 +14,7 @@ export function saleStatusOf({
   if (
     original?.status === "available" ||
     (edition !== null && edition.quantity > 0) ||
-    (print !== null && print.quantity > 0)
+    (print?.papers.some(({ quantity }) => quantity > 0) ?? false)
   ) {
     return "available";
   }
@@ -28,7 +28,7 @@ export function saleStatusOf({
 
 /**
  * The lowest price of the work after its discount, in dollars, of the original, a copy of the
- * edition and the prints, or null when it has none. The work must be as the reader sees it
+ * edition and a print on any paper, or null when it has none. The work must be as the reader sees it
  * (shownTo): a price hidden from a visitor, such as of a sold original, must not show through.
  */
 export function lowestPrice({
@@ -39,7 +39,7 @@ export function lowestPrice({
   const amounts = [
     original?.price?.finalAmount,
     edition?.price?.finalAmount,
-    print?.price?.finalAmount,
+    ...(print?.papers.map(({ price }) => price?.finalAmount) ?? []),
   ].filter((amount) => amount !== undefined);
 
   return amounts.length === 0 ? null : Math.min(...amounts);

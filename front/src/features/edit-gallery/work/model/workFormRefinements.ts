@@ -2,8 +2,10 @@ import type { z } from "zod";
 
 import { maxEditionCopies, maxPrintQuantity, minEditionCopies } from "@/entities/gallery";
 
+import type { PrintPaperRow } from "./printPaperRow";
 import { discountError, priceError } from "./workPriceInput";
 import type { WorkSaleKind } from "./workSaleKind";
+import { sideSchema } from "./workSide";
 
 /** Whether the month has not come yet; read when the form is checked. */
 function isFutureMonth(year: number, month: number): boolean {
@@ -44,24 +46,24 @@ function countError(text: string, min: number, max: number): string | null {
   return count > max ? `Не больше ${max.toLocaleString("ru")}` : null;
 }
 
-type PriceField = "originalPrice" | "editionPrice" | "printPrice";
-type DiscountField = "originalDiscount" | "editionDiscount" | "printDiscount";
+/** The path of a field in the form, such as `["printPapers", 0, "price"]`. */
+type FieldPath = (string | number)[];
 
 /** Adds the errors of a price and its discount as typed, under their fields. */
 function addPriceIssues(
   context: z.RefinementCtx,
-  [price, priceField]: [string, PriceField],
-  [discount, discountField]: [string, DiscountField],
+  [price, pricePath]: [string, FieldPath],
+  [discount, discountPath]: [string, FieldPath],
 ): void {
   const priceMessage = priceError(price);
   const discountMessage = discountError(discount, price);
 
   if (priceMessage !== null) {
-    context.addIssue({ code: "custom", message: priceMessage, path: [priceField] });
+    context.addIssue({ code: "custom", message: priceMessage, path: pricePath });
   }
 
   if (discountMessage !== null) {
-    context.addIssue({ code: "custom", message: discountMessage, path: [discountField] });
+    context.addIssue({ code: "custom", message: discountMessage, path: discountPath });
   }
 }
 
@@ -80,17 +82,26 @@ export function refineOriginalPrice(
   if (saleKind === "original") {
     addPriceIssues(
       context,
-      [originalPrice, "originalPrice"],
-      [originalDiscount, "originalDiscount"],
+      [originalPrice, ["originalPrice"]],
+      [originalDiscount, ["originalDiscount"]],
     );
   }
 }
 
-/** Adds the error of a price that must be typed, as of a copy or a print, which goes into the cart. */
-function addRequiredPriceIssue(context: z.RefinementCtx, price: string, field: PriceField): void {
-  if (price.trim() === "") {
-    context.addIssue({ code: "custom", message: "Введите цену", path: [field] });
+/**
+ * Adds the errors of a price that must be typed, as of a copy or a print, which goes into the cart,
+ * and of its discount.
+ */
+function addRequiredPriceIssues(
+  context: z.RefinementCtx,
+  price: [string, FieldPath],
+  discount: [string, FieldPath],
+): void {
+  if (price[0].trim() === "") {
+    context.addIssue({ code: "custom", message: "Введите цену", path: price[1] });
   }
+
+  addPriceIssues(context, price, discount);
 }
 
 /**
@@ -132,27 +143,67 @@ export function refineEdition(
     context.addIssue({ code: "custom", message: quantityMessage, path: ["editionQuantity"] });
   }
 
-  addRequiredPriceIssue(context, editionPrice, "editionPrice");
-  addPriceIssues(context, [editionPrice, "editionPrice"], [editionDiscount, "editionDiscount"]);
+  addRequiredPriceIssues(
+    context,
+    [editionPrice, ["editionPrice"]],
+    [editionDiscount, ["editionDiscount"]],
+  );
+}
+
+/** Adds the error of a side of the prints as typed, under its field. */
+function addSideIssue(context: z.RefinementCtx, side: string, field: string): void {
+  const result = sideSchema.safeParse(side);
+
+  if (!result.success) {
+    const message = result.error.issues[0]?.message ?? "Введите размер";
+
+    context.addIssue({ code: "custom", message, path: [field] });
+  }
 }
 
 /**
- * Checks the prints: how many are left, and their price, which a print always has, as it goes into
- * the cart. Without prints, or for an edition, which has none, the fields are hidden, keeping their
- * text unchecked.
+ * Adds the errors of a paper of the prints (`papers[index]`): it must be chosen, once, have how many
+ * prints on it are left, and their price, which a print always has, as it goes into the cart.
+ */
+function addPaperIssues(
+  context: z.RefinementCtx,
+  papers: readonly PrintPaperRow[],
+  index: number,
+): void {
+  const { discount, materialId, price, quantity } = papers[index] as PrintPaperRow;
+  const path = (field: keyof PrintPaperRow): FieldPath => ["printPapers", index, field];
+
+  if (materialId === "") {
+    context.addIssue({ code: "custom", message: "Выберите бумагу", path: path("materialId") });
+  } else if (papers.findIndex((paper) => paper.materialId === materialId) < index) {
+    context.addIssue({ code: "custom", message: "Эта бумага уже есть", path: path("materialId") });
+  }
+
+  const quantityMessage = countError(quantity.trim(), 0, maxPrintQuantity);
+
+  if (quantityMessage !== null) {
+    context.addIssue({ code: "custom", message: quantityMessage, path: path("quantity") });
+  }
+
+  addRequiredPriceIssues(context, [price, path("price")], [discount, path("discount")]);
+}
+
+/**
+ * Checks the prints: their size, and each paper they are on. Without prints, or for an edition,
+ * which has none, the fields are hidden, keeping their text unchecked.
  */
 export function refinePrint(
   {
     hasPrint,
-    printDiscount,
-    printPrice,
-    printQuantity,
+    printHeight,
+    printPapers,
+    printWidth,
     saleKind,
   }: {
     hasPrint: boolean;
-    printDiscount: string;
-    printPrice: string;
-    printQuantity: string;
+    printHeight: string;
+    printPapers: readonly PrintPaperRow[];
+    printWidth: string;
     saleKind: WorkSaleKind;
   },
   context: z.RefinementCtx,
@@ -161,12 +212,10 @@ export function refinePrint(
     return;
   }
 
-  const quantityMessage = countError(printQuantity.trim(), 0, maxPrintQuantity);
+  addSideIssue(context, printWidth, "printWidth");
+  addSideIssue(context, printHeight, "printHeight");
 
-  if (quantityMessage !== null) {
-    context.addIssue({ code: "custom", message: quantityMessage, path: ["printQuantity"] });
+  for (const index of printPapers.keys()) {
+    addPaperIssues(context, printPapers, index);
   }
-
-  addRequiredPriceIssue(context, printPrice, "printPrice");
-  addPriceIssues(context, [printPrice, "printPrice"], [printDiscount, "printDiscount"]);
 }

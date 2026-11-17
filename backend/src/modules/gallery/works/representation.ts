@@ -1,7 +1,8 @@
+import { knownPapers } from "#modules/gallery/works/papers";
 import { toPrice } from "#modules/gallery/works/prices";
 import type { KnownData } from "#modules/gallery/works/references";
 import { saleStatusOf } from "#modules/gallery/works/sale";
-import type { StoredWork, Work, WorkSummary } from "#modules/gallery/works/schema";
+import type { StoredWork, Work, WorkPrint, WorkSummary } from "#modules/gallery/works/schema";
 import { toPhoto } from "#shared/images/photo";
 import { toListPhoto } from "#shared/images/photo-list";
 
@@ -15,10 +16,15 @@ function toInches(centimetres: number): number {
   return Math.round((centimetres / centimetresPerInch) * 100) / 100;
 }
 
+/** A size in centimetres with the same size in inches. */
+function withInches(size: StoredWork["size"]): Pick<WorkPrint, "size" | "sizeInches"> {
+  return { size, sizeInches: { width: toInches(size.width), height: toInches(size.height) } };
+}
+
 /**
  * The stored work as the list of works returns it, with download URLs and ISO 8601 dates. A
  * section, a material, a color or a palette deleted since the work was saved is left out (`known`,
- * the ids that exist).
+ * the ids that exist), and so is a paper of its prints.
  */
 export function toWorkSummary(
   id: string,
@@ -46,6 +52,8 @@ export function toWorkSummary(
   }: StoredWork,
   known: KnownData,
 ): WorkSummary {
+  const shownPrint = print && knownPapers(print, known.materials);
+
   return {
     city,
     collectionId,
@@ -67,12 +75,18 @@ export function toWorkSummary(
     },
     paletteIds: paletteIds.filter((paletteId) => known.palettes.has(paletteId)),
     photo: toPhoto(photo),
-    print: print && { quantity: print.quantity, price: toPrice(print.price, known.rates) },
+    print: shownPrint && {
+      ...withInches(shownPrint.size),
+      papers: shownPrint.papers.map((paper) => ({
+        materialId: paper.materialId,
+        quantity: paper.quantity,
+        price: toPrice(paper.price, known.rates),
+      })),
+    },
     published,
-    saleStatus: saleStatusOf({ edition, original, print }),
+    saleStatus: saleStatusOf({ edition, original, print: shownPrint }),
     sectionIds: sectionIds.filter((sectionId) => known.sections.has(sectionId)),
-    size,
-    sizeInches: { width: toInches(size.width), height: toInches(size.height) },
+    ...withInches(size),
     slug,
     title,
     updatedAt: updatedAt.toDate().toISOString(),

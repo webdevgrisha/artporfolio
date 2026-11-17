@@ -197,8 +197,9 @@ describe("useSaveWork", () => {
         editionQuantity: " 12 ",
         editionPrice: "180",
         hasPrint: true,
-        printQuantity: "20",
-        printPrice: "40",
+        printWidth: "21",
+        printHeight: "30",
+        printPapers: [{ materialId: "cotton", quantity: "20", price: "40", discount: "" }],
       },
     });
 
@@ -249,8 +250,9 @@ describe("useSaveWork", () => {
         originalPrice: "1 500",
         originalDiscount: " 10 ",
         hasPrint: true,
-        printQuantity: "20",
-        printPrice: "40",
+        printWidth: "21",
+        printHeight: "29,7",
+        printPapers: [{ materialId: "cotton", quantity: "20", price: "40", discount: "" }],
       },
     });
 
@@ -261,7 +263,16 @@ describe("useSaveWork", () => {
             status: "sold",
             price: { amount: 1500, currency: "USD", discountPercent: 10 },
           },
-          print: { quantity: 20, price: { amount: 40, currency: "USD", discountPercent: null } },
+          print: {
+            size: { width: 21, height: 29.7 },
+            papers: [
+              {
+                materialId: "cotton",
+                quantity: 20,
+                price: { amount: 40, currency: "USD", discountPercent: null },
+              },
+            ],
+          },
         }),
       }),
     ]);

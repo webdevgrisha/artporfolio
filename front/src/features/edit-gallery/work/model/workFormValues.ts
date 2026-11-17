@@ -1,8 +1,10 @@
-import type { GalleryWork, WorkPrice, WorkSize } from "@/entities/gallery";
+import type { GalleryWork, WorkSize } from "@/entities/gallery";
 import { toPhotoFormValues } from "@/shared/lib/photoForm";
 import { toPhotoListRows } from "@/shared/lib/photoListForm";
 
 import { toIdSet } from "../../model/idSet";
+import { toPriceText } from "./priceText";
+import { emptyPrintPaperRow, toPrintPaperRows } from "./printPaperRow";
 import type { WorkFormValues } from "./workFormSchema";
 import { toWorkSaleKind } from "./workSaleKind";
 import { parseSide } from "./workSide";
@@ -38,18 +40,10 @@ export const emptyWorkFormValues: WorkFormValues = {
   editionPrice: "",
   editionDiscount: "",
   hasPrint: false,
-  printQuantity: "",
-  printPrice: "",
-  printDiscount: "",
+  printWidth: "",
+  printHeight: "",
+  printPapers: [emptyPrintPaperRow],
 };
-
-/** A price as the form holds it: the amount and the discount as typed, empty for none. */
-function toPriceText(price: WorkPrice | null): { amount: string; discount: string } {
-  return {
-    amount: price === null ? "" : String(price.amount),
-    discount: price?.discountPercent == null ? "" : String(price.discountPercent),
-  };
-}
 
 /** The values of a work as stored on the server. */
 export function toWorkFormValues({
@@ -76,7 +70,6 @@ export function toWorkFormValues({
 }: GalleryWork): WorkFormValues {
   const originalPrice = toPriceText(original?.price ?? null);
   const editionPrice = toPriceText(edition?.price ?? null);
-  const printPrice = toPriceText(print?.price ?? null);
 
   return {
     description,
@@ -106,9 +99,9 @@ export function toWorkFormValues({
     editionPrice: editionPrice.amount,
     editionDiscount: editionPrice.discount,
     hasPrint: print !== null,
-    printQuantity: print === null ? "" : String(print.quantity),
-    printPrice: printPrice.amount,
-    printDiscount: printPrice.discount,
+    printWidth: print === null ? "" : formatSide(print.size.width),
+    printHeight: print === null ? "" : formatSide(print.size.height),
+    printPapers: toPrintPaperRows(print?.papers ?? []),
   };
 }
 

@@ -388,6 +388,29 @@ describe("getWorkUsage", () => {
     expect(usage[birdsId]).toEqual({ count: 1, onlyCount: 1 });
   });
 
+  it("counts a paper of the prints as a use of its material, which the prints need", async () => {
+    works.set(newId, {
+      ...storedWork(newId, "Сова", 2024, 1),
+      materialIds: [oilId],
+      print: {
+        size: { width: 30, height: 40 },
+        papers: [
+          {
+            materialId: canvasId,
+            quantity: 1,
+            price: { amount: 40, currency: "USD", discountPercent: null },
+          },
+        ],
+      },
+    });
+
+    const { materials: usage } = (await getWorkUsage()).data;
+
+    // Without the canvas the prints of «Сова» would be on no paper.
+    expect(usage[canvasId]).toEqual({ count: 1, onlyCount: 1 });
+    expect(usage[oilId]).toEqual({ count: 3, onlyCount: 3 });
+  });
+
   it("counts the hidden works too", async () => {
     works.set(elephantId, { ...storedWork(elephantId, "Слон", 2023, 5), published: false });
 
@@ -465,14 +488,25 @@ describe("the price of what a visitor cannot buy", () => {
     });
   });
 
-  it("is kept from a visitor for prints sold out, and shown while some are left", async () => {
+  it("is kept from a visitor for prints on a paper sold out, and shown while some are left", async () => {
     const work = storedWork(elephantId, "Слон", 2023, 5);
+    const size = { width: 30, height: 40 };
 
-    works.set(elephantId, { ...work, original: null, print: { quantity: 0, price } });
-    expect((await getWork(elephantId, "visitor")).data.print).toEqual({ quantity: 0, price: null });
-
-    works.set(elephantId, { ...work, original: null, print: { quantity: 2, price } });
-    expect((await getWork(elephantId, "visitor")).data.print?.price).toMatchObject({ amount: 500 });
+    works.set(elephantId, {
+      ...work,
+      original: null,
+      print: {
+        size,
+        papers: [
+          { materialId: canvasId, quantity: 0, price },
+          { materialId: oilId, quantity: 2, price },
+        ],
+      },
+    });
+    expect((await getWork(elephantId, "visitor")).data.print?.papers).toEqual([
+      { materialId: canvasId, quantity: 0, price: null },
+      { materialId: oilId, quantity: 2, price: expect.objectContaining({ amount: 500 }) },
+    ]);
   });
 
   it("does not show through the place a visitor's list sorted by price gives the work", async () => {
@@ -809,23 +843,50 @@ describe("whether the site shows a work", () => {
 describe("the sale of a work", () => {
   const price = { amount: 500, currency: "USD", discountPercent: null } as const;
 
-  it("saves the original and the prints", async () => {
+  const size = { width: 30, height: 40 };
+
+  it("saves the original and the prints on their papers, of their own size", async () => {
     const original = { status: "sold", price } as const;
-    const print = { quantity: 12, price: { ...price, amount: 40 } };
-    await createWork(newId, { ...body, original, print });
+    const print = {
+      size,
+      papers: [{ materialId: canvasId, quantity: 12, price: { ...price, amount: 40 } }],
+    };
+    const { data } = await createWork(newId, { ...body, original, print });
 
     expect(works.get(newId)).toMatchObject({ original, print });
+    expect(data.print).toMatchObject({ size, sizeInches: { width: 11.81, height: 15.75 } });
   });
 
   it("computes the sale status from them, without storing it", async () => {
     const { data } = await createWork(newId, {
       ...body,
       original: { status: "sold", price },
-      print: { quantity: 3, price },
+      print: { size, papers: [{ materialId: canvasId, quantity: 3, price }] },
     });
 
     expect(data.saleStatus).toBe("available");
     expect(works.get(newId)).not.toHaveProperty("saleStatus");
+  });
+
+  it("refuses with 422 prints on a paper that is not a saved material", async () => {
+    const print = { size, papers: [{ materialId: deletedMaterialId, quantity: 3, price }] };
+
+    await expect(createWork(newId, { ...body, print })).rejects.toBeInstanceOf(
+      UnprocessableContentError,
+    );
+    expect(works.has(newId)).toBe(false);
+  });
+
+  it("leaves out a paper whose material was deleted, which then sells nothing", async () => {
+    works.set(elephantId, {
+      ...storedWork(elephantId, "Слон", 2023, 5),
+      original: null,
+      print: { size, papers: [{ materialId: deletedMaterialId, quantity: 3, price }] },
+    });
+    const { data } = await getWork(elephantId, "admin");
+
+    expect(data.print?.papers).toEqual([]);
+    expect(data.saleStatus).toBe("sold");
   });
 });
 
@@ -841,13 +902,17 @@ describe("the price of a work", () => {
   it("returns the price in the other currencies, computed and not stored", async () => {
     lists.set("site/currencies", { rates: { EUR: 0.8899, PLN: 3.9097 } });
     const price = { amount: 1500, currency: "USD", discountPercent: 20 } as const;
-    const { data } = await createWork(newId, { ...body, print: { quantity: 5, price } });
+    const print = {
+      size: { width: 30, height: 40 },
+      papers: [{ materialId: canvasId, quantity: 5, price }],
+    };
+    const { data } = await createWork(newId, { ...body, print });
 
-    expect(data.print?.price?.prices).toEqual({
+    expect(data.print?.papers[0]?.price?.prices).toEqual({
       EUR: { amount: 1400, finalAmount: 1120 },
       PLN: { amount: 6000, finalAmount: 4800 },
     });
-    expect(works.get(newId)?.print).toEqual({ quantity: 5, price });
+    expect(works.get(newId)?.print).toEqual(print);
   });
 
   it("changes the tag of a work when a rate changes, so a change made before is refused", async () => {

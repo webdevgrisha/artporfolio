@@ -99,7 +99,7 @@ export function WorkFields({
       </WorkFieldGroup>
 
       <WorkFieldGroup title="Продажа">
-        <WorkSaleFields isSaving={isSaving} rates={rates} />
+        <WorkSaleFields isSaving={isSaving} materials={materials} rates={rates} />
       </WorkFieldGroup>
 
       <WorkFieldGroup title="Процесс">

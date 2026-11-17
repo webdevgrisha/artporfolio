@@ -406,7 +406,7 @@ describe("the edition in the form", () => {
   });
 
   it("saves no prints of an edition, whatever was typed", () => {
-    const printed = { ...edition, hasPrint: true, printQuantity: "abc" };
+    const printed = { ...edition, hasPrint: true, printWidth: "abc" };
 
     expect(fieldErrors(workFormSchema, printed)).toEqual({});
     expect(toPrintBody(printed)).toBeNull();
@@ -445,50 +445,118 @@ describe("the edition in the form", () => {
 });
 
 describe("the prints in the form", () => {
-  const printed = { ...work, hasPrint: true, printPrice: "40", printQuantity: "20" };
+  const cotton = { materialId: "cotton", quantity: "20", price: "40", discount: "" };
+  const rice = { materialId: "rice", quantity: "3", price: "80", discount: "10" };
+  const printed = {
+    ...work,
+    hasPrint: true,
+    printWidth: "21",
+    printHeight: "29,7",
+    printPapers: [cotton],
+  };
 
   it("saves no prints while the box is not ticked, whatever was typed", () => {
-    const unticked = { ...printed, hasPrint: false, printQuantity: "abc" };
+    const unticked = { ...printed, hasPrint: false, printWidth: "abc" };
 
     expect(fieldErrors(workFormSchema, unticked)).toEqual({});
     expect(toPrintBody(unticked)).toBeNull();
   });
 
-  it("saves how many are left and the price of each", () => {
-    expect(fieldErrors(workFormSchema, printed)).toEqual({});
-    expect(toPrintBody({ ...printed, printDiscount: "10", printQuantity: " 0 " })).toEqual({
-      quantity: 0,
-      price: { amount: 40, currency: "USD", discountPercent: 10 },
+  it("saves their size and each paper, with how many are left and the price of each", () => {
+    const papers = [{ ...cotton, quantity: " 0 " }, rice];
+
+    expect(fieldErrors(workFormSchema, { ...printed, printPapers: papers })).toEqual({});
+    expect(toPrintBody({ ...printed, printPapers: papers })).toEqual({
+      size: { width: 21, height: 29.7 },
+      papers: [
+        {
+          materialId: "cotton",
+          quantity: 0,
+          price: { amount: 40, currency: "USD", discountPercent: null },
+        },
+        {
+          materialId: "rice",
+          quantity: 3,
+          price: { amount: 80, currency: "USD", discountPercent: 10 },
+        },
+      ],
     });
   });
 
-  it("needs a whole count within the limit and a price", () => {
-    expect(fieldErrors(workFormSchema, { ...printed, printQuantity: "", printPrice: "" })).toEqual({
-      printQuantity: ["Введите количество"],
-      printPrice: ["Введите цену"],
+  it("needs a size, as a work has", () => {
+    expect(fieldErrors(workFormSchema, { ...printed, printWidth: "", printHeight: "0" })).toEqual({
+      printWidth: ["Введите размер"],
+      printHeight: ["Размер больше нуля"],
     });
-    expect(fieldErrors(workFormSchema, { ...printed, printQuantity: "2,5" })).toEqual({
-      printQuantity: ["Введите целое число"],
+  });
+
+  it("needs each paper chosen once, with a whole count within the limit and a price", () => {
+    const papers = (paper: Partial<typeof cotton>) => ({
+      ...printed,
+      printPapers: [{ ...cotton, ...paper }],
     });
-    expect(fieldErrors(workFormSchema, { ...printed, printQuantity: "1001" })).toEqual({
-      printQuantity: [`Не больше ${(1_000).toLocaleString("ru")}`],
+
+    expect(
+      fieldErrors(workFormSchema, papers({ materialId: "", quantity: "", price: "" })),
+    ).toEqual({
+      "printPapers.0.materialId": ["Выберите бумагу"],
+      "printPapers.0.quantity": ["Введите количество"],
+      "printPapers.0.price": ["Введите цену"],
     });
+    expect(fieldErrors(workFormSchema, papers({ quantity: "2,5" }))).toEqual({
+      "printPapers.0.quantity": ["Введите целое число"],
+    });
+    expect(fieldErrors(workFormSchema, papers({ quantity: "1001" }))).toEqual({
+      "printPapers.0.quantity": [`Не больше ${(1_000).toLocaleString("ru")}`],
+    });
+    expect(
+      fieldErrors(workFormSchema, {
+        ...printed,
+        printPapers: [cotton, { ...rice, materialId: "cotton" }],
+      }),
+    ).toEqual({ "printPapers.1.materialId": ["Эта бумага уже есть"] });
   });
 
   it("shows saved prints and reads them back", () => {
     const values = toWorkFormValues({
       ...savedWork,
       print: {
-        quantity: 7,
-        price: { amount: 40, currency: "USD", discountPercent: null, finalAmount: 40 },
+        size: { width: 21, height: 29.7 },
+        papers: [
+          {
+            materialId: "cotton",
+            quantity: 7,
+            price: { amount: 40, currency: "USD", discountPercent: null, finalAmount: 40 },
+          },
+        ],
       },
     });
 
-    expect(values).toMatchObject({ hasPrint: true, printPrice: "40", printQuantity: "7" });
-    expect(toPrintBody(values)).toEqual({
-      quantity: 7,
-      price: { amount: 40, currency: "USD", discountPercent: null },
+    expect(values).toMatchObject({
+      hasPrint: true,
+      printWidth: "21",
+      printHeight: "29,7",
+      printPapers: [{ materialId: "cotton", quantity: "7", price: "40", discount: "" }],
     });
-    expect(toWorkFormValues(savedWork).hasPrint).toBe(false);
+    expect(toPrintBody(values)).toEqual({
+      size: { width: 21, height: 29.7 },
+      papers: [
+        {
+          materialId: "cotton",
+          quantity: 7,
+          price: { amount: 40, currency: "USD", discountPercent: null },
+        },
+      ],
+    });
+  });
+
+  it("starts with one paper to choose, for a work without prints and for prints on none left", () => {
+    const empty = [{ materialId: "", quantity: "", price: "", discount: "" }];
+
+    expect(toWorkFormValues(savedWork)).toMatchObject({ hasPrint: false, printPapers: empty });
+    expect(
+      toWorkFormValues({ ...savedWork, print: { size: { width: 21, height: 30 }, papers: [] } })
+        .printPapers,
+    ).toEqual(empty);
   });
 });

@@ -9,11 +9,14 @@ import { FinalPrice } from "./FinalPrice";
 import { WorkCurrencyPrices } from "./WorkCurrencyPrices";
 import styles from "./WorkFields.module.css";
 
-/** The fields of one price: of the original, of each copy of the edition, or of each print. */
+/**
+ * The fields of one price: of the original, of each copy of the edition, or of each print on a
+ * paper.
+ */
 type PriceFieldNames =
   | { price: "originalPrice"; discount: "originalDiscount" }
   | { price: "editionPrice"; discount: "editionDiscount" }
-  | { price: "printPrice"; discount: "printDiscount" };
+  | { price: `printPapers.${number}.price`; discount: `printPapers.${number}.discount` };
 
 interface WorkPriceFieldsProps {
   isSaving: boolean;
@@ -28,8 +31,11 @@ interface WorkPriceFieldsProps {
  * currency with a rate, as the site will show it.
  */
 export function WorkPriceFields({ isSaving, names, priceHint, rates }: WorkPriceFieldsProps) {
-  const { control, register } = useFormContext<WorkFormValues>();
-  const { dirtyFields, errors } = useFormState({ control });
+  const { control, getFieldState, register } = useFormContext<WorkFormValues>();
+  const formState = useFormState({ control });
+  // By the path, as a price may be of a paper in the list.
+  const priceState = getFieldState(names.price, formState);
+  const discountState = getFieldState(names.discount, formState);
   // A discount needs a price, so typing the price checks the discount again.
   const priceField = register(names.price, { deps: [names.discount] });
   const discountField = register(names.discount);
@@ -50,8 +56,8 @@ export function WorkPriceFields({ isSaving, names, priceHint, rates }: WorkPrice
           autoComplete="off"
           placeholder="1 500"
           disabled={isSaving}
-          error={errors[names.price]?.message}
-          isModified={Boolean(dirtyFields[names.price])}
+          error={priceState.error?.message}
+          isModified={priceState.isDirty}
           {...priceField}
         />
         <Input
@@ -63,8 +69,8 @@ export function WorkPriceFields({ isSaving, names, priceHint, rates }: WorkPrice
           autoComplete="off"
           placeholder="10"
           disabled={isSaving}
-          error={errors[names.discount]?.message}
-          isModified={Boolean(dirtyFields[names.discount])}
+          error={discountState.error?.message}
+          isModified={discountState.isDirty}
           {...discountField}
         />
       </div>

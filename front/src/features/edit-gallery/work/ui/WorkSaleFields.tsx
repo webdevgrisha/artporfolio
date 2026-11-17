@@ -1,7 +1,7 @@
 import React from "react";
 import { useController, useFormContext, useFormState, useWatch } from "react-hook-form";
 
-import { maxEditionCopies, maxPrintQuantity, minEditionCopies } from "@/entities/gallery";
+import { maxEditionCopies, minEditionCopies } from "@/entities/gallery";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { FieldHint } from "@/shared/ui/field";
 import { Frame, FrameRow, FrameRowLabel } from "@/shared/ui/frame-list";
@@ -14,19 +14,22 @@ import { originalStatusOptions } from "../model/workOriginalStatus";
 import { workSaleKindOptions } from "../model/workSaleKind";
 import styles from "./WorkFields.module.css";
 import { WorkPriceFields } from "./WorkPriceFields";
+import { WorkPrintFields } from "./WorkPrintFields";
 
 interface WorkSaleFieldsProps {
   isSaving: boolean;
+  /** The papers prints can be on: the gallery materials. */
+  materials: WorkReferences["materials"];
   rates: WorkReferences["rates"];
 }
 
 /**
  * What a visitor can buy of the work: the work itself, as its original, by its status and price, or
- * as an edition, by its copies, those left and the price of each; and prints of it on a sheet, by
- * how many are left and the price of each, which an edition has none of. Fields that do not apply
- * are hidden, keeping what was typed in them.
+ * as an edition, by its copies, those left and the price of each; and prints of it, by their size
+ * and their papers, which an edition has none of. Fields that do not apply are hidden, keeping what
+ * was typed in them.
  */
-export function WorkSaleFields({ isSaving, rates }: WorkSaleFieldsProps) {
+export function WorkSaleFields({ isSaving, materials, rates }: WorkSaleFieldsProps) {
   const { control, register } = useFormContext<WorkFormValues>();
   const { dirtyFields, errors } = useFormState({ control });
   // Radio buttons and a checkbox always hold a value, so they need no ref, as the format. Each
@@ -42,9 +45,9 @@ export function WorkSaleFields({ isSaving, rates }: WorkSaleFieldsProps) {
         "editionQuantity",
         "editionPrice",
         "editionDiscount",
-        "printQuantity",
-        "printPrice",
-        "printDiscount",
+        "printWidth",
+        "printHeight",
+        "printPapers",
       ],
     },
   });
@@ -52,12 +55,11 @@ export function WorkSaleFields({ isSaving, rates }: WorkSaleFieldsProps) {
   const { field: hasPrintField } = useController({
     control,
     name: "hasPrint",
-    rules: { deps: ["printQuantity", "printPrice", "printDiscount"] },
+    rules: { deps: ["printWidth", "printHeight", "printPapers"] },
   });
   // The copies left are checked against the copies, so typing the copies checks them again.
   const editionCopiesField = register("editionCopies", { deps: ["editionQuantity"] });
   const editionQuantityField = register("editionQuantity");
-  const printQuantityField = register("printQuantity");
   const saleKind = useWatch({ control, name: "saleKind" });
   const hasPrintId = React.useId();
 
@@ -130,7 +132,7 @@ export function WorkSaleFields({ isSaving, rates }: WorkSaleFieldsProps) {
           <div>
             <Frame className={styles.published} isModified={Boolean(dirtyFields.hasPrint)}>
               <FrameRow>
-                <FrameRowLabel htmlFor={hasPrintId}>Продаются копии</FrameRowLabel>
+                <FrameRowLabel htmlFor={hasPrintId}>Продаются принты</FrameRowLabel>
                 <Checkbox
                   className={styles.publishedCheckbox}
                   id={hasPrintId}
@@ -142,28 +144,10 @@ export function WorkSaleFields({ isSaving, rates }: WorkSaleFieldsProps) {
                 />
               </FrameRow>
             </Frame>
-            <FieldHint id={`${hasPrintId}-hint`}>Работа, напечатанная на листе</FieldHint>
+            <FieldHint id={`${hasPrintId}-hint`}>Работа, напечатанная на бумаге</FieldHint>
           </div>
           {hasPrintField.value && (
-            <>
-              <Input
-                className={styles.count}
-                label="Осталось копий"
-                hint={`От 0 до ${maxPrintQuantity.toLocaleString("ru")}; 0 — все проданы`}
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="20"
-                disabled={isSaving}
-                error={errors.printQuantity?.message}
-                isModified={Boolean(dirtyFields.printQuantity)}
-                {...printQuantityField}
-              />
-              <WorkPriceFields
-                isSaving={isSaving}
-                names={{ price: "printPrice", discount: "printDiscount" }}
-                rates={rates}
-              />
-            </>
+            <WorkPrintFields isSaving={isSaving} materials={materials} rates={rates} />
           )}
         </>
       )}

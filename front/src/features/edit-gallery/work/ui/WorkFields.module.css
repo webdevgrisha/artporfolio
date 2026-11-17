@@ -122,6 +122,46 @@
   font-size: var(--font-size-lg);
 }
 
+/* The papers of the prints one under another, each after the first under a light line. */
+.papers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.paper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.paper + .paper {
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--color-divider);
+}
+
+/* The paper and the button that takes it out, on the line of the control. */
+.paperHead {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+/* Room for a long title of a material and the chevron. */
+.paperMaterial {
+  inline-size: 24rem;
+  max-inline-size: 100%;
+}
+
+/* Down by the label, so the button stands beside the control. */
+.paperRemove {
+  margin-block-start: calc(var(--font-size-md) * 1.375 + var(--space-2));
+}
+
+.addPaper {
+  align-self: flex-start;
+}
+
 /* As wide as the frames of the format and the status. */
 .published {
   max-inline-size: 24rem;

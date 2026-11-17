@@ -4,8 +4,8 @@ import type { StoredPrice, StoredWork } from "#modules/gallery/works/schema";
 import type { Photo } from "#shared/images/photo";
 
 /**
- * A work as a line of the cart prices and shows it: what of it is sold, as stored, and its title
- * and photo in the language of the page.
+ * A work as a line of the cart prices and shows it: what of it is sold, as stored, its prints with
+ * only the papers still offered, and its title and photo in the language of the page.
  */
 export interface QuotedWork extends Pick<StoredWork, "original" | "print"> {
   slug: string;
@@ -26,24 +26,29 @@ function unitPriceIn(
   return { amount, discountPercent: price.discountPercent, finalAmount };
 }
 
+const nothing = { available: 0, price: null } as const;
+
 /**
- * What of the offer of a work can be bought now, and at what price of one: an original for sale
- * with a price, one; prints, those left. A reserved or sold original, one sold on request, which
- * has no price to pay, and prints sold out can be bought by none.
+ * What of the offer of a work the line names can be bought now, and at what price of one: an
+ * original for sale with a price, one; prints on the paper, those left. A reserved or sold
+ * original, one sold on request, which has no price to pay, prints on a paper sold out and a paper
+ * not offered can be bought by none.
  */
 function offerOf(
   { original, print }: QuotedWork,
-  offer: CartLine["offer"],
+  line: CartLine,
 ): { available: number; price: StoredPrice | null } {
-  if (offer === "original") {
+  if (line.offer === "original") {
     return original?.status === "available" && original.price !== null
       ? { available: 1, price: original.price }
-      : { available: 0, price: null };
+      : nothing;
   }
 
-  return print === null || print.quantity === 0
-    ? { available: 0, price: null }
-    : { available: print.quantity, price: print.price };
+  const paper = print?.papers.find(({ materialId }) => materialId === line.materialId);
+
+  return paper === undefined || paper.quantity === 0
+    ? nothing
+    : { available: paper.quantity, price: paper.price };
 }
 
 /**
@@ -56,7 +61,7 @@ export function quoteLine(
   currency: Quote["currency"],
   rates: Record<string, number>,
 ): QuoteLine {
-  const { available, price } = work ? offerOf(work, line.offer) : { available: 0, price: null };
+  const { available, price } = work ? offerOf(work, line) : nothing;
   const shown = work ? { photo: work.photo, slug: work.slug, title: work.title } : null;
 
   if (price === null) {

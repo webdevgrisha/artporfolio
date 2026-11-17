@@ -48,8 +48,11 @@ export const originalStatuses = ["available", "reserved", "sold"] as const;
 
 export type OriginalStatus = (typeof originalStatuses)[number];
 
-/** The most prints of a work for sale at once. */
+/** The most prints of a work on one paper for sale at once. */
 export const maxPrintQuantity = 1_000;
+
+/** The most papers the prints of one work may be on. */
+export const maxPrintPapers = 10;
 
 /** How many copies an edition may have: two at least, else it is the original. */
 export const minEditionCopies = 2;
@@ -101,15 +104,6 @@ const workEditionSchema = z.object({
 
 export type WorkEdition = z.infer<typeof workEditionSchema>;
 
-/** The prints of a work on a sheet: how many are left, and the price of each. */
-const workPrintSchema = z.object({
-  /** 0 once sold out. */
-  quantity: z.number(),
-  price: workPriceSchema,
-});
-
-export type WorkPrint = z.infer<typeof workPrintSchema>;
-
 /** The largest side of a work in centimetres. */
 export const maxWorkSide = 10_000;
 
@@ -120,6 +114,27 @@ const workSizeSchema = z.object({
 });
 
 export type WorkSize = z.infer<typeof workSizeSchema>;
+
+/** A paper the prints are on, a gallery material: how many prints on it are left, and the price. */
+const printPaperSchema = z.object({
+  materialId: z.string(),
+  /** 0 once sold out. */
+  quantity: z.number(),
+  price: workPriceSchema,
+});
+
+export type PrintPaper = z.infer<typeof printPaperSchema>;
+
+/**
+ * The prints of a work: their size, the same on every paper and not the size of the work, and the
+ * papers they are on, in the order the site offers them.
+ */
+const workPrintSchema = z.object({
+  size: workSizeSchema,
+  papers: z.array(printPaperSchema),
+});
+
+export type WorkPrint = z.infer<typeof workPrintSchema>;
 
 /** A work of the gallery. */
 export const galleryWorkSchema = z.object({

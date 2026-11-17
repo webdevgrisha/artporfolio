@@ -39,6 +39,8 @@ const sameNames: [string, Module, string[]][] = [
     works,
     [
       "maxEditionCopies",
+      "maxPrintPapers",
+      "maxPrintQuantity",
       "maxWorkCityLength",
       "maxWorkColors",
       "maxWorkDiscount",

@@ -11,8 +11,8 @@ export type WorkSort = (typeof workSorts)[number];
 
 /**
  * The works in `sort`, by the lowest price the reader pays, of the original, a copy of the edition or
- * a print (after the discount, in dollars). Works of one price keep the order they come in, and
- * works without a price come last in either direction. The works must be as the reader sees them
+ * a print on any paper (after the discount, in dollars). Works of one price keep the order they come
+ * in, and works without a price come last in either direction. The works must be as the reader sees them
  * (shownTo): a price hidden from a visitor, such as of a sold original, must not show through the
  * place the work takes.
  */

@@ -15,7 +15,14 @@ let server: TestServer;
 
 const body = {
   currency: "EUR",
-  lines: [{ offer: "print", quantity: 2, workId: "11111111-1111-4111-8111-111111111111" }],
+  lines: [
+    {
+      materialId: "22222222-2222-4222-8222-222222222222",
+      offer: "print",
+      quantity: 2,
+      workId: "11111111-1111-4111-8111-111111111111",
+    },
+  ],
 };
 const quote = { currency: "EUR", lines: [], total: 0 };
 

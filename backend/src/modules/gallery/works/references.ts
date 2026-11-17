@@ -77,9 +77,9 @@ async function assertCollectionHasRoom(
 }
 
 /**
- * Rejects with 422 a section, a material, a color, a palette (`known`, read in the transaction) or
- * a collection the work names that does not exist, such as one deleted while the form was open,
- * and with 409 a move into a full collection (`currentCollectionId`, the collection the work is in
+ * Rejects with 422 a section, a material, a paper of the prints, a color, a palette (`known`, read
+ * in the transaction) or a collection the work names that does not exist, such as one deleted while
+ * the form was open, and with 409 a move into a full collection (`currentCollectionId`, the collection the work is in
  * now). Read in the transaction, so a change made meanwhile is caught too.
  */
 export async function assertReferencesExist(
@@ -95,6 +95,11 @@ export async function assertReferencesExist(
 
   assertKnown(body.sectionIds, known.sections, "section");
   assertKnown(body.materialIds, known.materials, "material");
+  assertKnown(
+    body.print?.papers.map(({ materialId }) => materialId) ?? [],
+    known.materials,
+    "paper",
+  );
   assertKnown(body.colorIds, known.colors, "color");
   assertKnown(body.paletteIds, known.palettes, "palette");
 

@@ -323,7 +323,17 @@ const currencyRates = {
   CZK: 23,
 };
 
-const galleryMaterials = ["Акварель", "Гуашь", "Карандаш", "Масло", "Тушь", "Холст", "Бумага"];
+const galleryMaterials = [
+  "Акварель",
+  "Гуашь",
+  "Карандаш",
+  "Масло",
+  "Тушь",
+  "Холст",
+  "Бумага",
+  "Хлопковая бумага",
+  "Рисовая бумага",
+];
 
 /** The materials of the seeded works by title: a painting gets one of the pairs. */
 const workPaintingMaterials = [
@@ -404,14 +414,20 @@ const galleryWorks = [
     price: 1500,
     discountPercent: 20,
   },
-  // A sketch sold as prints on a sheet as well.
+  // A sketch sold as prints on two papers as well, one of them at a discount.
   {
     title: "Стрекоза",
     palette: "dragonfly",
     size: [21.6, 27.9],
     year: 2025,
     collection: "У воды",
-    print: { quantity: 20, price: 60 },
+    print: {
+      size: [21, 29.7],
+      papers: [
+        { paper: "Хлопковая бумага", quantity: 20, price: 60 },
+        { paper: "Рисовая бумага", quantity: 3, price: 80, discountPercent: 10 },
+      ],
+    },
   },
   {
     title: "Лев",
@@ -421,8 +437,14 @@ const galleryWorks = [
     collection: "Саванна",
     price: 800,
     saleStatus: "sold",
-    // The original is sold, prints are left.
-    print: { quantity: 10, price: 90 },
+    // The original is sold, prints are left on one paper, sold out on the other.
+    print: {
+      size: [30, 40],
+      papers: [
+        { paper: "Хлопковая бумага", quantity: 10, price: 90 },
+        { paper: "Бумага", quantity: 0, price: 50 },
+      ],
+    },
   },
   {
     title: "Лягушка на листе",
@@ -468,7 +490,7 @@ const galleryWorks = [
     format: "triptych",
     saleStatus: "notForSale",
     // The artist keeps the original and sells prints.
-    print: { quantity: 5, price: 120 },
+    print: { size: [40, 50], papers: [{ paper: "Хлопковая бумага", quantity: 5, price: 120 }] },
   },
   {
     title: "Ночная сова",
@@ -534,7 +556,7 @@ const galleryWorks = [
     size: [21, 29.7],
     year: 2020,
     price: 300,
-    print: { quantity: 0, price: 40 },
+    print: { size: [21, 29.7], papers: [{ paper: "Бумага", quantity: 0, price: 40 }] },
   },
   { title: "Закат над саванной", palette: "lion", size: [80, 50], year: 2020, price: 1700 },
   // A draft the site does not show yet.
@@ -944,8 +966,12 @@ async function seedGallery(api) {
         work.print === undefined
           ? null
           : {
-              quantity: work.print.quantity,
-              price: { amount: work.print.price, currency: "USD", discountPercent: null },
+              size: { width: work.print.size[0], height: work.print.size[1] },
+              papers: work.print.papers.map(({ discountPercent, paper, price, quantity }) => ({
+                materialId: materialIds.get(paper),
+                quantity,
+                price: { amount: price, currency: "USD", discountPercent: discountPercent ?? null },
+              })),
             },
     });
   }

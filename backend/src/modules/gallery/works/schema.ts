@@ -53,13 +53,19 @@ export const workSaleStatuses = ["available", "reserved", "sold", "notForSale"] 
 export const originalStatuses = ["available", "reserved", "sold"] as const;
 
 /**
- * What a visitor can buy of a work: the original, one of a kind, or a print of it on a sheet, of
+ * What a visitor can buy of a work: the original, one of a kind, or a print of it on a paper, of
  * which there may be many.
  */
 export const workOffers = ["original", "print"] as const;
 
-/** The most prints of a work for sale at once: well above any run, low enough to catch a typo. */
+/**
+ * The most prints of a work on one paper for sale at once: well above any run, low enough to catch
+ * a typo.
+ */
 export const maxPrintQuantity = 1_000;
+
+/** The most papers the prints of one work may be on: as many as the materials of a work. */
+export const maxPrintPapers = 10;
 
 /**
  * How many copies an edition may have: two at least, else it is the original, and at most well
@@ -143,10 +149,30 @@ const workEditionBodySchema = z
     path: ["quantity"],
   });
 
-/** The prints of the work: how many are left, 0 once sold out, and the price of each. */
-const workPrintBodySchema = z.strictObject({
+/**
+ * A paper the work is printed on, by the id of the gallery material it is: how many prints on it are
+ * left, 0 once sold out, and the price of each. Printing more on the same paper raises the quantity.
+ */
+const printPaperBodySchema = z.strictObject({
+  materialId: z.uuid(),
   quantity: z.number().int().min(0).max(maxPrintQuantity),
   price: workPriceBodySchema,
+});
+
+/**
+ * The prints of the work: their size, the same on every paper and not the size of the work, and the
+ * papers they are on, at least one, each named once, in the order the site offers them.
+ */
+const workPrintBodySchema = z.strictObject({
+  size: workSizeSchema,
+  papers: z
+    .array(printPaperBodySchema)
+    .min(1)
+    .max(maxPrintPapers)
+    .refine(
+      (papers) => new Set(papers.map(({ materialId }) => materialId)).size === papers.length,
+      "Each paper must appear once",
+    ),
 });
 
 /** Ids of the items of a gallery list a work refers to, at least one, each named once. */
@@ -292,8 +318,15 @@ export const storedWorkSchema = z.object({
     .nullable(),
   print: z
     .object({
-      quantity: z.number(),
-      price: storedPriceSchema,
+      size: z.object({ width: z.number(), height: z.number() }),
+      /** A paper may be a material deleted since; the API leaves such papers out. */
+      papers: z.array(
+        z.object({
+          materialId: z.string(),
+          quantity: z.number(),
+          price: storedPriceSchema,
+        }),
+      ),
     })
     .nullable(),
   /** Set by the server when the work is created. */
@@ -307,6 +340,7 @@ export type WorkSlugParams = z.infer<typeof workSlugParamsSchema>;
 export type WorkBody = z.infer<typeof workBodySchema>;
 export type StoredWork = z.infer<typeof storedWorkSchema>;
 export type StoredPrice = z.infer<typeof storedPriceSchema>;
+export type StoredPrint = NonNullable<StoredWork["print"]>;
 export type WorkSaleStatus = (typeof workSaleStatuses)[number];
 export type WorkOffer = (typeof workOffers)[number];
 
@@ -347,12 +381,24 @@ export interface WorkEdition {
   price: WorkPrice | null;
 }
 
-/** The prints of a work as the API returns them. */
-export interface WorkPrint {
-  /** How many are left; 0 once sold out. */
+/** A paper the prints of a work are on, as the API returns it. */
+export interface PrintPaper {
+  /** The gallery material the paper is. */
+  materialId: string;
+  /** How many prints on it are left; 0 once sold out. */
   quantity: number;
   /** The price of each; null for a visitor once they are sold out. */
   price: WorkPrice | null;
+}
+
+/** The prints of a work as the API returns them. */
+export interface WorkPrint {
+  /** In centimetres, the same on every paper. */
+  size: { width: number; height: number };
+  /** The same size in inches; computed, not stored. */
+  sizeInches: { width: number; height: number };
+  /** In the order the site offers them; a paper whose material was deleted is left out. */
+  papers: PrintPaper[];
 }
 
 /** A work as the API returns it. */
