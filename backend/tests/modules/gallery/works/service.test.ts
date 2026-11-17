@@ -159,6 +159,9 @@ const deletedSectionId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const oilId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const canvasId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const deletedMaterialId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+const cottonId = "c0770000-0000-4000-8000-000000000001";
+const riceId = "c0770000-0000-4000-8000-000000000002";
+const deletedPaperId = "c0770000-0000-4000-8000-000000000003";
 const blackId = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
 const whiteId = "ffffffff-ffff-4fff-8fff-ffffffffffff";
 const deletedColorId = "12121212-1212-4212-8212-121212121212";
@@ -298,6 +301,12 @@ beforeEach(() => {
       { id: oilId, title: "Масло" },
     ],
   });
+  lists.set("site/galleryPapers", {
+    papers: [
+      { id: cottonId, title: "Хлопковая бумага" },
+      { id: riceId, title: "Рисовая бумага" },
+    ],
+  });
   lists.set("site/galleryPalettes", {
     palettes: [
       { id: pastelId, title: "Пастельная" },
@@ -376,6 +385,7 @@ describe("getWorkUsage", () => {
       materials: { [canvasId]: unused, [oilId]: both },
       colors: { [whiteId]: unused, [blackId]: both },
       palettes: { [pastelId]: both, [brightId]: unused },
+      papers: { [cottonId]: unused, [riceId]: unused },
     });
   });
 
@@ -388,27 +398,22 @@ describe("getWorkUsage", () => {
     expect(usage[birdsId]).toEqual({ count: 1, onlyCount: 1 });
   });
 
-  it("counts a paper of the prints as a use of its material, which the prints need", async () => {
-    works.set(newId, {
-      ...storedWork(newId, "Сова", 2024, 1),
-      materialIds: [oilId],
-      print: {
-        size: { width: 30, height: 40 },
-        papers: [
-          {
-            materialId: canvasId,
-            quantity: 1,
-            price: { amount: 40, currency: "USD", discountPercent: null },
-          },
-        ],
-      },
+  it("counts the papers of the prints, not as materials", async () => {
+    const price = { amount: 40, currency: "USD", discountPercent: null } as const;
+    const print = (...paperIds: string[]) => ({
+      size: { width: 30, height: 40 },
+      papers: paperIds.map((paperId) => ({ paperId, quantity: 1, price })),
     });
 
-    const { materials: usage } = (await getWorkUsage()).data;
+    works.set(newId, { ...storedWork(newId, "Сова", 2024, 1), print: print(cottonId, riceId) });
+    works.set(tigerId, { ...storedWork(tigerId, "Тигр", 2024, 2), print: print(cottonId) });
 
-    // Without the canvas the prints of «Сова» would be on no paper.
-    expect(usage[canvasId]).toEqual({ count: 1, onlyCount: 1 });
-    expect(usage[oilId]).toEqual({ count: 3, onlyCount: 3 });
+    const { materials, papers } = (await getWorkUsage()).data;
+
+    // Without the cotton the prints of «Тигр» would be on no paper.
+    expect(papers[cottonId]).toEqual({ count: 2, onlyCount: 1 });
+    expect(papers[riceId]).toEqual({ count: 1, onlyCount: 0 });
+    expect(materials).not.toHaveProperty(cottonId);
   });
 
   it("counts the hidden works too", async () => {
@@ -498,14 +503,14 @@ describe("the price of what a visitor cannot buy", () => {
       print: {
         size,
         papers: [
-          { materialId: canvasId, quantity: 0, price },
-          { materialId: oilId, quantity: 2, price },
+          { paperId: cottonId, quantity: 0, price },
+          { paperId: riceId, quantity: 2, price },
         ],
       },
     });
     expect((await getWork(elephantId, "visitor")).data.print?.papers).toEqual([
-      { materialId: canvasId, quantity: 0, price: null },
-      { materialId: oilId, quantity: 2, price: expect.objectContaining({ amount: 500 }) },
+      { paperId: cottonId, quantity: 0, price: null },
+      { paperId: riceId, quantity: 2, price: expect.objectContaining({ amount: 500 }) },
     ]);
   });
 
@@ -849,7 +854,7 @@ describe("the sale of a work", () => {
     const original = { status: "sold", price } as const;
     const print = {
       size,
-      papers: [{ materialId: canvasId, quantity: 12, price: { ...price, amount: 40 } }],
+      papers: [{ paperId: cottonId, quantity: 12, price: { ...price, amount: 40 } }],
     };
     const { data } = await createWork(newId, { ...body, original, print });
 
@@ -861,15 +866,15 @@ describe("the sale of a work", () => {
     const { data } = await createWork(newId, {
       ...body,
       original: { status: "sold", price },
-      print: { size, papers: [{ materialId: canvasId, quantity: 3, price }] },
+      print: { size, papers: [{ paperId: cottonId, quantity: 3, price }] },
     });
 
     expect(data.saleStatus).toBe("available");
     expect(works.get(newId)).not.toHaveProperty("saleStatus");
   });
 
-  it("refuses with 422 prints on a paper that is not a saved material", async () => {
-    const print = { size, papers: [{ materialId: deletedMaterialId, quantity: 3, price }] };
+  it("refuses with 422 prints on a paper that is not saved", async () => {
+    const print = { size, papers: [{ paperId: deletedPaperId, quantity: 3, price }] };
 
     await expect(createWork(newId, { ...body, print })).rejects.toBeInstanceOf(
       UnprocessableContentError,
@@ -877,11 +882,11 @@ describe("the sale of a work", () => {
     expect(works.has(newId)).toBe(false);
   });
 
-  it("leaves out a paper whose material was deleted, which then sells nothing", async () => {
+  it("leaves out a paper deleted since, which then sells nothing", async () => {
     works.set(elephantId, {
       ...storedWork(elephantId, "Слон", 2023, 5),
       original: null,
-      print: { size, papers: [{ materialId: deletedMaterialId, quantity: 3, price }] },
+      print: { size, papers: [{ paperId: deletedPaperId, quantity: 3, price }] },
     });
     const { data } = await getWork(elephantId, "admin");
 
@@ -904,7 +909,7 @@ describe("the price of a work", () => {
     const price = { amount: 1500, currency: "USD", discountPercent: 20 } as const;
     const print = {
       size: { width: 30, height: 40 },
-      papers: [{ materialId: canvasId, quantity: 5, price }],
+      papers: [{ paperId: cottonId, quantity: 5, price }],
     };
     const { data } = await createWork(newId, { ...body, print });
 

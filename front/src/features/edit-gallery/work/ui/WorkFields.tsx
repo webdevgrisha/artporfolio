@@ -33,7 +33,7 @@ interface WorkFieldsProps {
 export function WorkFields({
   className,
   isSaving,
-  references: { collections, colors, materials, palettes, rates, sections },
+  references: { collections, colors, materials, palettes, papers, rates, sections },
   savedPhoto,
   savedProcessPhotos,
 }: WorkFieldsProps) {
@@ -99,7 +99,7 @@ export function WorkFields({
       </WorkFieldGroup>
 
       <WorkFieldGroup title="Продажа">
-        <WorkSaleFields isSaving={isSaving} materials={materials} rates={rates} />
+        <WorkSaleFields isSaving={isSaving} papers={papers} rates={rates} />
       </WorkFieldGroup>
 
       <WorkFieldGroup title="Процесс">

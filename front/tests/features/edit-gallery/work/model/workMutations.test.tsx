@@ -21,7 +21,7 @@ import { recordRequests, server } from "../../../../support/server";
 const id = "11111111-1111-4111-8111-111111111111";
 const path = `/api/gallery/works/${id}`;
 const sectionId = "22222222-2222-4222-8222-222222222222";
-const materialId = "33333333-3333-4333-8333-333333333333";
+const paperId = "33333333-3333-4333-8333-333333333333";
 const colorId = "55555555-5555-4555-8555-555555555555";
 const paletteId = "66666666-6666-4666-8666-666666666666";
 /** The values of the form, with a new file each time: a file once uploaded is not sent again. */
@@ -35,7 +35,7 @@ const values = () => ({
   year: "2025",
   month: "4",
   sectionIds: [sectionId],
-  materialIds: [materialId],
+  materialIds: [paperId],
   colorIds: [colorId],
   paletteIds: [paletteId],
 });
@@ -62,7 +62,7 @@ function apiWork(title: string): GalleryWork {
     processDescription: "",
     processPhotos: [],
     sectionIds: [sectionId],
-    materialIds: [materialId],
+    materialIds: [paperId],
     colorIds: [colorId],
     paletteIds: [paletteId],
     published: true,
@@ -133,7 +133,7 @@ describe("useCreateWork", () => {
           processPhotos: [],
           processDescription: "",
           sectionIds: [sectionId],
-          materialIds: [materialId],
+          materialIds: [paperId],
           colorIds: [colorId],
           paletteIds: [paletteId],
           published: true,
@@ -199,7 +199,7 @@ describe("useSaveWork", () => {
         hasPrint: true,
         printWidth: "21",
         printHeight: "30",
-        printPapers: [{ materialId: "cotton", quantity: "20", price: "40", discount: "" }],
+        printPapers: [{ paperId: "cotton", quantity: "20", price: "40", discount: "" }],
       },
     });
 
@@ -252,7 +252,7 @@ describe("useSaveWork", () => {
         hasPrint: true,
         printWidth: "21",
         printHeight: "29,7",
-        printPapers: [{ materialId: "cotton", quantity: "20", price: "40", discount: "" }],
+        printPapers: [{ paperId: "cotton", quantity: "20", price: "40", discount: "" }],
       },
     });
 
@@ -267,7 +267,7 @@ describe("useSaveWork", () => {
             size: { width: 21, height: 29.7 },
             papers: [
               {
-                materialId: "cotton",
+                paperId: "cotton",
                 quantity: 20,
                 price: { amount: 40, currency: "USD", discountPercent: null },
               },

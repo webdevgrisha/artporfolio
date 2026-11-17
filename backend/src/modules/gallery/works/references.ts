@@ -6,6 +6,7 @@ import { maxCollectionWorks } from "#modules/gallery/collections/schema";
 import { colorIdsIn, galleryColors } from "#modules/gallery/colors/resource";
 import { galleryMaterials, materialIdsIn } from "#modules/gallery/materials/resource";
 import { galleryPalettes, paletteIdsIn } from "#modules/gallery/palettes/resource";
+import { galleryPapers, paperIdsIn } from "#modules/gallery/papers/resource";
 import { sectionGroupsIn, sectionsCollection } from "#modules/gallery/sections/document";
 import { worksCollection } from "#modules/gallery/works/document";
 import type { WorkBody } from "#modules/gallery/works/schema";
@@ -19,6 +20,8 @@ export interface KnownData {
    */
   sections: Map<string, Set<string>>;
   materials: Set<string>;
+  /** The papers prints may be on. */
+  papers: Set<string>;
   colors: Set<string>;
   palettes: Set<string>;
   /** How many units of each currency in use one US dollar buys. */
@@ -30,9 +33,10 @@ export async function readKnownData(transaction?: Transaction): Promise<KnownDat
   const read = (document: DocumentReference) =>
     transaction ? transaction.get(document) : document.get();
 
-  const [sections, materials, colors, palettes, rates] = await Promise.all([
+  const [sections, materials, papers, colors, palettes, rates] = await Promise.all([
     transaction ? transaction.get(sectionsCollection()) : sectionsCollection().get(),
     read(galleryMaterials.document()),
+    read(galleryPapers.document()),
     read(galleryColors.document()),
     read(galleryPalettes.document()),
     read(currencyRates.document()),
@@ -42,6 +46,7 @@ export async function readKnownData(transaction?: Transaction): Promise<KnownDat
     colors: colorIdsIn(colors),
     materials: materialIdsIn(materials),
     palettes: paletteIdsIn(palettes),
+    papers: paperIdsIn(papers),
     rates: currencyRates.read(rates).rates,
     sections: sectionGroupsIn(sections),
   };
@@ -95,11 +100,7 @@ export async function assertReferencesExist(
 
   assertKnown(body.sectionIds, known.sections, "section");
   assertKnown(body.materialIds, known.materials, "material");
-  assertKnown(
-    body.print?.papers.map(({ materialId }) => materialId) ?? [],
-    known.materials,
-    "paper",
-  );
+  assertKnown(body.print?.papers.map(({ paperId }) => paperId) ?? [], known.papers, "paper");
   assertKnown(body.colorIds, known.colors, "color");
   assertKnown(body.paletteIds, known.palettes, "palette");
 

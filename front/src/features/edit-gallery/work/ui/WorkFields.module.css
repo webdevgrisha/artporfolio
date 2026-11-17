@@ -147,8 +147,8 @@
   align-items: flex-start;
 }
 
-/* Room for a long title of a material and the chevron. */
-.paperMaterial {
+/* Room for a long title of a paper and the chevron. */
+.paperChoice {
   inline-size: 24rem;
   max-inline-size: 100%;
 }

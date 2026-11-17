@@ -132,6 +132,24 @@ const resources: Resource[] = [
   },
   {
     body: {
+      papers: [
+        { id: otherMaterialId, title: "Рисовая бумага" },
+        { id: materialId, title: " Хлопковая бумага " },
+      ],
+    },
+    data: {
+      papers: [
+        { id: otherMaterialId, title: "Рисовая бумага" },
+        { id: materialId, title: "Хлопковая бумага" },
+      ],
+    },
+    empty: { papers: [] },
+    invalid: { papers: [{ id: materialId, title: "" }] },
+    path: "site/galleryPapers",
+    url: "/api/gallery/papers",
+  },
+  {
+    body: {
       palettes: [
         { id: otherMaterialId, title: "Яркая" },
         { id: materialId, title: " Пастельная " },

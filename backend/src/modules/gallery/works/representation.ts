@@ -52,7 +52,7 @@ export function toWorkSummary(
   }: StoredWork,
   known: KnownData,
 ): WorkSummary {
-  const shownPrint = print && knownPapers(print, known.materials);
+  const shownPrint = print && knownPapers(print, known.papers);
 
   return {
     city,
@@ -78,7 +78,7 @@ export function toWorkSummary(
     print: shownPrint && {
       ...withInches(shownPrint.size),
       papers: shownPrint.papers.map((paper) => ({
-        materialId: paper.materialId,
+        paperId: paper.paperId,
         quantity: paper.quantity,
         price: toPrice(paper.price, known.rates),
       })),

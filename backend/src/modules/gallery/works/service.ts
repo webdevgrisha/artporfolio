@@ -22,7 +22,7 @@ import {
   translatedWork,
   workTranslations,
 } from "#modules/gallery/works/translations";
-import { ownGroups, usageByItem, usageByItemInFields } from "#modules/gallery/works/usage";
+import { ownGroups, usageByItem } from "#modules/gallery/works/usage";
 import { isVisibleTo, shownTo } from "#modules/gallery/works/visibility";
 import { firestore } from "#shared/firebase/firestore";
 import {
@@ -174,12 +174,8 @@ export async function getWorkUsage(): Promise<Tagged<WorkUsage>> {
       works.map((work) => work.sectionIds),
       known.sections,
     ),
-    // A material is what a work is made of, or a paper it is printed on.
-    materials: usageByItemInFields(
-      works.map(({ materialIds, print }) => [
-        materialIds,
-        print?.papers.map(({ materialId }) => materialId) ?? [],
-      ]),
+    materials: usageByItem(
+      works.map((work) => work.materialIds),
       ownGroups(known.materials),
     ),
     colors: usageByItem(
@@ -189,6 +185,11 @@ export async function getWorkUsage(): Promise<Tagged<WorkUsage>> {
     palettes: usageByItem(
       works.map((work) => work.paletteIds),
       ownGroups(known.palettes),
+    ),
+    // A work without prints names no paper.
+    papers: usageByItem(
+      works.map(({ print }) => print?.papers.map(({ paperId }) => paperId) ?? []),
+      ownGroups(known.papers),
     ),
   };
 

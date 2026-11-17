@@ -6,7 +6,7 @@ import { maxPrintQuantity } from "#modules/gallery/works/schema";
 const workId = "11111111-1111-4111-8111-111111111111";
 const line = { offer: "original", quantity: 1, workId };
 const cottonId = "22222222-2222-4222-8222-222222222222";
-const printLine = { materialId: cottonId, offer: "print", quantity: 1, workId };
+const printLine = { paperId: cottonId, offer: "print", quantity: 1, workId };
 
 function isValid(body: unknown): boolean {
   return quoteBodySchema.safeParse(body).success;
@@ -33,16 +33,12 @@ describe("quoteBodySchema", () => {
   });
 
   it("takes prints of a work on each paper once, and names the paper of prints alone", () => {
-    const rice = { ...printLine, materialId: "33333333-3333-4333-8333-333333333333" };
+    const rice = { ...printLine, paperId: "33333333-3333-4333-8333-333333333333" };
 
     expect(isValid({ currency: "USD", lines: [printLine, rice] })).toBe(true);
-    expect(isValid({ currency: "USD", lines: [{ ...printLine, materialId: undefined }] })).toBe(
-      false,
-    );
-    expect(isValid({ currency: "USD", lines: [{ ...printLine, materialId: "paper" }] })).toBe(
-      false,
-    );
-    expect(isValid({ currency: "USD", lines: [{ ...line, materialId: cottonId }] })).toBe(false);
+    expect(isValid({ currency: "USD", lines: [{ ...printLine, paperId: undefined }] })).toBe(false);
+    expect(isValid({ currency: "USD", lines: [{ ...printLine, paperId: "paper" }] })).toBe(false);
+    expect(isValid({ currency: "USD", lines: [{ ...line, paperId: cottonId }] })).toBe(false);
   });
 
   it("takes a whole quantity of at least one, within the limit", () => {

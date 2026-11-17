@@ -38,7 +38,7 @@ describe("sortWorks", () => {
       print: {
         size: { height: 40, width: 30 },
         sizeInches: { height: 15.75, width: 11.81 },
-        papers: [{ materialId: "cotton", price: priceFixture(50), quantity: 3 }],
+        papers: [{ paperId: "cotton", price: priceFixture(50), quantity: 3 }],
       },
     });
     const sorted = sortWorks([original("cheap", priceFixture(100)), printed], "price");

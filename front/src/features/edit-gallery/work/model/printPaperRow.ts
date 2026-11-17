@@ -5,11 +5,11 @@ import type { PrintPaper } from "@/entities/gallery";
 import { toPriceText } from "./priceText";
 
 /**
- * A paper of the prints as the form holds it: the gallery material it is, empty until one is
+ * A paper of the prints as the form holds it: the gallery paper it is, empty until one is
  * chosen, how many prints on it are left, and the price of each and its discount, as typed.
  */
 export const printPaperRowSchema = z.object({
-  materialId: z.string(),
+  paperId: z.string(),
   /** 0 once sold out. */
   quantity: z.string(),
   /** In whole dollars. */
@@ -22,7 +22,7 @@ export type PrintPaperRow = z.infer<typeof printPaperRowSchema>;
 
 /** A paper not chosen yet: the prints always show one at least. */
 export const emptyPrintPaperRow: PrintPaperRow = {
-  materialId: "",
+  paperId: "",
   quantity: "",
   price: "",
   discount: "",
@@ -34,9 +34,9 @@ export function toPrintPaperRows(papers: readonly PrintPaper[]): PrintPaperRow[]
     return [emptyPrintPaperRow];
   }
 
-  return papers.map(({ materialId, price, quantity }) => {
+  return papers.map(({ paperId, price, quantity }) => {
     const { amount, discount } = toPriceText(price);
 
-    return { materialId, quantity: String(quantity), price: amount, discount };
+    return { paperId, quantity: String(quantity), price: amount, discount };
   });
 }

@@ -170,13 +170,13 @@ function addPaperIssues(
   papers: readonly PrintPaperRow[],
   index: number,
 ): void {
-  const { discount, materialId, price, quantity } = papers[index] as PrintPaperRow;
+  const { discount, paperId, price, quantity } = papers[index] as PrintPaperRow;
   const path = (field: keyof PrintPaperRow): FieldPath => ["printPapers", index, field];
 
-  if (materialId === "") {
-    context.addIssue({ code: "custom", message: "Выберите бумагу", path: path("materialId") });
-  } else if (papers.findIndex((paper) => paper.materialId === materialId) < index) {
-    context.addIssue({ code: "custom", message: "Эта бумага уже есть", path: path("materialId") });
+  if (paperId === "") {
+    context.addIssue({ code: "custom", message: "Выберите бумагу", path: path("paperId") });
+  } else if (papers.findIndex((paper) => paper.paperId === paperId) < index) {
+    context.addIssue({ code: "custom", message: "Эта бумага уже есть", path: path("paperId") });
   }
 
   const quantityMessage = countError(quantity.trim(), 0, maxPrintQuantity);

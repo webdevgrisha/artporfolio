@@ -150,11 +150,11 @@ const workEditionBodySchema = z
   });
 
 /**
- * A paper the work is printed on, by the id of the gallery material it is: how many prints on it are
- * left, 0 once sold out, and the price of each. Printing more on the same paper raises the quantity.
+ * A paper the work is printed on, by its id in the gallery papers: how many prints on it are left, 0
+ * once sold out, and the price of each. Printing more on the same paper raises the quantity.
  */
 const printPaperBodySchema = z.strictObject({
-  materialId: z.uuid(),
+  paperId: z.uuid(),
   quantity: z.number().int().min(0).max(maxPrintQuantity),
   price: workPriceBodySchema,
 });
@@ -170,7 +170,7 @@ const workPrintBodySchema = z.strictObject({
     .min(1)
     .max(maxPrintPapers)
     .refine(
-      (papers) => new Set(papers.map(({ materialId }) => materialId)).size === papers.length,
+      (papers) => new Set(papers.map(({ paperId }) => paperId)).size === papers.length,
       "Each paper must appear once",
     ),
 });
@@ -319,10 +319,10 @@ export const storedWorkSchema = z.object({
   print: z
     .object({
       size: z.object({ width: z.number(), height: z.number() }),
-      /** A paper may be a material deleted since; the API leaves such papers out. */
+      /** May name a paper deleted since; the API leaves such papers out. */
       papers: z.array(
         z.object({
-          materialId: z.string(),
+          paperId: z.string(),
           quantity: z.number(),
           price: storedPriceSchema,
         }),
@@ -383,8 +383,8 @@ export interface WorkEdition {
 
 /** A paper the prints of a work are on, as the API returns it. */
 export interface PrintPaper {
-  /** The gallery material the paper is. */
-  materialId: string;
+  /** Its id in the gallery papers. */
+  paperId: string;
   /** How many prints on it are left; 0 once sold out. */
   quantity: number;
   /** The price of each; null for a visitor once they are sold out. */
@@ -397,7 +397,7 @@ export interface WorkPrint {
   size: { width: number; height: number };
   /** The same size in inches; computed, not stored. */
   sizeInches: { width: number; height: number };
-  /** In the order the site offers them; a paper whose material was deleted is left out. */
+  /** In the order the site offers them; a deleted paper is left out. */
   papers: PrintPaper[];
 }
 
@@ -484,4 +484,6 @@ export interface WorkUsage {
   materials: Record<string, ItemUsage>;
   colors: Record<string, ItemUsage>;
   palettes: Record<string, ItemUsage>;
+  /** The papers the prints of the works are on. */
+  papers: Record<string, ItemUsage>;
 }

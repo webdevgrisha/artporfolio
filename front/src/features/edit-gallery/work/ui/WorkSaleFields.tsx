@@ -18,8 +18,8 @@ import { WorkPrintFields } from "./WorkPrintFields";
 
 interface WorkSaleFieldsProps {
   isSaving: boolean;
-  /** The papers prints can be on: the gallery materials. */
-  materials: WorkReferences["materials"];
+  /** The papers prints can be on. */
+  papers: WorkReferences["papers"];
   rates: WorkReferences["rates"];
 }
 
@@ -29,7 +29,7 @@ interface WorkSaleFieldsProps {
  * and their papers, which an edition has none of. Fields that do not apply are hidden, keeping what
  * was typed in them.
  */
-export function WorkSaleFields({ isSaving, materials, rates }: WorkSaleFieldsProps) {
+export function WorkSaleFields({ isSaving, papers, rates }: WorkSaleFieldsProps) {
   const { control, register } = useFormContext<WorkFormValues>();
   const { dirtyFields, errors } = useFormState({ control });
   // Radio buttons and a checkbox always hold a value, so they need no ref, as the format. Each
@@ -147,7 +147,7 @@ export function WorkSaleFields({ isSaving, materials, rates }: WorkSaleFieldsPro
             <FieldHint id={`${hasPrintId}-hint`}>Работа, напечатанная на бумаге</FieldHint>
           </div>
           {hasPrintField.value && (
-            <WorkPrintFields isSaving={isSaving} materials={materials} rates={rates} />
+            <WorkPrintFields isSaving={isSaving} papers={papers} rates={rates} />
           )}
         </>
       )}

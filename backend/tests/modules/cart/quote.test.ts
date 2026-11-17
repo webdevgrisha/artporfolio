@@ -28,7 +28,7 @@ function line(changes: Partial<Extract<CartLine, { offer: "original" }>> = {}): 
 }
 
 function printLine(changes: Partial<Extract<CartLine, { offer: "print" }>> = {}): CartLine {
-  return { materialId: cottonId, offer: "print", quantity: 1, workId, ...changes };
+  return { paperId: cottonId, offer: "print", quantity: 1, workId, ...changes };
 }
 
 /** Prints on cotton paper, and on rice paper at 90 with none left. */
@@ -36,8 +36,8 @@ function printOnCotton(quantity: number, amount = 40): QuotedWork["print"] {
   return {
     size: { height: 40, width: 30 },
     papers: [
-      { materialId: cottonId, price: { ...price, amount }, quantity },
-      { materialId: riceId, price: { ...price, amount: 90 }, quantity: 0 },
+      { paperId: cottonId, price: { ...price, amount }, quantity },
+      { paperId: riceId, price: { ...price, amount: 90 }, quantity: 0 },
     ],
   };
 }
@@ -119,10 +119,10 @@ describe("quoteLine", () => {
     const printed = work({ print: printOnCotton(3) });
     const elsewhere = "44444444-4444-4444-8444-444444444444";
 
-    expect(quoteLine(printLine({ materialId: riceId }), printed, "USD", rates).status).toBe(
+    expect(quoteLine(printLine({ paperId: riceId }), printed, "USD", rates).status).toBe(
       "unavailable",
     );
-    expect(quoteLine(printLine({ materialId: elsewhere }), printed, "USD", rates).status).toBe(
+    expect(quoteLine(printLine({ paperId: elsewhere }), printed, "USD", rates).status).toBe(
       "unavailable",
     );
   });

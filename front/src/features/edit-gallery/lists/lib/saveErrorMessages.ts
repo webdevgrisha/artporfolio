@@ -17,3 +17,9 @@ export function getSavePalettesErrorMessage(error: unknown): string {
     fallback: "Не удалось сохранить палитры. Попробуйте ещё раз",
   });
 }
+
+export function getSavePapersErrorMessage(error: unknown): string {
+  return getSaveErrorMessage(error, {
+    fallback: "Не удалось сохранить бумагу. Попробуйте ещё раз",
+  });
+}

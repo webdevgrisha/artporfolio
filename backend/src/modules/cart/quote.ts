@@ -44,7 +44,7 @@ function offerOf(
       : nothing;
   }
 
-  const paper = print?.papers.find(({ materialId }) => materialId === line.materialId);
+  const paper = print?.papers.find(({ paperId }) => paperId === line.paperId);
 
   return paper === undefined || paper.quantity === 0
     ? nothing

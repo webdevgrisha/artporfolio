@@ -41,10 +41,10 @@ export interface GalleryWorkBody {
   edition: { copies: number; quantity: number; price: WorkPriceBody } | null;
   /**
    * The prints for sale, or null for a work without prints; an edition has none. Their papers are
-   * gallery materials, at least one, each once.
+   * gallery papers, at least one, each once.
    */
   print: {
     size: WorkSize;
-    papers: readonly { materialId: string; quantity: number; price: WorkPriceBody }[];
+    papers: readonly { paperId: string; quantity: number; price: WorkPriceBody }[];
   } | null;
 }

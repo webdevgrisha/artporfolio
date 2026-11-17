@@ -7,6 +7,7 @@ import {
   galleryIntroQuery,
   galleryMaterialsQuery,
   galleryPalettesQuery,
+  galleryPapersQuery,
   gallerySectionQuery,
   gallerySectionsQuery,
   galleryWorkQuery,
@@ -34,6 +35,7 @@ import { GalleryIntroSection } from "./ui/GalleryIntroSection";
 import { GalleryMaterialsSection } from "./ui/GalleryMaterialsSection";
 import { GalleryPage } from "./ui/GalleryPage";
 import { GalleryPalettesSection } from "./ui/GalleryPalettesSection";
+import { GalleryPapersSection } from "./ui/GalleryPapersSection";
 import { GallerySectionsSection } from "./ui/GallerySectionsSection";
 import { GalleryWorksSection } from "./ui/GalleryWorksSection";
 import { NewCollectionPage } from "./ui/NewCollectionPage";
@@ -80,6 +82,12 @@ export const gallerySectionsRoute = {
 export const galleryMaterialsRoute = {
   Component: GalleryMaterialsSection,
   loader: () => loadFresh(galleryMaterialsQuery, galleryWorkUsageQuery),
+  shouldRevalidate: revalidateUnlessOnlySearch,
+};
+
+export const galleryPapersRoute = {
+  Component: GalleryPapersSection,
+  loader: () => loadFresh(galleryPapersQuery, galleryWorkUsageQuery),
   shouldRevalidate: revalidateUnlessOnlySearch,
 };
 

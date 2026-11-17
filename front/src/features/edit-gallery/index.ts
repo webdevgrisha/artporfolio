@@ -4,6 +4,7 @@ export { EditCollectionForm } from "./collection/ui/EditCollectionForm";
 export { EditGalleryIntroForm } from "./intro/ui/EditGalleryIntroForm";
 export { materialsList } from "./lists/model/materialsList";
 export { palettesList } from "./lists/model/palettesList";
+export { papersList } from "./lists/model/papersList";
 export type { TitleListConfig } from "./lists/model/titleList";
 export { EditColorsForm } from "./lists/ui/EditColorsForm";
 export { EditTitleListForm } from "./lists/ui/EditTitleListForm";

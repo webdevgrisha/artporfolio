@@ -14,6 +14,7 @@ export const routes = {
   galleryIntro: "/admin/gallery/intro",
   galleryMaterials: "/admin/gallery/materials",
   galleryPalettes: "/admin/gallery/palettes",
+  galleryPapers: "/admin/gallery/papers",
   gallerySectionNew: "/admin/gallery/sections/new",
   gallerySections: "/admin/gallery/sections",
   galleryWorkNew: "/admin/gallery/works/new",

@@ -19,6 +19,8 @@ export const galleryWorkUsageSchema = z.object({
   materials: z.record(z.string(), workUsageSchema),
   colors: z.record(z.string(), workUsageSchema),
   palettes: z.record(z.string(), workUsageSchema),
+  /** The papers the prints of the works are on. */
+  papers: z.record(z.string(), workUsageSchema),
 });
 
 export type GalleryWorkUsage = z.infer<typeof galleryWorkUsageSchema>;

@@ -9,8 +9,8 @@ const rates = vi.hoisted(() => ({ current: undefined as Record<string, unknown> 
 /** The translations of each work by its resource; none by default. */
 const translations = vi.hoisted(() => new Map<string, Record<string, unknown>>());
 
-/** The gallery materials, `site/galleryMaterials`: the papers a work may be printed on. */
-const materials = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
+/** The gallery papers, `site/galleryPapers`: those a work may be printed on. */
+const papers = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 
 /** How many times the works were read: one read for the whole cart. */
 const reads = vi.hoisted(() => ({ count: 0 }));
@@ -32,7 +32,7 @@ vi.mock("#shared/firebase/firestore", () => {
       collection: () => ({ doc: (id: string) => ({ id }) }),
       doc: (path: string) => ({
         get: async () => {
-          const data = path === "site/galleryMaterials" ? materials.current : rates.current;
+          const data = path === "site/galleryPapers" ? papers.current : rates.current;
 
           return { data: () => data, exists: data !== undefined };
         },
@@ -94,8 +94,8 @@ function storedWork(published: boolean) {
     print: {
       size: { height: 40, width: 30 },
       papers: [
-        { materialId: cottonId, price: { ...price, amount: 40 }, quantity: 5 },
-        { materialId: deletedPaperId, price: { ...price, amount: 30 }, quantity: 5 },
+        { paperId: cottonId, price: { ...price, amount: 40 }, quantity: 5 },
+        { paperId: deletedPaperId, price: { ...price, amount: 30 }, quantity: 5 },
       ],
     },
     processDescription: "",
@@ -114,7 +114,7 @@ beforeEach(() => {
   works.clear();
   translations.clear();
   rates.current = { rates: { EUR: 0.9 } };
-  materials.current = { materials: [{ id: cottonId, title: "Хлопковая бумага" }] };
+  papers.current = { papers: [{ id: cottonId, title: "Хлопковая бумага" }] };
   reads.count = 0;
   works.set(elephantId, storedWork(true));
   works.set(hiddenId, storedWork(false));
@@ -125,7 +125,7 @@ describe("priceCart", () => {
     const quote = await priceCart({
       currency: "EUR",
       lines: [
-        { materialId: cottonId, offer: "print", quantity: 2, workId: elephantId },
+        { paperId: cottonId, offer: "print", quantity: 2, workId: elephantId },
         { offer: "original", quantity: 1, workId: elephantId },
       ],
     });
@@ -180,7 +180,7 @@ describe("priceCart", () => {
   it("cannot sell prints on a paper whose material was deleted", async () => {
     const quote = await priceCart({
       currency: "USD",
-      lines: [{ materialId: deletedPaperId, offer: "print", quantity: 1, workId: elephantId }],
+      lines: [{ paperId: deletedPaperId, offer: "print", quantity: 1, workId: elephantId }],
     });
 
     expect(quote.lines[0]).toMatchObject({ status: "unavailable", total: 0 });

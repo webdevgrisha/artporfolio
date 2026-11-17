@@ -11,13 +11,14 @@ const sections = [
   { label: "Коллекции", to: routes.galleryCollections },
   { label: "Разделы", to: routes.gallerySections },
   { label: "Материалы", to: routes.galleryMaterials },
+  { label: "Бумага", to: routes.galleryPapers },
   { label: "Цвета", to: routes.galleryColors },
   { label: "Палитры", to: routes.galleryPalettes },
 ] as const;
 
 /**
- * The text above the works, the works, the collections, the sections, the materials, the colors and
- * the palettes are saved independently.
+ * The text above the works, the works, the collections, the sections, the materials, the papers of
+ * the prints, the colors and the palettes are saved independently.
  */
 export function GalleryPage() {
   return (

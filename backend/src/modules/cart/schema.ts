@@ -14,7 +14,7 @@ const lineQuantitySchema = z.number().int().min(1).max(maxPrintQuantity);
 
 /**
  * A line of the cart as the site keeps it: what of which work, and how many: the original, or
- * prints on a paper, by the id of the gallery material it is.
+ * prints on a paper, by its id in the gallery papers.
  */
 const cartLineSchema = z.discriminatedUnion("offer", [
   z.strictObject({
@@ -25,7 +25,7 @@ const cartLineSchema = z.discriminatedUnion("offer", [
   z.strictObject({
     workId: z.uuid(),
     offer: z.literal("print"),
-    materialId: z.uuid(),
+    paperId: z.uuid(),
     quantity: lineQuantitySchema,
   }),
 ]);
@@ -33,7 +33,7 @@ const cartLineSchema = z.discriminatedUnion("offer", [
 /** What a line is of, which one cart names once. */
 function lineKey(line: z.infer<typeof cartLineSchema>): string {
   return line.offer === "print"
-    ? `${line.workId}/print/${line.materialId}`
+    ? `${line.workId}/print/${line.paperId}`
     : `${line.workId}/${line.offer}`;
 }
 

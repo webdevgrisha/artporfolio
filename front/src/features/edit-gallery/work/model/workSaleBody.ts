@@ -52,13 +52,11 @@ export function toPrintBody({
 
   return {
     size: { height: parseSide(printHeight), width: parseSide(printWidth) },
-    papers: printPapers.flatMap(({ discount, materialId, price, quantity }) => {
+    papers: printPapers.flatMap(({ discount, paperId, price, quantity }) => {
       const priced = toWorkPrice({ discountPercent: discount, price });
 
       // A paper always has a price once checked (refinePrint).
-      return priced === null
-        ? []
-        : [{ materialId, quantity: Number(quantity.trim()), price: priced }];
+      return priced === null ? [] : [{ paperId, quantity: Number(quantity.trim()), price: priced }];
     }),
   };
 }

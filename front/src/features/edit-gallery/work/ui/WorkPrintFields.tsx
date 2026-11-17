@@ -16,17 +16,17 @@ import styles from "./WorkFields.module.css";
 
 interface WorkPrintFieldsProps {
   isSaving: boolean;
-  /** The papers to choose from: the gallery materials. */
-  materials: WorkReferences["materials"];
+  /** The papers to choose from, those of the gallery. */
+  papers: WorkReferences["papers"];
   rates: WorkReferences["rates"];
 }
 
 /**
  * The prints of the work: their size, the same on every paper, and the papers they are on, each a
- * gallery material chosen once, with how many prints on it are left and their price. A paper is
+ * gallery paper chosen once, with how many prints on it are left and their price. A paper is
  * added at the end and taken out by its button; the prints keep one at least.
  */
-export function WorkPrintFields({ isSaving, materials, rates }: WorkPrintFieldsProps) {
+export function WorkPrintFields({ isSaving, papers: galleryPapers, rates }: WorkPrintFieldsProps) {
   const { control, register } = useFormContext<WorkFormValues>();
   const { dirtyFields, errors } = useFormState({ control });
   // `fields` gives every paper a stable key; the values come from `papers`, which follow choosing.
@@ -36,8 +36,8 @@ export function WorkPrintFields({ isSaving, materials, rates }: WorkPrintFieldsP
   const heightField = register("printHeight");
   const addButton = React.useRef<HTMLButtonElement>(null);
   const focusAfterUpdate = useFocusAfterUpdate();
-  const options = toTitleOptions(materials);
-  const titles = new Map(materials.map(({ id, title }) => [id, title]));
+  const options = toTitleOptions(galleryPapers);
+  const titles = new Map(galleryPapers.map(({ id, title }) => [id, title]));
 
   return (
     <>
@@ -69,14 +69,14 @@ export function WorkPrintFields({ isSaving, materials, rates }: WorkPrintFieldsP
       </Fieldset>
       <Fieldset
         legend="Бумаги"
-        hint={`${String(fields.length)} из ${String(maxPrintPapers)}. Бумага — из списка материалов`}
+        hint={`${String(fields.length)} из ${String(maxPrintPapers)}. Бумага — из вкладки «Бумага»`}
       >
         <div className={styles.papers}>
           {fields.map((field, index) => {
-            const materialId = papers[index]?.materialId ?? field.materialId;
-            const title = titles.get(materialId);
+            const paperId = papers[index]?.paperId ?? field.paperId;
+            const title = titles.get(paperId);
             const others = new Set(
-              papers.filter((_, other) => other !== index).map((paper) => paper.materialId),
+              papers.filter((_, other) => other !== index).map((paper) => paper.paperId),
             );
 
             return (

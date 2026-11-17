@@ -323,17 +323,10 @@ const currencyRates = {
   CZK: 23,
 };
 
-const galleryMaterials = [
-  "Акварель",
-  "Гуашь",
-  "Карандаш",
-  "Масло",
-  "Тушь",
-  "Холст",
-  "Бумага",
-  "Хлопковая бумага",
-  "Рисовая бумага",
-];
+const galleryMaterials = ["Акварель", "Гуашь", "Карандаш", "Масло", "Тушь", "Холст", "Бумага"];
+
+/** The papers prints are made on: their own list, not materials of the works. */
+const galleryPapers = ["Хлопковая бумага", "Рисовая бумага", "Акварельная бумага"];
 
 /** The materials of the seeded works by title: a painting gets one of the pairs. */
 const workPaintingMaterials = [
@@ -442,7 +435,7 @@ const galleryWorks = [
       size: [30, 40],
       papers: [
         { paper: "Хлопковая бумага", quantity: 10, price: 90 },
-        { paper: "Бумага", quantity: 0, price: 50 },
+        { paper: "Акварельная бумага", quantity: 0, price: 50 },
       ],
     },
   },
@@ -556,7 +549,7 @@ const galleryWorks = [
     size: [21, 29.7],
     year: 2020,
     price: 300,
-    print: { size: [21, 29.7], papers: [{ paper: "Бумага", quantity: 0, price: 40 }] },
+    print: { size: [21, 29.7], papers: [{ paper: "Акварельная бумага", quantity: 0, price: 40 }] },
   },
   { title: "Закат над саванной", palette: "lion", size: [80, 50], year: 2020, price: 1700 },
   // A draft the site does not show yet.
@@ -836,6 +829,11 @@ async function seedGallery(api) {
   const materialIds = new Map(materials.map(({ id, title }) => [title, id]));
 
   await api.put("/gallery/materials", { materials });
+  const papers = galleryPapers.map((title) => ({ id: randomUUID(), title }));
+  // The ids of the papers by title, for the prints to be on.
+  const paperIds = new Map(papers.map(({ id, title }) => [title, id]));
+
+  await api.put("/gallery/papers", { papers });
   const colors = galleryColors.map((color) => ({ id: randomUUID(), ...color }));
   // The ids of the colors by title, for the works to refer to.
   const colorIds = new Map(colors.map(({ id, title }) => [title, id]));
@@ -968,7 +966,7 @@ async function seedGallery(api) {
           : {
               size: { width: work.print.size[0], height: work.print.size[1] },
               papers: work.print.papers.map(({ discountPercent, paper, price, quantity }) => ({
-                materialId: materialIds.get(paper),
+                paperId: paperIds.get(paper),
                 quantity,
                 price: { amount: price, currency: "USD", discountPercent: discountPercent ?? null },
               })),
@@ -977,7 +975,7 @@ async function seedGallery(api) {
   }
 
   console.log(
-    `  gallery: text, ${String(gallerySections.length)} sections, ${String(galleryMaterials.length)} materials, ${String(galleryColors.length)} colors, ${String(galleryPalettes.length)} palettes, ${String(galleryCollections.length)} collections, ${String(galleryWorks.length)} works`,
+    `  gallery: text, ${String(gallerySections.length)} sections, ${String(galleryMaterials.length)} materials, ${String(galleryPapers.length)} papers, ${String(galleryColors.length)} colors, ${String(galleryPalettes.length)} palettes, ${String(galleryCollections.length)} collections, ${String(galleryWorks.length)} works`,
   );
 }
 

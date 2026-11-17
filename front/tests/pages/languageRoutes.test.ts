@@ -10,6 +10,7 @@ import {
   galleryIntroRoute,
   galleryMaterialsRoute,
   galleryPalettesRoute,
+  galleryPapersRoute,
 } from "@/pages/gallery";
 import { editProjectRoute, projectsIntroRoute } from "@/pages/projects";
 
@@ -31,6 +32,7 @@ describe("the routes of a form with languages", () => {
       galleryIntroRoute,
       galleryMaterialsRoute,
       galleryPalettesRoute,
+      galleryPapersRoute,
       projectsIntroRoute,
     }),
   )("%s loads nothing again when the language changes", (_name, route) => {

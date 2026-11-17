@@ -14,7 +14,7 @@ function print(...quantities: number[]) {
   return {
     size,
     papers: quantities.map((quantity, index) => ({
-      materialId: `paper${String(index)}`,
+      paperId: `paper${String(index)}`,
       price,
       quantity,
     })),
@@ -63,8 +63,8 @@ describe("lowestPrice", () => {
           size,
           sizeInches,
           papers: [
-            { materialId: "cotton", quantity: 3, price: priceFixture(300) },
-            { materialId: "rice", quantity: 1, price: priceFixture(150) },
+            { paperId: "cotton", quantity: 3, price: priceFixture(300) },
+            { paperId: "rice", quantity: 1, price: priceFixture(150) },
           ],
         },
       }),
@@ -82,7 +82,7 @@ describe("lowestPrice", () => {
     expect(
       lowestPrice({
         ...nothing,
-        print: { size, sizeInches, papers: [{ materialId: "cotton", quantity: 0, price: null }] },
+        print: { size, sizeInches, papers: [{ paperId: "cotton", quantity: 0, price: null }] },
       }),
     ).toBeNull();
     expect(lowestPrice(nothing)).toBeNull();

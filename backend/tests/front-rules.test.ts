@@ -8,6 +8,7 @@ import * as collections from "#modules/gallery/collections/schema";
 import * as colors from "#modules/gallery/colors/schema";
 import * as materials from "#modules/gallery/materials/schema";
 import * as palettes from "#modules/gallery/palettes/schema";
+import * as papers from "#modules/gallery/papers/schema";
 import * as sections from "#modules/gallery/sections/schema";
 import * as works from "#modules/gallery/works/schema";
 import * as pages from "#modules/pages/schema";
@@ -33,6 +34,7 @@ const sameNames: [string, Module, string[]][] = [
   ["entities/gallery/model/galleryColors", colors, ["maxColors"]],
   ["entities/gallery/model/galleryMaterials", materials, ["maxMaterials"]],
   ["entities/gallery/model/galleryPalettes", palettes, ["maxPalettes"]],
+  ["entities/gallery/model/galleryPapers", papers, ["maxPapers"]],
   ["entities/gallery/model/gallerySection", sections, ["maxSubsections"]],
   [
     "entities/gallery/model/galleryWork",

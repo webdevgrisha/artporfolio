@@ -115,9 +115,9 @@ const workSizeSchema = z.object({
 
 export type WorkSize = z.infer<typeof workSizeSchema>;
 
-/** A paper the prints are on, a gallery material: how many prints on it are left, and the price. */
+/** A paper the prints are on, a gallery paper: how many prints on it are left, and the price. */
 const printPaperSchema = z.object({
-  materialId: z.string(),
+  paperId: z.string(),
   /** 0 once sold out. */
   quantity: z.number(),
   price: workPriceSchema,

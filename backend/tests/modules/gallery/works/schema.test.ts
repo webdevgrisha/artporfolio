@@ -55,7 +55,7 @@ const cottonId = randomUUID();
 
 /** A paper of the prints: cotton, 10 left, at `price`, changed by `changes`. */
 function paper(changes: Record<string, unknown> = {}) {
-  return { materialId: cottonId, quantity: 10, price, ...changes };
+  return { paperId: cottonId, quantity: 10, price, ...changes };
 }
 
 /** Prints of 30 × 40 cm on `papers`. */
@@ -331,13 +331,13 @@ describe("work body", () => {
     expect(isValid({ ...work, print: printOn(paper({ quantity: -1 })) })).toBe(false);
     expect(isValid({ ...work, print: printOn(paper({ quantity: 1.5 })) })).toBe(false);
     expect(isValid({ ...work, print: printOn(paper({ price: null })) })).toBe(false);
-    expect(isValid({ ...work, print: printOn(paper({ materialId: "cotton" })) })).toBe(false);
+    expect(isValid({ ...work, print: printOn(paper({ paperId: "cotton" })) })).toBe(false);
     expect(isValid({ ...work, print: undefined })).toBe(false);
   });
 
   it("takes prints on one paper at least, each named once, within the limit", () => {
     const papers = Array.from({ length: maxPrintPapers + 1 }, () =>
-      paper({ materialId: randomUUID() }),
+      paper({ paperId: randomUUID() }),
     );
 
     expect(isValid({ ...work, print: printOn(...papers.slice(1)) })).toBe(true);

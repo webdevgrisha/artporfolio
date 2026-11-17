@@ -15,7 +15,7 @@ interface PrintPaperFieldsProps {
   /** The place of the paper in the list. */
   index: number;
   isSaving: boolean;
-  /** The papers it can be: every material but those the other papers are. */
+  /** The papers it can be: every gallery paper but those the other rows are. */
   options: readonly SelectOption[];
   rates: WorkReferences["rates"];
   /** Names the removal: «Убрать бумагу «Хлопковая»». */
@@ -25,7 +25,7 @@ interface PrintPaperFieldsProps {
 }
 
 /**
- * One paper of the prints: the material it is, how many prints on it are left, and the price of
+ * One paper of the prints: which gallery paper it is, how many prints on it are left, and the price of
  * each, with a button that takes it out of the list.
  */
 export function PrintPaperFields({
@@ -39,9 +39,9 @@ export function PrintPaperFields({
   const { control, getFieldState, register } = useFormContext<WorkFormValues>();
   const formState = useFormState({ control });
   // A select has no input for react-hook-form to register, so a controller keeps its value.
-  const { field: materialField, fieldState: materialState } = useController({
+  const { field: paperField, fieldState: paperState } = useController({
     control,
-    name: `printPapers.${index}.materialId`,
+    name: `printPapers.${index}.paperId`,
   });
   const quantityField = register(`printPapers.${index}.quantity`);
   const quantityState = getFieldState(`printPapers.${index}.quantity`, formState);
@@ -50,17 +50,17 @@ export function PrintPaperFields({
     <div className={styles.paper}>
       <div className={styles.paperHead}>
         <Select
-          className={styles.paperMaterial}
+          className={styles.paperChoice}
           label="Бумага"
           placeholder="Выберите"
           options={options}
           disabled={isSaving}
-          error={materialState.error?.message}
-          isModified={materialState.isDirty}
-          ref={materialField.ref}
-          value={materialField.value}
-          onBlur={materialField.onBlur}
-          onChange={materialField.onChange}
+          error={paperState.error?.message}
+          isModified={paperState.isDirty}
+          ref={paperField.ref}
+          value={paperField.value}
+          onBlur={paperField.onBlur}
+          onChange={paperField.onChange}
         />
         {onRemove && (
           <IconAction

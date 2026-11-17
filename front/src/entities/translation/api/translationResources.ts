@@ -6,6 +6,7 @@ export const translationResources = {
   galleryIntro: "gallery-intro",
   galleryMaterials: "gallery-materials",
   galleryPalettes: "gallery-palettes",
+  galleryPapers: "gallery-papers",
   gallerySection: (id: string) => `gallery-section-${id}`,
   galleryWork: (id: string) => `gallery-work-${id}`,
   project: (id: string) => `project-${id}`,

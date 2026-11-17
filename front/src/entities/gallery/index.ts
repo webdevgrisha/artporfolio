@@ -13,6 +13,8 @@ export { galleryMaterialsQuery } from "./api/materials/galleryMaterialsQuery";
 export { replaceGalleryMaterials } from "./api/materials/replaceGalleryMaterials";
 export { galleryPalettesQuery } from "./api/palettes/galleryPalettesQuery";
 export { replaceGalleryPalettes } from "./api/palettes/replaceGalleryPalettes";
+export { galleryPapersQuery } from "./api/papers/galleryPapersQuery";
+export { replaceGalleryPapers } from "./api/papers/replaceGalleryPapers";
 export { createGallerySection } from "./api/section/createGallerySection";
 export { deleteGallerySection } from "./api/section/deleteGallerySection";
 export type { GallerySectionBody } from "./api/section/gallerySectionBody";
@@ -44,6 +46,7 @@ export {
   type GalleryPalettes,
   maxPalettes,
 } from "./model/galleryPalettes";
+export { type GalleryPaper, type GalleryPapers, maxPapers } from "./model/galleryPapers";
 export {
   type GallerySection,
   maxSubsections,
