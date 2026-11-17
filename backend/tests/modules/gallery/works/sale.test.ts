@@ -12,6 +12,7 @@ const nothing = { edition: null, original: null, print: null };
 /** A print on papers, each in one size, with these quantities left. */
 function print(...quantities: number[]) {
   return {
+    published: true,
     papers: quantities.map((quantity, index) => ({
       paperId: `paper${String(index)}`,
       sizes: [{ id: `size${String(index)}`, size, price, quantity }],
@@ -37,6 +38,7 @@ describe("saleStatusOf", () => {
       saleStatusOf({
         ...nothing,
         print: {
+          published: true,
           papers: [
             { paperId: "cotton", sizes: [...print(0, 2).papers.flatMap(({ sizes }) => sizes)] },
           ],
@@ -69,6 +71,7 @@ describe("lowestPrice", () => {
         ...nothing,
         original: { status: "available", price: priceFixture(400, 50) },
         print: {
+          published: true,
           papers: [
             { paperId: "cotton", sizes: [printSize(priceFixture(300), 3)] },
             {
@@ -92,7 +95,7 @@ describe("lowestPrice", () => {
     expect(
       lowestPrice({
         ...nothing,
-        print: { papers: [{ paperId: "cotton", sizes: [printSize(null, 0)] }] },
+        print: { published: true, papers: [{ paperId: "cotton", sizes: [printSize(null, 0)] }] },
       }),
     ).toBeNull();
     expect(lowestPrice(nothing)).toBeNull();

@@ -13,9 +13,12 @@ import { type Language, sourceLanguage } from "#shared/i18n/languages";
 import { readEachTranslations, textsIn } from "#shared/i18n/translated-text";
 import { toPhoto } from "#shared/images/photo";
 
-/** The print with only the papers still saved, or null for a work without one. */
+/**
+ * The print with only the papers still saved, or null for a work without one: a hidden print is as
+ * if there were none.
+ */
 function printOf(print: StoredPrint | null, papers: ReadonlySet<string>): StoredPrint | null {
-  return print && knownPapers(print, papers);
+  return print?.published === true ? knownPapers(print, papers) : null;
 }
 
 /**

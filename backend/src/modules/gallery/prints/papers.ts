@@ -7,5 +7,5 @@ import type { StoredPrint } from "#modules/gallery/prints/schema";
 export function knownPapers(print: StoredPrint, papers: ReadonlySet<string>): StoredPrint | null {
   const known = print.papers.filter(({ paperId }) => papers.has(paperId));
 
-  return known.length === 0 ? null : { papers: known };
+  return known.length === 0 ? null : { ...print, papers: known };
 }

@@ -233,6 +233,7 @@ function storedPrint(...paperIds: string[]) {
   const price = { amount: 40, currency: "USD", discountPercent: null };
 
   return {
+    published: true,
     papers: paperIds.map((paperId) => ({
       paperId,
       sizes: [{ id: smallId, size: printSize, quantity: 1, price }],
@@ -520,6 +521,7 @@ describe("the price of what a visitor cannot buy", () => {
   it("is kept from a visitor for a size of the print sold out, and shown while some are left", async () => {
     works.set(elephantId, { ...storedWork(elephantId, "Слон", 2023, 5), original: null });
     prints.set(elephantId, {
+      published: true,
       papers: [
         {
           paperId: cottonId,
@@ -534,6 +536,22 @@ describe("the price of what a visitor cannot buy", () => {
     const sizes = (await getWork(elephantId, "visitor")).data.print?.papers[0]?.sizes;
 
     expect(sizes?.map(({ price: shown }) => shown?.amount ?? null)).toEqual([null, 500]);
+  });
+
+  it("keeps a hidden print from a visitor, and sells nothing of it, while the admin sees it", async () => {
+    works.set(elephantId, { ...storedWork(elephantId, "Слон", 2023, 5), original: null });
+    prints.set(elephantId, {
+      published: false,
+      papers: [
+        { paperId: cottonId, sizes: [{ id: smallId, size: printSize, quantity: 2, price }] },
+      ],
+    });
+
+    const shown = (await getWork(elephantId, "visitor")).data;
+    const admin = (await getWork(elephantId, "admin")).data;
+
+    expect(shown).toMatchObject({ print: null, saleStatus: "notForSale" });
+    expect(admin).toMatchObject({ print: { published: false }, saleStatus: "notForSale" });
   });
 
   it("does not show through the place a visitor's list sorted by price gives the work", async () => {

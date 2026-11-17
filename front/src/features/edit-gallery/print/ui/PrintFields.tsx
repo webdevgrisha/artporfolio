@@ -6,6 +6,7 @@ import { type GalleryPaper, maxPrintPapers, maxPrintSizes } from "@/entities/gal
 import { WorkFieldGroup } from "../../work/ui/WorkFieldGroup";
 import styles from "./PrintFields.module.css";
 import { PrintPapersFields } from "./PrintPapersFields";
+import { PrintPublishedField } from "./PrintPublishedField";
 
 interface PrintFieldsProps {
   isSaving: boolean;
@@ -26,6 +27,9 @@ export function PrintFields({ isSaving, papers, rates, work }: PrintFieldsProps)
           {`До ${String(maxPrintPapers)} бумаг из вкладки «Бумага», на каждой до ${String(maxPrintSizes)} размеров со своей ценой`}
         </p>
         <PrintPapersFields isSaving={isSaving} papers={papers} rates={rates} />
+      </WorkFieldGroup>
+      <WorkFieldGroup title="Где показывать">
+        <PrintPublishedField isSaving={isSaving} />
       </WorkFieldGroup>
     </div>
   );

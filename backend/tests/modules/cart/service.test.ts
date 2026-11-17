@@ -121,6 +121,7 @@ beforeEach(() => {
   works.set(elephantId, storedWork(true));
   works.set(hiddenId, storedWork(false));
   prints.set(elephantId, {
+    published: true,
     papers: [
       { paperId: cottonId, sizes: [printSize(40)] },
       { paperId: deletedPaperId, sizes: [printSize(30)] },
@@ -208,6 +209,22 @@ describe("priceCart", () => {
     });
 
     expect(quote.lines.map(({ status }) => status)).toEqual(["unavailable", "unavailable"]);
+  });
+
+  it("cannot sell prints of a print hidden from the site", async () => {
+    prints.set(elephantId, {
+      published: false,
+      papers: [{ paperId: cottonId, sizes: [printSize(40)] }],
+    });
+
+    const quote = await priceCart({
+      currency: "USD",
+      lines: [
+        { paperId: cottonId, sizeId: smallId, offer: "print", quantity: 1, workId: elephantId },
+      ],
+    });
+
+    expect(quote.lines.map(({ status }) => status)).toEqual(["unavailable"]);
   });
 
   it("prices an empty cart without reading works", async () => {

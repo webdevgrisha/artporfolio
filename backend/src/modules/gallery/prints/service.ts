@@ -45,8 +45,8 @@ function assertPapersExist({ papers }: PrintBody, known: PrintKnownData): void {
 }
 
 /** The print as stored: what the client sent. */
-function toStoredPrint({ papers }: PrintBody): StoredPrint {
-  return { papers };
+function toStoredPrint({ papers, published }: PrintBody): StoredPrint {
+  return { published, papers };
 }
 
 /** Every print, by the id of its work, tagged by what is returned. */

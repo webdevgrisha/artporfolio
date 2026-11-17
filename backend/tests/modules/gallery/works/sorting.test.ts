@@ -36,6 +36,7 @@ describe("sortWorks", () => {
       id: "printed",
       original: { price: priceFixture(1000), status: "available" },
       print: {
+        published: true,
         papers: [
           {
             paperId: "cotton",

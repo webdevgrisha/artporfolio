@@ -72,6 +72,7 @@ const price = { amount: 40, currency: "USD", discountPercent: null } as const;
 /** A print of the small size on each of `paperIds`, and of the large size on the first. */
 function body(...paperIds: string[]): PrintBody {
   return {
+    published: true,
     papers: paperIds.map((paperId, index) => ({
       paperId,
       sizes: [

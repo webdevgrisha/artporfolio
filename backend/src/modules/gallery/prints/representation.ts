@@ -14,8 +14,9 @@ export interface PrintKnownData {
  * The papers of the print as the API returns them, each size with its sides in inches too and its
  * price in every currency. A paper deleted since the print was saved is left out.
  */
-export function toWorkPrint({ papers }: StoredPrint, known: PrintKnownData): WorkPrint {
+export function toWorkPrint({ papers, published }: StoredPrint, known: PrintKnownData): WorkPrint {
   return {
+    published,
     papers: papers
       .filter(({ paperId }) => known.papers.has(paperId))
       .map(({ paperId, sizes }) => ({

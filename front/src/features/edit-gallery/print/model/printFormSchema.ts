@@ -8,6 +8,8 @@ export const printFormSchema = z
   .object({
     /** The work the print is of; chosen when the print is created, and never changed. */
     workId: z.string().min(1, "Выберите работу"),
+    /** Whether the site offers the print, whatever its work. */
+    published: z.boolean(),
     /** The papers the print is made on, in the order the site offers them; one at least. */
     papers: z.array(printPaperRowSchema),
   })

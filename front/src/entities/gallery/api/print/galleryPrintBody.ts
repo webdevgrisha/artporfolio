@@ -2,6 +2,8 @@ import type { WorkPrice, WorkSize } from "../../model/galleryWork";
 
 /** A print as the admin saves it: all its papers and sizes at once. */
 export interface GalleryPrintBody {
+  /** Whether the site offers it; it stays shown while its work is hidden. */
+  published: boolean;
   /** Gallery papers, at least one, each once, in the order the site offers them. */
   papers: readonly {
     paperId: string;

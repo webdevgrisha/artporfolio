@@ -61,6 +61,11 @@ function sizeKey({ size: { height, width } }: z.infer<typeof printSizeBodySchema
  */
 export const printBodySchema = z
   .strictObject({
+    /**
+     * Whether the site offers the print; a hidden one is kept, as one put aside. It does not follow
+     * its work: a print stays shown while its work is hidden.
+     */
+    published: z.boolean(),
     papers: z.array(printPaperBodySchema).min(1).max(maxPrintPapers),
   })
   .superRefine(({ papers }, context) => {
@@ -110,6 +115,7 @@ export const printBodySchema = z
  * saved, so tightening a rule later never makes a saved print unreadable.
  */
 export const storedPrintSchema = z.object({
+  published: z.boolean(),
   /** May name a paper deleted since; the API leaves such papers out. */
   papers: z.array(
     z.object({
@@ -153,6 +159,8 @@ export interface PrintPaper {
 
 /** The print of a work as the work shows it. */
 export interface WorkPrint {
+  /** Whether the site offers it; a visitor never gets a hidden one. */
+  published: boolean;
   /** In the order the site offers them; a deleted paper is left out. */
   papers: PrintPaper[];
 }

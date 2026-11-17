@@ -29,7 +29,11 @@ function size(changes: Partial<PrintSizeRow> = {}): PrintSizeRow {
   };
 }
 
-const values = { workId: "slon", papers: [{ paperId: "cotton", sizes: [size()] }] };
+const values = {
+  workId: "slon",
+  published: true,
+  papers: [{ paperId: "cotton", sizes: [size()] }],
+};
 
 /** The values with the first paper in `sizes`. */
 function withSizes(...sizes: PrintSizeRow[]) {
@@ -41,6 +45,8 @@ describe("the print form", () => {
     const empty = emptyPrintFormValues();
 
     expect(empty.workId).toBe("");
+    // Shown on the site, as a new work.
+    expect(empty.published).toBe(true);
     expect(empty.papers).toEqual([
       { paperId: "", sizes: [expect.objectContaining({ width: "", price: "" })] },
     ]);
@@ -67,6 +73,7 @@ describe("the print form", () => {
 
     expect(fieldErrors(printFormSchema, twoPapers)).toEqual({});
     expect(toPrintBody(twoPapers)).toEqual({
+      published: true,
       papers: [
         {
           paperId: "cotton",
@@ -147,8 +154,10 @@ describe("the print form", () => {
 
   it("shows a saved print and reads it back, and one paper to choose for a print left on none", () => {
     const price = { amount: 40, currency: "USD", discountPercent: null, finalAmount: 40 } as const;
+    // A hidden print stays hidden once saved again.
     const print: GalleryPrint = {
       workId: "slon",
+      published: false,
       papers: [
         {
           paperId: "cotton",
@@ -160,8 +169,10 @@ describe("the print form", () => {
 
     expect(shown).toEqual({
       workId: "slon",
+      published: false,
       papers: [{ paperId: "cotton", sizes: [size({ quantity: "7" })] }],
     });
+    expect(toPrintBody(shown).published).toBe(false);
     expect(toPrintBody(shown).papers[0]?.sizes[0]).toEqual({
       id: "small",
       size: { width: 21, height: 29.7 },
@@ -186,6 +197,7 @@ describe("the table of prints", () => {
 
   it("sorts a print by its cheapest size and by the size with the fewest left", () => {
     const print = {
+      published: true,
       papers: [
         { paperId: "cotton", sizes: [sized("a", 80, 2), sized("b", 40, 3)] },
         { paperId: "rice", sizes: [sized("c", 1500, 0)] },
@@ -195,12 +207,13 @@ describe("the table of prints", () => {
     expect(lowestPrintPrice(print)).toBe(40);
     // One size sold out is what the admin looks for, whatever is left of the others.
     expect(fewestPrintsLeft(print)).toBe(0);
-    expect(lowestPrintPrice({ papers: [] })).toBeUndefined();
-    expect(fewestPrintsLeft({ papers: [] })).toBeUndefined();
+    expect(lowestPrintPrice({ published: true, papers: [] })).toBeUndefined();
+    expect(fewestPrintsLeft({ published: true, papers: [] })).toBeUndefined();
   });
 
   it("lists the sizes of a print paper by paper, naming each paper over its first size", () => {
     const print = {
+      published: true,
       papers: [
         { paperId: "cotton", sizes: [sized("a", 80, 2), sized("b", 40, 3)] },
         { paperId: "gone", sizes: [sized("c", 1500, 0)] },
@@ -222,8 +235,10 @@ describe("the table of prints", () => {
       typeof worksWithoutPrint
     >[0];
 
-    expect(worksWithoutPrint(works, [{ workId: "slon", papers: [] }]).map(({ id }) => id)).toEqual([
-      "tigr",
-    ]);
+    expect(
+      worksWithoutPrint(works, [{ workId: "slon", published: true, papers: [] }]).map(
+        ({ id }) => id,
+      ),
+    ).toEqual(["tigr"]);
   });
 });

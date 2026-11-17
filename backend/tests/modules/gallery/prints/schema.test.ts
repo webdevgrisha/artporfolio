@@ -21,8 +21,9 @@ function paper(...sizes: unknown[]) {
   return { paperId: randomUUID(), sizes };
 }
 
-function isValid(body: unknown): boolean {
-  return printBodySchema.safeParse(body).success;
+/** Whether a shown print with `body`, its papers, is valid. */
+function isValid(body: object): boolean {
+  return printBodySchema.safeParse({ published: true, ...body }).success;
 }
 
 /** Whether a print on one paper in one size, changed by `changes`, is valid. */
@@ -84,6 +85,14 @@ describe("print body", () => {
 
     expect(isValid({ papers: [paper(small), paper(size())] })).toBe(true);
     expect(isValid({ papers: [paper(small), paper(small)] })).toBe(false);
+  });
+
+  it("is shown or hidden, as said", () => {
+    const papers = [paper(size())];
+
+    expect(isValid({ papers, published: false })).toBe(true);
+    expect(printBodySchema.safeParse({ papers }).success).toBe(false);
+    expect(isValid({ papers, published: "yes" })).toBe(false);
   });
 
   it("rejects unknown fields", () => {

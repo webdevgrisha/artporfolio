@@ -557,7 +557,7 @@ const galleryWorks = [
     format: "diptych",
     price: 3600,
   },
-  // Prints sold out.
+  // Prints sold out, and the print put aside: hidden from the site while its work is shown.
   {
     title: "Роса",
     palette: "dragonfly",
@@ -565,6 +565,7 @@ const galleryWorks = [
     year: 2020,
     price: 300,
     print: {
+      published: false,
       papers: [
         { paper: "Акварельная бумага", sizes: [{ size: [21, 29.7], quantity: 0, price: 40 }] },
       ],
@@ -986,6 +987,7 @@ async function seedGallery(api) {
     // The print of a work is its own resource, named by the work.
     if (work.print !== undefined) {
       await api.create(`/gallery/prints/${workId}`, {
+        published: work.print.published ?? true,
         papers: work.print.papers.map(({ paper, sizes }) => ({
           paperId: paperIds.get(paper),
           sizes: sizes.map(({ discountPercent, price, quantity, size: [width, height] }) => ({

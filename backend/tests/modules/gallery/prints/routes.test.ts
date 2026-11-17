@@ -31,6 +31,7 @@ import {
 const admin = { email: "admin@example.com", uid: "admin-uid" };
 const workId = "11111111-1111-4111-8111-111111111111";
 const body = {
+  published: true,
   papers: [
     {
       paperId: "22222222-2222-4222-8222-222222222222",
@@ -45,7 +46,7 @@ const body = {
     },
   ],
 };
-const print = { workId, papers: [] };
+const print = { workId, published: true, papers: [] };
 const etag = '"read"';
 const savedEtag = '"saved"';
 
@@ -138,7 +139,9 @@ describe("saving a print", () => {
     const { "If-Match": _, ...headers } = changeHeaders();
 
     expect((await send("PUT", `/${workId}`, headers, body)).status).toBe(428);
-    expect((await send("PUT", `/${workId}`, changeHeaders(), { papers: [] })).status).toBe(400);
+    expect(
+      (await send("PUT", `/${workId}`, changeHeaders(), { published: true, papers: [] })).status,
+    ).toBe(400);
     expect(service.replacePrint).not.toHaveBeenCalled();
   });
 

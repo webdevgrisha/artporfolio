@@ -13,7 +13,7 @@ import { toListPhoto } from "#shared/images/photo-list";
  * The stored work as the list of works returns it, with its print (`print`, null for none), download
  * URLs and ISO 8601 dates. A section, a material, a color or a palette deleted since the work was
  * saved is left out (`known`, the ids that exist), and so is a paper of its print; a print left on
- * no paper is none.
+ * no paper is none. A hidden print is the admin's to see, and nothing of it is for sale.
  */
 export function toWorkSummary(
   id: string,
@@ -42,6 +42,7 @@ export function toWorkSummary(
   known: KnownData,
 ): WorkSummary {
   const shownPrint = print && knownPapers(print, known.papers);
+  const printOnSale = shownPrint?.published === true ? shownPrint : null;
 
   return {
     city,
@@ -66,7 +67,7 @@ export function toWorkSummary(
     photo: toPhoto(photo),
     print: shownPrint && toWorkPrint(shownPrint, known),
     published,
-    saleStatus: saleStatusOf({ edition, original, print: shownPrint }),
+    saleStatus: saleStatusOf({ edition, original, print: printOnSale }),
     sectionIds: sectionIds.filter((sectionId) => known.sections.has(sectionId)),
     ...withInches(size),
     slug,

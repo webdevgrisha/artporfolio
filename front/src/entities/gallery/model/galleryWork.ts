@@ -135,6 +135,8 @@ export type PrintPaper = z.infer<typeof printPaperSchema>;
  * order the site offers them.
  */
 export const workPrintSchema = z.object({
+  /** Whether the site offers it; it does not follow its work. */
+  published: z.boolean(),
   papers: z.array(printPaperSchema),
 });
 

@@ -21,12 +21,13 @@ const rows = toPrintRows(
   [
     {
       workId: "slon",
+      published: true,
       papers: [
         { paperId: "cotton", sizes: [sized("a", 2)] },
         { paperId: "rice", sizes: [sized("b", 0)] },
       ],
     },
-    { workId: "sova", papers: [{ paperId: "cotton", sizes: [sized("c", 5)] }] },
+    { workId: "sova", published: false, papers: [{ paperId: "cotton", sizes: [sized("c", 5)] }] },
   ],
   works,
   papers,

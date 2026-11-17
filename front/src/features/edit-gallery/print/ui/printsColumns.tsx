@@ -45,14 +45,14 @@ export function printsColumns({
       header: "Работа",
       accessorFn: (row) => row.item.title,
       sortFn: (a, b) => compareText(a.original.item.title, b.original.item.title),
-      // The work the print is of opens by its title; the print opens by the pencil. A print of a
-      // hidden work is not on the site either, which the muted line under the title tells.
+      // The work the print is of opens by its title; the print opens by the pencil. A hidden print
+      // says so under it, muted, as a hidden work in the table of works.
       cell: ({ row: { original } }) => (
         <>
           <Link className={styles.workLink} to={galleryWorkPath(original.item.id)}>
             {original.item.title}
           </Link>
-          {original.item.work.published ? null : <div className={styles.muted}>работа скрыта</div>}
+          {original.item.print.published ? null : <div className={styles.muted}>скрыт</div>}
         </>
       ),
     },

@@ -5,8 +5,9 @@ import { parseSide } from "../../work/model/workSide";
 import type { PrintFormValues } from "./printFormSchema";
 
 /** The print the form holds, once it has been checked, as the server takes it. */
-export function toPrintBody({ papers }: PrintFormValues): GalleryPrintBody {
+export function toPrintBody({ papers, published }: PrintFormValues): GalleryPrintBody {
   return {
+    published,
     papers: papers.map(({ paperId, sizes }) => ({
       paperId,
       sizes: sizes.flatMap(({ discount, height, id, price, quantity, width }) => {

@@ -41,6 +41,7 @@ function printOnCotton(quantity: number, amount = 40): QuotedWork["print"] {
   const size = { height: 40, width: 30 };
 
   return {
+    published: true,
     papers: [
       {
         paperId: cottonId,

@@ -5,22 +5,23 @@ import { formatSide } from "../../work/model/workSize";
 import type { PrintFormValues } from "./printFormSchema";
 import { emptyPrintPaperRow } from "./printRows";
 
-/** The values of a new print: no work chosen, one paper to choose. */
+/** The values of a new print: no work chosen, shown on the site, as a new work, one paper to choose. */
 export function emptyPrintFormValues(): PrintFormValues {
-  return { workId: "", papers: [emptyPrintPaperRow()] };
+  return { workId: "", published: true, papers: [emptyPrintPaperRow()] };
 }
 
 /**
  * The values of a print as stored on the server; one paper to choose for a print left on none, its
  * papers deleted since.
  */
-export function toPrintFormValues({ papers, workId }: GalleryPrint): PrintFormValues {
+export function toPrintFormValues({ papers, published, workId }: GalleryPrint): PrintFormValues {
   if (papers.length === 0) {
-    return { workId, papers: [emptyPrintPaperRow()] };
+    return { workId, published, papers: [emptyPrintPaperRow()] };
   }
 
   return {
     workId,
+    published,
     papers: papers.map(({ paperId, sizes }) => ({
       paperId,
       sizes: sizes.map(({ id, price, quantity, size }) => {
