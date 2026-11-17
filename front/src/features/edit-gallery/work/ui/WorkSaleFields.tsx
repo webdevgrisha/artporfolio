@@ -1,10 +1,6 @@
-import React from "react";
 import { useController, useFormContext, useFormState, useWatch } from "react-hook-form";
 
 import { maxEditionCopies, minEditionCopies } from "@/entities/gallery";
-import { Checkbox } from "@/shared/ui/checkbox";
-import { FieldHint } from "@/shared/ui/field";
-import { Frame, FrameRow, FrameRowLabel } from "@/shared/ui/frame-list";
 import { Input } from "@/shared/ui/input";
 import { RadioGroup } from "@/shared/ui/radio-group";
 
@@ -14,26 +10,22 @@ import { originalStatusOptions } from "../model/workOriginalStatus";
 import { workSaleKindOptions } from "../model/workSaleKind";
 import styles from "./WorkFields.module.css";
 import { WorkPriceFields } from "./WorkPriceFields";
-import { WorkPrintFields } from "./WorkPrintFields";
 
 interface WorkSaleFieldsProps {
   isSaving: boolean;
-  /** The papers prints can be on. */
-  papers: WorkReferences["papers"];
   rates: WorkReferences["rates"];
 }
 
 /**
- * What a visitor can buy of the work: the work itself, as its original, by its status and price, or
- * as an edition, by its copies, those left and the price of each; and prints of it, by their size
- * and their papers, which an edition has none of. Fields that do not apply are hidden, keeping what
- * was typed in them.
+ * What a visitor can buy of the work itself: its original, by its status and price, or an edition,
+ * by its copies, those left and the price of each. Fields that do not apply are hidden, keeping what
+ * was typed in them. The print of the work is edited in its own tab, «Принты».
  */
-export function WorkSaleFields({ isSaving, papers, rates }: WorkSaleFieldsProps) {
+export function WorkSaleFields({ isSaving, rates }: WorkSaleFieldsProps) {
   const { control, register } = useFormContext<WorkFormValues>();
   const { dirtyFields, errors } = useFormState({ control });
-  // Radio buttons and a checkbox always hold a value, so they need no ref, as the format. Each
-  // checks again the fields it shows or hides.
+  // Radio buttons always hold a value, so they need no ref, as the format. The choice checks again
+  // the fields it shows or hides.
   const { field: saleKindField } = useController({
     control,
     name: "saleKind",
@@ -45,23 +37,14 @@ export function WorkSaleFields({ isSaving, papers, rates }: WorkSaleFieldsProps)
         "editionQuantity",
         "editionPrice",
         "editionDiscount",
-        "printWidth",
-        "printHeight",
-        "printPapers",
       ],
     },
   });
   const { field: originalStatusField } = useController({ control, name: "originalStatus" });
-  const { field: hasPrintField } = useController({
-    control,
-    name: "hasPrint",
-    rules: { deps: ["printWidth", "printHeight", "printPapers"] },
-  });
   // The copies left are checked against the copies, so typing the copies checks them again.
   const editionCopiesField = register("editionCopies", { deps: ["editionQuantity"] });
   const editionQuantityField = register("editionQuantity");
   const saleKind = useWatch({ control, name: "saleKind" });
-  const hasPrintId = React.useId();
 
   return (
     <>
@@ -125,30 +108,6 @@ export function WorkSaleFields({ isSaving, papers, rates }: WorkSaleFieldsProps)
             priceHint="За один оттиск"
             rates={rates}
           />
-        </>
-      )}
-      {saleKind !== "edition" && (
-        <>
-          <div>
-            <Frame className={styles.published} isModified={Boolean(dirtyFields.hasPrint)}>
-              <FrameRow>
-                <FrameRowLabel htmlFor={hasPrintId}>Продаются принты</FrameRowLabel>
-                <Checkbox
-                  className={styles.publishedCheckbox}
-                  id={hasPrintId}
-                  aria-describedby={`${hasPrintId}-hint`}
-                  checked={hasPrintField.value}
-                  disabled={isSaving}
-                  onBlur={hasPrintField.onBlur}
-                  onChange={hasPrintField.onChange}
-                />
-              </FrameRow>
-            </Frame>
-            <FieldHint id={`${hasPrintId}-hint`}>Работа, напечатанная на бумаге</FieldHint>
-          </div>
-          {hasPrintField.value && (
-            <WorkPrintFields isSaving={isSaving} papers={papers} rates={rates} />
-          )}
         </>
       )}
     </>

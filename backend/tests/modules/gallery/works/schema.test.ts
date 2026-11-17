@@ -4,8 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   maxEditionCopies,
-  maxPrintPapers,
-  maxPrintQuantity,
   maxWorkCityLength,
   maxWorkColors,
   maxWorkDiscount,
@@ -42,25 +40,12 @@ const work = {
   format: "single",
   original: null,
   edition: null,
-  print: null,
 };
 const price = { amount: 500, currency: "USD", discountPercent: null };
 
 /** The work with its original for sale at `originalPrice`. */
 function withPrice(originalPrice: unknown) {
   return { ...work, original: { price: originalPrice, status: "available" } };
-}
-
-const cottonId = randomUUID();
-
-/** A paper of the prints: cotton, 10 left, at `price`, changed by `changes`. */
-function paper(changes: Record<string, unknown> = {}) {
-  return { paperId: cottonId, quantity: 10, price, ...changes };
-}
-
-/** Prints of 30 × 40 cm on `papers`. */
-function printOn(...papers: unknown[]) {
-  return { size: { width: 30, height: 40 }, papers };
 }
 
 function isValid(body: unknown): boolean {
@@ -308,52 +293,12 @@ describe("work body", () => {
     expect(isValid({ ...work, original: { price, status: "sold" }, edition })).toBe(false);
   });
 
-  it("takes no prints of an edition", () => {
-    const edition = { copies: 30, quantity: 12, price };
-
-    expect(isValid({ ...work, edition, print: printOn(paper()) })).toBe(false);
-    expect(
-      isValid({ ...work, original: { price, status: "available" }, print: printOn(paper()) }),
-    ).toBe(true);
+  it("takes no print, which is a resource of its own", () => {
+    expect(isValid({ ...work, print: null })).toBe(false);
   });
 
   it("does not take the sale status, which the API computes", () => {
     expect(isValid({ ...work, saleStatus: "available" })).toBe(false);
-  });
-
-  it("takes prints on papers, each with a price and how many are left, and none", () => {
-    expect(isValid({ ...work, print: printOn(paper()) })).toBe(true);
-    expect(isValid({ ...work, print: printOn(paper({ quantity: 0 })) })).toBe(true);
-    expect(isValid({ ...work, print: printOn(paper({ quantity: maxPrintQuantity })) })).toBe(true);
-    expect(isValid({ ...work, print: printOn(paper({ quantity: maxPrintQuantity + 1 })) })).toBe(
-      false,
-    );
-    expect(isValid({ ...work, print: printOn(paper({ quantity: -1 })) })).toBe(false);
-    expect(isValid({ ...work, print: printOn(paper({ quantity: 1.5 })) })).toBe(false);
-    expect(isValid({ ...work, print: printOn(paper({ price: null })) })).toBe(false);
-    expect(isValid({ ...work, print: printOn(paper({ paperId: "cotton" })) })).toBe(false);
-    expect(isValid({ ...work, print: undefined })).toBe(false);
-  });
-
-  it("takes prints on one paper at least, each named once, within the limit", () => {
-    const papers = Array.from({ length: maxPrintPapers + 1 }, () =>
-      paper({ paperId: randomUUID() }),
-    );
-
-    expect(isValid({ ...work, print: printOn(...papers.slice(1)) })).toBe(true);
-    expect(isValid({ ...work, print: printOn(...papers) })).toBe(false);
-    expect(isValid({ ...work, print: printOn() })).toBe(false);
-    expect(isValid({ ...work, print: printOn(paper(), paper({ quantity: 3 })) })).toBe(false);
-  });
-
-  it("takes prints of their own size, as a work is sized", () => {
-    expect(
-      isValid({ ...work, print: { ...printOn(paper()), size: { width: 29.7, height: 42 } } }),
-    ).toBe(true);
-    expect(
-      isValid({ ...work, print: { ...printOn(paper()), size: { width: 0, height: 42 } } }),
-    ).toBe(false);
-    expect(isValid({ ...work, print: { ...printOn(paper()), size: undefined } })).toBe(false);
   });
 
   it("takes a price in whole dollars, within the limits", () => {
@@ -379,12 +324,6 @@ describe("work body", () => {
     // 1 × 0.01 rounds to 0, 50 × 0.01 to 1.
     expect(isValid(withPrice({ ...price, amount: 1, discountPercent: 99 }))).toBe(false);
     expect(isValid(withPrice({ ...price, amount: 50, discountPercent: 99 }))).toBe(true);
-    expect(
-      isValid({
-        ...work,
-        print: printOn(paper({ price: { ...price, amount: 1, discountPercent: 99 } })),
-      }),
-    ).toBe(false);
   });
 
   it("does not take the price after the discount, which the API computes", () => {

@@ -12,8 +12,8 @@ interface WorkPriceCellProps {
 
 /**
  * The price a visitor pays for the original, or for a copy of the edition, with the discount under
- * it, muted; then, muted, how many copies the edition has and are left, or what a print costs, from
- * the lowest price of its papers, and how many are left on all of them.
+ * it, muted; then, muted, how many copies the edition has and are left, and what a print costs, from
+ * the lowest price of its sizes, and how many are left of all of them.
  */
 export function WorkPriceCell({ edition, original, print }: WorkPriceCellProps) {
   const price = edition?.price ?? original?.price ?? null;
@@ -42,24 +42,28 @@ export function WorkPriceCell({ edition, original, print }: WorkPriceCellProps) 
   );
 }
 
-/** What a print costs, from the lowest price of its papers, and how many are left on all of them. */
+/**
+ * What a print costs, from the lowest price of its sizes on all papers, and how many are left of
+ * all of them. A print shown by its work has a size at least.
+ */
 function PrintSummary({ print: { papers } }: { print: WorkPrint }) {
-  const cheapest = papers.reduce<WorkPrint["papers"][number] | undefined>(
-    (lowest, paper) =>
-      lowest === undefined || paper.price.finalAmount < lowest.price.finalAmount ? paper : lowest,
-    undefined,
-  );
+  const sizes = papers.flatMap((paper) => paper.sizes);
+  const [first, ...others] = sizes;
 
-  if (cheapest === undefined) {
-    return <div className={styles.muted}>Принты: нет бумаги</div>;
+  if (first === undefined) {
+    return null;
   }
 
-  const left = papers.reduce((sum, { quantity }) => sum + quantity, 0);
+  const cheapest = others.reduce(
+    (lowest, size) => (size.price.finalAmount < lowest.price.finalAmount ? size : lowest),
+    first,
+  );
+  const left = sizes.reduce((sum, { quantity }) => sum + quantity, 0);
   const price = formatPrice(cheapest.price.finalAmount, cheapest.price.currency);
 
   return (
     <div className={styles.muted}>
-      Принты: {papers.length === 1 ? price : `от ${price}`}, осталось {left}
+      Принт: {sizes.length === 1 ? price : `от ${price}`}, осталось {left}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { z } from "zod";
 import { discountedAmount } from "#modules/currencies/discounted-amount";
+import type { WorkPrint } from "#modules/gallery/prints/schema";
 import type { WorkFacets } from "#modules/gallery/works/facets";
 import { latestToday } from "#shared/dates/latest-today";
 import { countryCodes } from "#shared/geo/countries";
@@ -42,7 +43,7 @@ export const maxWorkCityLength = 100;
  * Whether a visitor can buy anything of the work, as the gallery filters it: something is for sale,
  * the original is reserved for a buyer who has not paid yet, all is sold, or nothing is for sale,
  * such as a work the artist keeps without prints. Not stored: it follows from the original, the
- * edition and the prints (saleStatusOf).
+ * edition and the print of the work (saleStatusOf).
  */
 export const workSaleStatuses = ["available", "reserved", "sold", "notForSale"] as const;
 
@@ -51,21 +52,6 @@ export const workSaleStatuses = ["available", "reserved", "sold", "notForSale"] 
  * sold. An original that is not for sale, such as one the artist keeps, is none.
  */
 export const originalStatuses = ["available", "reserved", "sold"] as const;
-
-/**
- * What a visitor can buy of a work: the original, one of a kind, or a print of it on a paper, of
- * which there may be many.
- */
-export const workOffers = ["original", "print"] as const;
-
-/**
- * The most prints of a work on one paper for sale at once: well above any run, low enough to catch
- * a typo.
- */
-export const maxPrintQuantity = 1_000;
-
-/** The most papers the prints of one work may be on: as many as the materials of a work. */
-export const maxPrintPapers = 10;
 
 /**
  * How many copies an edition may have: two at least, else it is the original, and at most well
@@ -99,11 +85,11 @@ export const workSlugParamsSchema = z.object({
   slug: z.string().min(1).max(100),
 });
 
-/** A side of a work in centimetres, with at most two decimals, such as 29.7. */
+/** A side of a work or a print in centimetres, with at most two decimals, such as 29.7. */
 const workSideSchema = z.number().positive().max(maxWorkSide).multipleOf(0.01);
 
 /** The size of a work in centimetres, the only unit stored; the API adds the size in inches. */
-const workSizeSchema = z.strictObject({
+export const workSizeSchema = z.strictObject({
   width: workSideSchema,
   height: workSideSchema,
 });
@@ -113,7 +99,7 @@ const workSizeSchema = z.strictObject({
  * taken off it, if any. The price after the discount is not sent: the API computes it, and it is
  * never 0, which would make the work free.
  */
-const workPriceBodySchema = z
+export const workPriceBodySchema = z
   .strictObject({
     amount: z.number().int().min(1).max(maxWorkPrice),
     currency: z.enum(workCurrencies),
@@ -148,32 +134,6 @@ const workEditionBodySchema = z
     message: "More copies are left than the edition has",
     path: ["quantity"],
   });
-
-/**
- * A paper the work is printed on, by its id in the gallery papers: how many prints on it are left, 0
- * once sold out, and the price of each. Printing more on the same paper raises the quantity.
- */
-const printPaperBodySchema = z.strictObject({
-  paperId: z.uuid(),
-  quantity: z.number().int().min(0).max(maxPrintQuantity),
-  price: workPriceBodySchema,
-});
-
-/**
- * The prints of the work: their size, the same on every paper and not the size of the work, and the
- * papers they are on, at least one, each named once, in the order the site offers them.
- */
-const workPrintBodySchema = z.strictObject({
-  size: workSizeSchema,
-  papers: z
-    .array(printPaperBodySchema)
-    .min(1)
-    .max(maxPrintPapers)
-    .refine(
-      (papers) => new Set(papers.map(({ paperId }) => paperId)).size === papers.length,
-      "Each paper must appear once",
-    ),
-});
 
 /** Ids of the items of a gallery list a work refers to, at least one, each named once. */
 function referenceIdsSchema(max: number) {
@@ -247,11 +207,6 @@ export const workBodySchema = z
      * or as an edition, never both: the copies of an edition are its originals.
      */
     edition: workEditionBodySchema.nullable(),
-    /**
-     * The prints for sale, or null for a work without prints. An edition has none: prints of it
-     * would take the worth of its copies.
-     */
-    print: workPrintBodySchema.nullable(),
   })
   .refine(({ month, year }) => !isFutureMonth(year, month), {
     message: "The month cannot be in the future",
@@ -260,14 +215,10 @@ export const workBodySchema = z
   .refine(({ edition, original }) => edition === null || original === null, {
     message: "A work is sold as its original or as an edition, not both",
     path: ["edition"],
-  })
-  .refine(({ edition, print }) => edition === null || print === null, {
-    message: "An edition has no prints",
-    path: ["print"],
   });
 
 /** A price as stored: what the admin entered, nothing computed. */
-const storedPriceSchema = z.object({
+export const storedPriceSchema = z.object({
   amount: z.number(),
   currency: z.enum(workCurrencies),
   discountPercent: z.number().nullable(),
@@ -316,19 +267,6 @@ export const storedWorkSchema = z.object({
       price: storedPriceSchema,
     })
     .nullable(),
-  print: z
-    .object({
-      size: z.object({ width: z.number(), height: z.number() }),
-      /** May name a paper deleted since; the API leaves such papers out. */
-      papers: z.array(
-        z.object({
-          paperId: z.string(),
-          quantity: z.number(),
-          price: storedPriceSchema,
-        }),
-      ),
-    })
-    .nullable(),
   /** Set by the server when the work is created. */
   createdAt: z.instanceof(Timestamp),
   /** Set by the server whenever the admin saves the work. */
@@ -340,9 +278,7 @@ export type WorkSlugParams = z.infer<typeof workSlugParamsSchema>;
 export type WorkBody = z.infer<typeof workBodySchema>;
 export type StoredWork = z.infer<typeof storedWorkSchema>;
 export type StoredPrice = z.infer<typeof storedPriceSchema>;
-export type StoredPrint = NonNullable<StoredWork["print"]>;
 export type WorkSaleStatus = (typeof workSaleStatuses)[number];
-export type WorkOffer = (typeof workOffers)[number];
 
 /** The price of a work in a currency other than the one it is set in. */
 export interface CurrencyPrice {
@@ -379,26 +315,6 @@ export interface WorkEdition {
   quantity: number;
   /** The price of each; null for a visitor once they are sold out. */
   price: WorkPrice | null;
-}
-
-/** A paper the prints of a work are on, as the API returns it. */
-export interface PrintPaper {
-  /** Its id in the gallery papers. */
-  paperId: string;
-  /** How many prints on it are left; 0 once sold out. */
-  quantity: number;
-  /** The price of each; null for a visitor once they are sold out. */
-  price: WorkPrice | null;
-}
-
-/** The prints of a work as the API returns them. */
-export interface WorkPrint {
-  /** In centimetres, the same on every paper. */
-  size: { width: number; height: number };
-  /** The same size in inches; computed, not stored. */
-  sizeInches: { width: number; height: number };
-  /** In the order the site offers them; a deleted paper is left out. */
-  papers: PrintPaper[];
 }
 
 /** A work as the API returns it. */
@@ -440,13 +356,16 @@ export interface Work {
   /** Null for a work on its own. */
   collectionId: string | null;
   format: (typeof workFormats)[number];
-  /** Computed from the original, the edition and the prints; not stored. */
+  /** Computed from the original, the edition and the print; not stored. */
   saleStatus: WorkSaleStatus;
   /** Null when the original is not for sale. */
   original: WorkOriginal | null;
   /** Null for a work of one original. */
   edition: WorkEdition | null;
-  /** Null for a work without prints. */
+  /**
+   * The print of the work, a resource of its own (/gallery/prints) the work shows; null for a work
+   * without one.
+   */
   print: WorkPrint | null;
   /** ISO 8601. */
   createdAt: string;

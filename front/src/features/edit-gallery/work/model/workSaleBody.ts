@@ -2,7 +2,6 @@ import type { GalleryWorkBody } from "@/entities/gallery";
 
 import type { WorkFormValues } from "./workFormSchema";
 import { toWorkPrice } from "./workPriceInput";
-import { parseSide } from "./workSide";
 
 /** The original the form holds, once it has been checked; null when the work is not sold as one. */
 export function toOriginalBody({
@@ -33,30 +32,4 @@ export function toEditionBody({
   return saleKind === "edition" && price !== null
     ? { copies: Number(editionCopies.trim()), quantity: Number(editionQuantity.trim()), price }
     : null;
-}
-
-/**
- * The prints the form holds, once they have been checked; null for a work without prints, and for
- * an edition, which has none.
- */
-export function toPrintBody({
-  hasPrint,
-  printHeight,
-  printPapers,
-  printWidth,
-  saleKind,
-}: WorkFormValues): GalleryWorkBody["print"] {
-  if (!hasPrint || saleKind === "edition") {
-    return null;
-  }
-
-  return {
-    size: { height: parseSide(printHeight), width: parseSide(printWidth) },
-    papers: printPapers.flatMap(({ discount, paperId, price, quantity }) => {
-      const priced = toWorkPrice({ discountPercent: discount, price });
-
-      // A paper always has a price once checked (refinePrint).
-      return priced === null ? [] : [{ paperId, quantity: Number(quantity.trim()), price: priced }];
-    }),
-  };
 }

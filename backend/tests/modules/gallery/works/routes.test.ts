@@ -107,7 +107,6 @@ const body = {
   format: "single",
   edition: null,
   original: { status: "sold", price: { amount: 500, currency: "USD", discountPercent: 10 } },
-  print: null,
   size: { height: 70, width: 50 },
   published: true,
   title: "Слон",

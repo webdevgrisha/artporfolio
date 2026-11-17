@@ -2,14 +2,21 @@ import { type QuotedWork, quoteCart } from "#modules/cart/quote";
 import type { Quote, QuoteBody } from "#modules/cart/schema";
 import { currencyRates } from "#modules/currencies/resource";
 import { galleryPapers, paperIdsIn } from "#modules/gallery/papers/resource";
+import { printDocument, printIn } from "#modules/gallery/prints/document";
+import { knownPapers } from "#modules/gallery/prints/papers";
+import type { StoredPrint } from "#modules/gallery/prints/schema";
 import { readWork, workDocument } from "#modules/gallery/works/document";
-import { knownPapers } from "#modules/gallery/works/papers";
 import { workTranslations } from "#modules/gallery/works/translations";
 import { firestore } from "#shared/firebase/firestore";
 import { UnprocessableContentError } from "#shared/http/errors";
 import { type Language, sourceLanguage } from "#shared/i18n/languages";
 import { readEachTranslations, textsIn } from "#shared/i18n/translated-text";
 import { toPhoto } from "#shared/images/photo";
+
+/** The print with only the papers still saved, or null for a work without one. */
+function printOf(print: StoredPrint | null, papers: ReadonlySet<string>): StoredPrint | null {
+  return print && knownPapers(print, papers);
+}
 
 /**
  * The cart priced now in its currency, with the titles of its works in `language`. Every work is
@@ -21,12 +28,14 @@ export async function priceCart(
   language: Language = sourceLanguage,
 ): Promise<Quote> {
   const ids = [...new Set(body.lines.map(({ workId }) => workId))];
-  const [snapshots, ratesSnapshot, papersSnapshot] = await Promise.all([
+  const [snapshots, printSnapshots, ratesSnapshot, papersSnapshot] = await Promise.all([
     ids.length === 0 ? [] : firestore().getAll(...ids.map(workDocument)),
+    ids.length === 0 ? [] : firestore().getAll(...ids.map(printDocument)),
     currencyRates.document().get(),
     galleryPapers.document().get(),
   ]);
   const papers = paperIdsIn(papersSnapshot);
+  const prints = new Map(printSnapshots.map((snapshot) => [snapshot.id, printIn(snapshot)]));
   const { rates } = currencyRates.read(ratesSnapshot);
 
   if (body.currency !== "USD" && rates[body.currency] === undefined) {
@@ -51,7 +60,7 @@ export async function priceCart(
         {
           original: stored.original,
           photo: { ...toPhoto(stored.photo), alt: textIn("alt", stored.photo.alt) },
-          print: stored.print && knownPapers(stored.print, papers),
+          print: printOf(prints.get(id) ?? null, papers),
           slug: stored.slug,
           title: textIn("title", stored.title),
         },

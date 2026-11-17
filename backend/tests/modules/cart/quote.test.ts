@@ -22,22 +22,42 @@ function work(changes: Partial<QuotedWork> = {}): QuotedWork {
 
 const cottonId = "22222222-2222-4222-8222-222222222222";
 const riceId = "33333333-3333-4333-8333-333333333333";
+const smallId = "44444444-4444-4444-8444-444444444444";
+const largeId = "55555555-5555-4555-8555-555555555555";
 
 function line(changes: Partial<Extract<CartLine, { offer: "original" }>> = {}): CartLine {
   return { offer: "original", quantity: 1, workId, ...changes };
 }
 
 function printLine(changes: Partial<Extract<CartLine, { offer: "print" }>> = {}): CartLine {
-  return { paperId: cottonId, offer: "print", quantity: 1, workId, ...changes };
+  return { paperId: cottonId, sizeId: smallId, offer: "print", quantity: 1, workId, ...changes };
 }
 
-/** Prints on cotton paper, and on rice paper at 90 with none left. */
+/**
+ * A print on cotton paper, small with `quantity` left at `amount` and large at 70 with 5 left, and
+ * on rice paper at 90 with none left.
+ */
 function printOnCotton(quantity: number, amount = 40): QuotedWork["print"] {
+  const size = { height: 40, width: 30 };
+
   return {
-    size: { height: 40, width: 30 },
     papers: [
-      { paperId: cottonId, price: { ...price, amount }, quantity },
-      { paperId: riceId, price: { ...price, amount: 90 }, quantity: 0 },
+      {
+        paperId: cottonId,
+        sizes: [
+          { id: smallId, size, price: { ...price, amount }, quantity },
+          {
+            id: largeId,
+            size: { height: 60, width: 45 },
+            price: { ...price, amount: 70 },
+            quantity: 5,
+          },
+        ],
+      },
+      {
+        paperId: riceId,
+        sizes: [{ id: smallId, size, price: { ...price, amount: 90 }, quantity: 0 }],
+      },
     ],
   };
 }
@@ -99,7 +119,7 @@ describe("quoteLine", () => {
     expect(quoteLine(printLine(), work(), "USD", rates).status).toBe("unavailable");
   });
 
-  it("sells the prints left on the paper, at its price, cutting the quantity to them", () => {
+  it("sells the prints of the size left on the paper, at its price, cutting the quantity to them", () => {
     const printed = work({ print: printOnCotton(3) });
 
     expect(quoteLine(printLine({ quantity: 2 }), printed, "USD", rates)).toMatchObject({
@@ -115,14 +135,29 @@ describe("quoteLine", () => {
     });
   });
 
-  it("cannot sell prints on a paper sold out, nor on a paper not offered", () => {
+  it("prices each size of a paper by its own price", () => {
     const printed = work({ print: printOnCotton(3) });
-    const elsewhere = "44444444-4444-4444-8444-444444444444";
+
+    expect(quoteLine(printLine({ sizeId: largeId }), printed, "USD", rates)).toMatchObject({
+      available: 5,
+      total: 70,
+    });
+  });
+
+  it("cannot sell prints of a size sold out, nor of a paper or a size not offered", () => {
+    const printed = work({ print: printOnCotton(3) });
+    const elsewhere = "66666666-6666-4666-8666-666666666666";
 
     expect(quoteLine(printLine({ paperId: riceId }), printed, "USD", rates).status).toBe(
       "unavailable",
     );
     expect(quoteLine(printLine({ paperId: elsewhere }), printed, "USD", rates).status).toBe(
+      "unavailable",
+    );
+    expect(
+      quoteLine(printLine({ paperId: riceId, sizeId: largeId }), printed, "USD", rates).status,
+    ).toBe("unavailable");
+    expect(quoteLine(printLine({ sizeId: elsewhere }), printed, "USD", rates).status).toBe(
       "unavailable",
     );
   });

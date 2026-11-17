@@ -31,14 +31,25 @@ describe("sortWorks", () => {
     expect(ids("-price")).toEqual(["dear", "discounted", "cheap", "none"]);
   });
 
-  it("sorts a work by its lowest price, of its original or a print on a paper", () => {
+  it("sorts a work by its lowest price, of its original or a print of a size on a paper", () => {
     const printed = workSummaryFixture({
       id: "printed",
       original: { price: priceFixture(1000), status: "available" },
       print: {
-        size: { height: 40, width: 30 },
-        sizeInches: { height: 15.75, width: 11.81 },
-        papers: [{ paperId: "cotton", price: priceFixture(50), quantity: 3 }],
+        papers: [
+          {
+            paperId: "cotton",
+            sizes: [
+              {
+                id: "a4",
+                size: { height: 29.7, width: 21 },
+                sizeInches: { height: 11.69, width: 8.27 },
+                price: priceFixture(50),
+                quantity: 3,
+              },
+            ],
+          },
+        ],
       },
     });
     const sorted = sortWorks([original("cheap", priceFixture(100)), printed], "price");

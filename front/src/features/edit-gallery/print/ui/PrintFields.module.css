@@ -1,0 +1,105 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-space-8);
+}
+
+/* The papers one under another, each in a frame of its own, so its sizes read as its. */
+.papers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.paper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+}
+
+/* The paper and the button that takes it out, on the line of the control. */
+.head {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+/* Room for a long title of a paper and the chevron. */
+.paperChoice {
+  inline-size: 24rem;
+  max-inline-size: 100%;
+}
+
+/* Down by the label, so the button stands beside the control. */
+.remove {
+  margin-block-start: calc(var(--font-size-md) * 1.375 + var(--space-2));
+}
+
+/* The sizes of a paper one under another, each after the first under a light line. */
+.sizes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.size {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.size + .size {
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--color-divider);
+}
+
+/* The sides and how many are left in one row, as a size reads: the width first. */
+.sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+  align-items: flex-start;
+}
+
+/* Room for «10 000,00»; both sides fit in one row on a phone. */
+.side {
+  inline-size: 8rem;
+}
+
+/* Its label on one line. */
+.count {
+  inline-size: 12rem;
+}
+
+.add {
+  align-self: flex-start;
+}
+
+/* The work the print is of: its photo beside its title, as in the tables. */
+.work {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.workText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.workDate {
+  color: var(--color-text-muted);
+}
+
+/* Room for a long title of a work and its date, and the chevron. */
+.workChoice {
+  max-inline-size: 32rem;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+}

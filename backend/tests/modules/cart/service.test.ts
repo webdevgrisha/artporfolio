@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 /** The `galleryWorks` collection: documents by id. */
 const works = vi.hoisted(() => new Map<string, Record<string, unknown>>());
 
+/** The `galleryPrints` collection: the print of a work by the id of the work. */
+const prints = vi.hoisted(() => new Map<string, Record<string, unknown>>());
+
 /** The rates, `site/currencies`; none until saved. */
 const rates = vi.hoisted(() => ({ current: undefined as Record<string, unknown> | undefined }));
 
@@ -12,7 +15,7 @@ const translations = vi.hoisted(() => new Map<string, Record<string, unknown>>()
 /** The gallery papers, `site/galleryPapers`: those a work may be printed on. */
 const papers = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 
-/** How many times the works were read: one read for the whole cart. */
+/** How many reads of many documents were made: one for the works, one for their prints. */
 const reads = vi.hoisted(() => ({ count: 0 }));
 
 vi.mock("#shared/i18n/translated-text", async (importOriginal) => ({
@@ -21,15 +24,19 @@ vi.mock("#shared/i18n/translated-text", async (importOriginal) => ({
     resources.map((resource) => translations.get(resource) ?? {}),
 }));
 vi.mock("#shared/firebase/firestore", () => {
-  function workSnapshot(id: string) {
-    const data = works.get(id);
+  function snapshot(collection: Map<string, Record<string, unknown>>, id: string) {
+    const data = collection.get(id);
 
     return { data: () => data, exists: data !== undefined, id };
   }
 
+  type Ref = { id: string; store: Map<string, Record<string, unknown>> };
+
   return {
     firestore: () => ({
-      collection: () => ({ doc: (id: string) => ({ id }) }),
+      collection: (name: string) => ({
+        doc: (id: string): Ref => ({ id, store: name === "galleryPrints" ? prints : works }),
+      }),
       doc: (path: string) => ({
         get: async () => {
           const data = path === "site/galleryPapers" ? papers.current : rates.current;
@@ -37,9 +44,9 @@ vi.mock("#shared/firebase/firestore", () => {
           return { data: () => data, exists: data !== undefined };
         },
       }),
-      getAll: async (...documents: { id: string }[]) => {
+      getAll: async (...documents: Ref[]) => {
         reads.count += 1;
-        return documents.map(({ id }) => workSnapshot(id));
+        return documents.map(({ id, store }) => snapshot(store, id));
       },
     }),
   };
@@ -59,6 +66,7 @@ const hiddenId = "22222222-2222-4222-8222-222222222222";
 const goneId = "33333333-3333-4333-8333-333333333333";
 const cottonId = "44444444-4444-4444-8444-444444444444";
 const deletedPaperId = "55555555-5555-4555-8555-555555555555";
+const smallId = "66666666-6666-4666-8666-666666666666";
 const price = { amount: 500, currency: "USD", discountPercent: null };
 
 function storedWork(published: boolean) {
@@ -91,13 +99,6 @@ function storedWork(published: boolean) {
       version: "version",
       width: 640,
     },
-    print: {
-      size: { height: 40, width: 30 },
-      papers: [
-        { paperId: cottonId, price: { ...price, amount: 40 }, quantity: 5 },
-        { paperId: deletedPaperId, price: { ...price, amount: 30 }, quantity: 5 },
-      ],
-    },
     processDescription: "",
     processPhotos: [],
     published,
@@ -112,25 +113,37 @@ function storedWork(published: boolean) {
 
 beforeEach(() => {
   works.clear();
+  prints.clear();
   translations.clear();
   rates.current = { rates: { EUR: 0.9 } };
   papers.current = { papers: [{ id: cottonId, title: "Хлопковая бумага" }] };
   reads.count = 0;
   works.set(elephantId, storedWork(true));
   works.set(hiddenId, storedWork(false));
+  prints.set(elephantId, {
+    papers: [
+      { paperId: cottonId, sizes: [printSize(40)] },
+      { paperId: deletedPaperId, sizes: [printSize(30)] },
+    ],
+  });
 });
 
+/** The small size of a print, at `amount` dollars with 5 left. */
+function printSize(amount: number) {
+  return { id: smallId, size: { height: 40, width: 30 }, price: { ...price, amount }, quantity: 5 };
+}
+
 describe("priceCart", () => {
-  it("reads every work of the cart at once and prices each line", async () => {
+  it("reads every work of the cart at once, and their prints, and prices each line", async () => {
     const quote = await priceCart({
       currency: "EUR",
       lines: [
-        { paperId: cottonId, offer: "print", quantity: 2, workId: elephantId },
+        { paperId: cottonId, sizeId: smallId, offer: "print", quantity: 2, workId: elephantId },
         { offer: "original", quantity: 1, workId: elephantId },
       ],
     });
 
-    expect(reads.count).toBe(1);
+    expect(reads.count).toBe(2);
     expect(quote.lines.map(({ status, total }) => [status, total])).toEqual([
       // 40 dollars × 0.9 = 36, up the ladder of prices to 40, as the work page shows it.
       ["ok", 80],
@@ -177,13 +190,24 @@ describe("priceCart", () => {
     expect(quote.total).toBe(0);
   });
 
-  it("cannot sell prints on a paper whose material was deleted", async () => {
+  it("cannot sell prints on a paper deleted since, nor of a work without a print", async () => {
+    const line = {
+      paperId: deletedPaperId,
+      sizeId: smallId,
+      offer: "print",
+      quantity: 1,
+      workId: elephantId,
+    } as const;
+
+    prints.delete(hiddenId);
+    works.set(hiddenId, storedWork(true));
+
     const quote = await priceCart({
       currency: "USD",
-      lines: [{ paperId: deletedPaperId, offer: "print", quantity: 1, workId: elephantId }],
+      lines: [line, { ...line, paperId: cottonId, workId: hiddenId }],
     });
 
-    expect(quote.lines[0]).toMatchObject({ status: "unavailable", total: 0 });
+    expect(quote.lines.map(({ status }) => status)).toEqual(["unavailable", "unavailable"]);
   });
 
   it("prices an empty cart without reading works", async () => {

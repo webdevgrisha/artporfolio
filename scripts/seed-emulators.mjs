@@ -407,7 +407,7 @@ const galleryWorks = [
     price: 1500,
     discountPercent: 20,
   },
-  // A sketch sold as prints on two papers as well, one of them at a discount.
+  // A sketch sold as prints on two papers as well, in two sizes on one, at a discount on the other.
   {
     title: "Стрекоза",
     palette: "dragonfly",
@@ -415,10 +415,18 @@ const galleryWorks = [
     year: 2025,
     collection: "У воды",
     print: {
-      size: [21, 29.7],
       papers: [
-        { paper: "Хлопковая бумага", quantity: 20, price: 60 },
-        { paper: "Рисовая бумага", quantity: 3, price: 80, discountPercent: 10 },
+        {
+          paper: "Хлопковая бумага",
+          sizes: [
+            { size: [21, 29.7], quantity: 20, price: 60 },
+            { size: [29.7, 42], quantity: 8, price: 90 },
+          ],
+        },
+        {
+          paper: "Рисовая бумага",
+          sizes: [{ size: [21, 29.7], quantity: 3, price: 80, discountPercent: 10 }],
+        },
       ],
     },
   },
@@ -432,10 +440,9 @@ const galleryWorks = [
     saleStatus: "sold",
     // The original is sold, prints are left on one paper, sold out on the other.
     print: {
-      size: [30, 40],
       papers: [
-        { paper: "Хлопковая бумага", quantity: 10, price: 90 },
-        { paper: "Акварельная бумага", quantity: 0, price: 50 },
+        { paper: "Хлопковая бумага", sizes: [{ size: [30, 40], quantity: 10, price: 90 }] },
+        { paper: "Акварельная бумага", sizes: [{ size: [30, 40], quantity: 0, price: 50 }] },
       ],
     },
   },
@@ -452,8 +459,14 @@ const galleryWorks = [
     size: [30, 40],
     year: 2024,
     collection: "Ночные птицы",
-    // An etching printed once from one plate in 30 copies, each sold on its own.
+    // An etching printed once from one plate in 30 copies, each sold on its own, and printed on
+    // cotton as well, a print being no copy of the edition.
     edition: { copies: 30, quantity: 12, price: 180 },
+    print: {
+      papers: [
+        { paper: "Хлопковая бумага", sizes: [{ size: [21, 29.7], quantity: 15, price: 45 }] },
+      ],
+    },
   },
   { title: "Слонёнок", palette: "elephant", size: [30.5, 40.6], year: 2023 },
   {
@@ -483,7 +496,9 @@ const galleryWorks = [
     format: "triptych",
     saleStatus: "notForSale",
     // The artist keeps the original and sells prints.
-    print: { size: [40, 50], papers: [{ paper: "Хлопковая бумага", quantity: 5, price: 120 }] },
+    print: {
+      papers: [{ paper: "Хлопковая бумага", sizes: [{ size: [40, 50], quantity: 5, price: 120 }] }],
+    },
   },
   {
     title: "Ночная сова",
@@ -549,7 +564,11 @@ const galleryWorks = [
     size: [21, 29.7],
     year: 2020,
     price: 300,
-    print: { size: [21, 29.7], papers: [{ paper: "Акварельная бумага", quantity: 0, price: 40 }] },
+    print: {
+      papers: [
+        { paper: "Акварельная бумага", sizes: [{ size: [21, 29.7], quantity: 0, price: 40 }] },
+      ],
+    },
   },
   { title: "Закат над саванной", palette: "lion", size: [80, 50], year: 2020, price: 1700 },
   // A draft the site does not show yet.
@@ -900,7 +919,9 @@ async function seedGallery(api) {
       }
     }
 
-    await api.create(`/gallery/works/${randomUUID()}`, {
+    const workId = randomUUID();
+
+    await api.create(`/gallery/works/${workId}`, {
       title: work.title,
       description: `${work.title}. Работа из серии о животных.`,
       size: { width, height },
@@ -960,18 +981,22 @@ async function seedGallery(api) {
               quantity: work.edition.quantity,
               price: { amount: work.edition.price, currency: "USD", discountPercent: null },
             },
-      print:
-        work.print === undefined
-          ? null
-          : {
-              size: { width: work.print.size[0], height: work.print.size[1] },
-              papers: work.print.papers.map(({ discountPercent, paper, price, quantity }) => ({
-                paperId: paperIds.get(paper),
-                quantity,
-                price: { amount: price, currency: "USD", discountPercent: discountPercent ?? null },
-              })),
-            },
     });
+
+    // The print of a work is its own resource, named by the work.
+    if (work.print !== undefined) {
+      await api.create(`/gallery/prints/${workId}`, {
+        papers: work.print.papers.map(({ paper, sizes }) => ({
+          paperId: paperIds.get(paper),
+          sizes: sizes.map(({ discountPercent, price, quantity, size: [width, height] }) => ({
+            id: randomUUID(),
+            size: { width, height },
+            quantity,
+            price: { amount: price, currency: "USD", discountPercent: discountPercent ?? null },
+          })),
+        })),
+      });
+    }
   }
 
   console.log(

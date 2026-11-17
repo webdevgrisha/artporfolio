@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { currencies } from "#modules/currencies/schema";
-import { maxPrintQuantity } from "#modules/gallery/works/schema";
+import { maxPrintQuantity } from "#modules/gallery/prints/schema";
 import type { Photo } from "#shared/images/photo";
 
 /** The most lines one cart may have: far more than one buyer takes, few enough to read at once. */
@@ -14,7 +14,8 @@ const lineQuantitySchema = z.number().int().min(1).max(maxPrintQuantity);
 
 /**
  * A line of the cart as the site keeps it: what of which work, and how many: the original, or
- * prints on a paper, by its id in the gallery papers.
+ * prints of a size on a paper, by the id of the paper in the gallery papers and the id of the size
+ * in the print of the work.
  */
 const cartLineSchema = z.discriminatedUnion("offer", [
   z.strictObject({
@@ -26,6 +27,7 @@ const cartLineSchema = z.discriminatedUnion("offer", [
     workId: z.uuid(),
     offer: z.literal("print"),
     paperId: z.uuid(),
+    sizeId: z.uuid(),
     quantity: lineQuantitySchema,
   }),
 ]);
@@ -33,7 +35,7 @@ const cartLineSchema = z.discriminatedUnion("offer", [
 /** What a line is of, which one cart names once. */
 function lineKey(line: z.infer<typeof cartLineSchema>): string {
   return line.offer === "print"
-    ? `${line.workId}/print/${line.paperId}`
+    ? `${line.workId}/print/${line.paperId}/${line.sizeId}`
     : `${line.workId}/${line.offer}`;
 }
 
@@ -48,7 +50,7 @@ export const quoteBodySchema = z.strictObject({
     .max(maxCartLines)
     .refine(
       (lines) => new Set(lines.map(lineKey)).size === lines.length,
-      "Each offer of a work must appear once, and prints on each paper once",
+      "Each offer of a work must appear once, and prints of each size on each paper once",
     ),
 });
 
@@ -57,8 +59,8 @@ export type CartLine = QuoteBody["lines"][number];
 
 /**
  * What became of a line: it can be bought as asked; fewer are left than asked, so it holds those;
- * or nothing of it can be bought now, as a sold original, prints on the paper sold out, a paper no
- * longer offered or a work taken off the site.
+ * or nothing of it can be bought now, as a sold original, prints of the size sold out, a paper or a
+ * size no longer offered or a work taken off the site.
  */
 export type QuoteLineStatus = "ok" | "reduced" | "unavailable";
 
@@ -76,7 +78,7 @@ export type QuoteLine = CartLine & QuoteLineState;
 /** What a line holds when priced now. */
 interface QuoteLineState {
   status: QuoteLineStatus;
-  /** The most that can be bought now: 1 for an original, the prints on the paper left; 0 for none. */
+  /** The most that can be bought now: 1 for an original, the prints of the size left; 0 for none. */
   available: number;
   /** What the work is, to show the line; null for a work the site no longer shows. */
   work: { slug: string; title: string; photo: Photo } | null;

@@ -1,0 +1,49 @@
+/*
+ * Every column has the room for its usual values; the title of the work and the papers share the
+ * rest, at least 12rem each. A narrower screen scrolls the table instead of breaking words.
+ */
+/* The photo and its gap on a phone. */
+.photoColumn {
+  inline-size: 4rem;
+}
+
+@media (width >= 40rem) {
+  .table {
+    min-inline-size: 60rem;
+  }
+
+  .photoColumn {
+    inline-size: 6rem;
+  }
+
+  /* The table may scroll here: the line shows where its columns pass under the actions. */
+  .table th:last-child,
+  .table td:last-child {
+    box-shadow: inset 1px 0 0 var(--color-divider);
+  }
+}
+
+/* Room for «1 500–3 000 $» on one line. */
+.priceColumn {
+  inline-size: 9rem;
+  white-space: nowrap;
+}
+
+/* Room for the name of the column and its arrow, which are wider than the number. */
+.countColumn {
+  inline-size: 8.5rem;
+}
+
+/* The papers one under another, each with its sizes under it. */
+.papers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}

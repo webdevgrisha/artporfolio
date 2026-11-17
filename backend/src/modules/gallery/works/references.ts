@@ -20,7 +20,7 @@ export interface KnownData {
    */
   sections: Map<string, Set<string>>;
   materials: Set<string>;
-  /** The papers prints may be on. */
+  /** The papers the print of a work may be on. */
   papers: Set<string>;
   colors: Set<string>;
   palettes: Set<string>;
@@ -82,10 +82,10 @@ async function assertCollectionHasRoom(
 }
 
 /**
- * Rejects with 422 a section, a material, a paper of the prints, a color, a palette (`known`, read
- * in the transaction) or a collection the work names that does not exist, such as one deleted while
- * the form was open, and with 409 a move into a full collection (`currentCollectionId`, the collection the work is in
- * now). Read in the transaction, so a change made meanwhile is caught too.
+ * Rejects with 422 a section, a material, a color, a palette (`known`, read in the transaction) or a
+ * collection the work names that does not exist, such as one deleted while the form was open, and
+ * with 409 a move into a full collection (`currentCollectionId`, the collection the work is in now).
+ * Read in the transaction, so a change made meanwhile is caught too.
  */
 export async function assertReferencesExist(
   transaction: Transaction,
@@ -100,7 +100,6 @@ export async function assertReferencesExist(
 
   assertKnown(body.sectionIds, known.sections, "section");
   assertKnown(body.materialIds, known.materials, "material");
-  assertKnown(body.print?.papers.map(({ paperId }) => paperId) ?? [], known.papers, "paper");
   assertKnown(body.colorIds, known.colors, "color");
   assertKnown(body.paletteIds, known.palettes, "palette");
 

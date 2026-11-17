@@ -1,6 +1,8 @@
 import { Timestamp } from "firebase-admin/firestore";
 
 import type { Reader } from "#modules/auth/schema";
+import { printDocument, readPrintOf, readPrintsByWork } from "#modules/gallery/prints/document";
+import type { StoredPrint } from "#modules/gallery/prints/schema";
 import { readWork, workDocument, worksCollection } from "#modules/gallery/works/document";
 import { type WorkListQuery, workListing } from "#modules/gallery/works/listing";
 import { worksInOrder } from "#modules/gallery/works/order";
@@ -86,12 +88,18 @@ function workTexts({
 }
 
 /**
- * The work as the API returns it, tagged by that representation: deleting a section, a material, a
- * color or a palette the work refers to, or changing a rate, changes what is returned, and so its
- * tag, without changing the stored work.
+ * The work with its print (`print`, null for none) as the API returns it, tagged by that
+ * representation: changing the print, deleting a section, a material, a color or a palette the work
+ * refers to, or changing a rate, changes what is returned, and so its tag, without changing the
+ * stored work.
  */
-function toSavedWork(id: string, work: StoredWork, known: KnownData): Tagged<Work> {
-  const data = toWork(id, work, known);
+function toSavedWork(
+  id: string,
+  work: StoredWork,
+  print: StoredPrint | null,
+  known: KnownData,
+): Tagged<Work> {
+  const data = toWork(id, work, print, known);
 
   return { data, etag: entityTag(data) };
 }
@@ -100,8 +108,14 @@ function toSavedWork(id: string, work: StoredWork, known: KnownData): Tagged<Wor
  * Rejects with 412 a change of the work unless `ifMatch` names the tag of the work as it is
  * returned now.
  */
-function assertWorkIfMatch(ifMatch: string, id: string, work: StoredWork, known: KnownData): void {
-  assertIfMatch(ifMatch, toWork(id, work, known));
+function assertWorkIfMatch(
+  ifMatch: string,
+  id: string,
+  work: StoredWork,
+  print: StoredPrint | null,
+  known: KnownData,
+): void {
+  assertIfMatch(ifMatch, toWork(id, work, print, known));
 }
 
 /**
@@ -112,11 +126,12 @@ function assertWorkIfMatch(ifMatch: string, id: string, work: StoredWork, known:
 async function toWorkIn(
   id: string,
   work: StoredWork,
+  print: StoredPrint | null,
   known: KnownData,
   reader: Reader,
   language: Language,
 ): Promise<Tagged<Work>> {
-  const saved = toWork(id, work, known);
+  const saved = toWork(id, work, print, known);
   const translated =
     language === sourceLanguage
       ? saved
@@ -139,7 +154,11 @@ export async function listWorks(
   query: WorkListQuery,
   language: Language = sourceLanguage,
 ): Promise<Tagged<WorksResponse>> {
-  const [{ docs }, known] = await Promise.all([worksCollection().get(), readKnownData()]);
+  const [{ docs }, prints, known] = await Promise.all([
+    worksCollection().get(),
+    readPrintsByWork(),
+    readKnownData(),
+  ]);
   const works = worksInOrder(docs).filter(({ work }) => isVisibleTo(work, reader));
   const translations = await readEachTranslations(
     works.map(({ id }) => workTranslations(id)),
@@ -149,7 +168,7 @@ export async function listWorks(
   const shown = works.map(({ id, work }, index) =>
     shownTo(
       translatedSummary(
-        toWorkSummary(id, work, known),
+        toWorkSummary(id, work, prints.get(id) ?? null, known),
         textsIn(translations[index] ?? {}, language),
       ),
       reader,
@@ -163,11 +182,16 @@ export async function listWorks(
 }
 
 /**
- * How the works, hidden ones too, use each section, material, color and palette, tagged by what is
- * returned. Counted afresh from every work on each request, so it never drifts from the works.
+ * How the works, hidden ones too, use each section, material, color and palette, and their prints
+ * each paper, tagged by what is returned. Counted afresh from every work and print on each request,
+ * so it never drifts from them.
  */
 export async function getWorkUsage(): Promise<Tagged<WorkUsage>> {
-  const [{ docs }, known] = await Promise.all([worksCollection().get(), readKnownData()]);
+  const [{ docs }, prints, known] = await Promise.all([
+    worksCollection().get(),
+    readPrintsByWork(),
+    readKnownData(),
+  ]);
   const works = docs.map(readWork);
   const data: WorkUsage = {
     sections: usageByItem(
@@ -186,9 +210,9 @@ export async function getWorkUsage(): Promise<Tagged<WorkUsage>> {
       works.map((work) => work.paletteIds),
       ownGroups(known.palettes),
     ),
-    // A work without prints names no paper.
+    // A print is of one work, which a work without one does not count for.
     papers: usageByItem(
-      works.map(({ print }) => print?.papers.map(({ paperId }) => paperId) ?? []),
+      [...prints.values()].map(({ papers }) => papers.map(({ paperId }) => paperId)),
       ownGroups(known.papers),
     ),
   };
@@ -205,14 +229,18 @@ export async function getWork(
   reader: Reader,
   language: Language = sourceLanguage,
 ): Promise<Tagged<Work>> {
-  const [snapshot, known] = await Promise.all([workDocument(id).get(), readKnownData()]);
+  const [snapshot, print, known] = await Promise.all([
+    workDocument(id).get(),
+    readPrintOf(id),
+    readKnownData(),
+  ]);
   const work = readWork(snapshot);
 
   if (!isVisibleTo(work, reader)) {
     throw new NotFoundError("There is no work");
   }
 
-  return toWorkIn(id, work, known, reader, language);
+  return toWorkIn(id, work, print, known, reader, language);
 }
 
 /**
@@ -240,7 +268,7 @@ export async function getWorkBySlug(
     throw new NotFoundError("There is no work");
   }
 
-  return toWorkIn(snapshot.id, work, known, reader, language);
+  return toWorkIn(snapshot.id, work, await readPrintOf(snapshot.id), known, reader, language);
 }
 
 /**
@@ -287,7 +315,8 @@ export async function createWork(id: string, body: WorkBody): Promise<Tagged<Wor
 
     await requestTranslations(workTranslations(id));
 
-    return toSavedWork(id, work, known);
+    // A print is made for a work that exists, so a new one has none.
+    return toSavedWork(id, work, null, known);
   });
 }
 
@@ -304,12 +333,16 @@ export function replaceWork(id: string, body: WorkBody, ifMatch: string): Promis
     const image =
       uploadId === undefined ? undefined : await files.publish(uploadId, photoFolder(id));
     const draft = await preparePhotoList(files, body.processPhotos, processPhotosFolder(id));
-    const [previous, work, known] = await firestore().runTransaction(async (transaction) => {
+    const [previous, work, print, known] = await firestore().runTransaction(async (transaction) => {
       const document = workDocument(id);
-      const current = readWork(await transaction.get(document));
-      const references = await readKnownData(transaction);
+      const [snapshot, currentPrint, references] = await Promise.all([
+        transaction.get(document),
+        readPrintOf(id, transaction),
+        readKnownData(transaction),
+      ]);
+      const current = readWork(snapshot);
 
-      assertWorkIfMatch(ifMatch, id, current, references);
+      assertWorkIfMatch(ifMatch, id, current, currentPrint, references);
       await assertReferencesExist(transaction, body, current.collectionId, references);
 
       const next: StoredWork = {
@@ -322,7 +355,7 @@ export function replaceWork(id: string, body: WorkBody, ifMatch: string): Promis
 
       transaction.set(document, next);
       saveSources(transaction, workTranslations(id), workTexts(next));
-      return [current, next, references] as const;
+      return [current, next, currentPrint, references] as const;
     });
 
     if (image) {
@@ -332,18 +365,26 @@ export function replaceWork(id: string, body: WorkBody, ifMatch: string): Promis
     draft.removeUnused(previous.processPhotos, work.processPhotos);
     await requestTranslations(workTranslations(id));
 
-    return toSavedWork(id, work, known);
+    return toSavedWork(id, work, print, known);
   });
 }
 
-/** Deletes the work while it is still the one the client read, and then all its files. */
+/**
+ * Deletes the work while it is still the one the client read, with its print, and then all its
+ * files.
+ */
 export async function deleteWork(id: string, ifMatch: string): Promise<void> {
   await firestore().runTransaction(async (transaction) => {
     const document = workDocument(id);
-    const current = readWork(await transaction.get(document));
+    const [snapshot, print, known] = await Promise.all([
+      transaction.get(document),
+      readPrintOf(id, transaction),
+      readKnownData(transaction),
+    ]);
 
-    assertWorkIfMatch(ifMatch, id, current, await readKnownData(transaction));
+    assertWorkIfMatch(ifMatch, id, readWork(snapshot), print, known);
     transaction.delete(document);
+    transaction.delete(printDocument(id));
     deleteTranslations(transaction, workTranslations(id));
   });
 

@@ -1,13 +1,15 @@
 import type { CartLine, Quote, QuoteBody, QuoteLine, UnitPrice } from "#modules/cart/schema";
+import type { StoredPrint } from "#modules/gallery/prints/schema";
 import { toPrice } from "#modules/gallery/works/prices";
 import type { StoredPrice, StoredWork } from "#modules/gallery/works/schema";
 import type { Photo } from "#shared/images/photo";
 
 /**
- * A work as a line of the cart prices and shows it: what of it is sold, as stored, its prints with
- * only the papers still offered, and its title and photo in the language of the page.
+ * A work as a line of the cart prices and shows it: what of it is sold, as stored, its print with
+ * only the papers still offered, null for none, and its title and photo in the language of the page.
  */
-export interface QuotedWork extends Pick<StoredWork, "original" | "print"> {
+export interface QuotedWork extends Pick<StoredWork, "original"> {
+  print: StoredPrint | null;
   slug: string;
   title: string;
   photo: Photo;
@@ -30,9 +32,9 @@ const nothing = { available: 0, price: null } as const;
 
 /**
  * What of the offer of a work the line names can be bought now, and at what price of one: an
- * original for sale with a price, one; prints on the paper, those left. A reserved or sold
- * original, one sold on request, which has no price to pay, prints on a paper sold out and a paper
- * not offered can be bought by none.
+ * original for sale with a price, one; prints of the size on the paper, those left. A reserved or
+ * sold original, one sold on request, which has no price to pay, prints of a size sold out and a
+ * paper or a size not offered can be bought by none.
  */
 function offerOf(
   { original, print }: QuotedWork,
@@ -44,11 +46,13 @@ function offerOf(
       : nothing;
   }
 
-  const paper = print?.papers.find(({ paperId }) => paperId === line.paperId);
+  const size = print?.papers
+    .find(({ paperId }) => paperId === line.paperId)
+    ?.sizes.find(({ id }) => id === line.sizeId);
 
-  return paper === undefined || paper.quantity === 0
+  return size === undefined || size.quantity === 0
     ? nothing
-    : { available: paper.quantity, price: paper.price };
+    : { available: size.quantity, price: size.price };
 }
 
 /**

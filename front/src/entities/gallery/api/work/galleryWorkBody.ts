@@ -37,14 +37,6 @@ export interface GalleryWorkBody {
   format: WorkFormat;
   /** The original as it is sold, or null when it is not for sale. */
   original: { status: OriginalStatus; price: WorkPriceBody | null } | null;
-  /** The edition the work is, or null; never with an original or prints. */
+  /** The edition the work is, or null; never with an original. */
   edition: { copies: number; quantity: number; price: WorkPriceBody } | null;
-  /**
-   * The prints for sale, or null for a work without prints; an edition has none. Their papers are
-   * gallery papers, at least one, each once.
-   */
-  print: {
-    size: WorkSize;
-    papers: readonly { paperId: string; quantity: number; price: WorkPriceBody }[];
-  } | null;
 }

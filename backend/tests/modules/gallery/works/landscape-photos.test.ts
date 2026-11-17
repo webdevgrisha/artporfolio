@@ -76,7 +76,6 @@ function storedWork(
     processDescription: "",
     processPhotos: [],
     published,
-    print: null,
     sectionIds: [],
     size: { height: 50, width: 70 },
     title: id,

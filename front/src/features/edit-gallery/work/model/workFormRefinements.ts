@@ -1,11 +1,9 @@
 import type { z } from "zod";
 
-import { maxEditionCopies, maxPrintQuantity, minEditionCopies } from "@/entities/gallery";
+import { maxEditionCopies, minEditionCopies } from "@/entities/gallery";
 
-import type { PrintPaperRow } from "./printPaperRow";
 import { discountError, priceError } from "./workPriceInput";
 import type { WorkSaleKind } from "./workSaleKind";
-import { sideSchema } from "./workSide";
 
 /** Whether the month has not come yet; read when the form is checked. */
 function isFutureMonth(year: number, month: number): boolean {
@@ -28,7 +26,7 @@ export function refineMonth(
 }
 
 /** What is wrong with a count as typed, or null when it is a whole number from `min` to `max`. */
-function countError(text: string, min: number, max: number): string | null {
+export function countError(text: string, min: number, max: number): string | null {
   if (text === "") {
     return "Введите количество";
   }
@@ -46,8 +44,8 @@ function countError(text: string, min: number, max: number): string | null {
   return count > max ? `Не больше ${max.toLocaleString("ru")}` : null;
 }
 
-/** The path of a field in the form, such as `["printPapers", 0, "price"]`. */
-type FieldPath = (string | number)[];
+/** The path of a field in a form, such as `["papers", 0, "sizes", 1, "price"]`. */
+export type FieldPath = (string | number)[];
 
 /** Adds the errors of a price and its discount as typed, under their fields. */
 function addPriceIssues(
@@ -92,7 +90,7 @@ export function refineOriginalPrice(
  * Adds the errors of a price that must be typed, as of a copy or a print, which goes into the cart,
  * and of its discount.
  */
-function addRequiredPriceIssues(
+export function addRequiredPriceIssues(
   context: z.RefinementCtx,
   price: [string, FieldPath],
   discount: [string, FieldPath],
@@ -148,74 +146,4 @@ export function refineEdition(
     [editionPrice, ["editionPrice"]],
     [editionDiscount, ["editionDiscount"]],
   );
-}
-
-/** Adds the error of a side of the prints as typed, under its field. */
-function addSideIssue(context: z.RefinementCtx, side: string, field: string): void {
-  const result = sideSchema.safeParse(side);
-
-  if (!result.success) {
-    const message = result.error.issues[0]?.message ?? "Введите размер";
-
-    context.addIssue({ code: "custom", message, path: [field] });
-  }
-}
-
-/**
- * Adds the errors of a paper of the prints (`papers[index]`): it must be chosen, once, have how many
- * prints on it are left, and their price, which a print always has, as it goes into the cart.
- */
-function addPaperIssues(
-  context: z.RefinementCtx,
-  papers: readonly PrintPaperRow[],
-  index: number,
-): void {
-  const { discount, paperId, price, quantity } = papers[index] as PrintPaperRow;
-  const path = (field: keyof PrintPaperRow): FieldPath => ["printPapers", index, field];
-
-  if (paperId === "") {
-    context.addIssue({ code: "custom", message: "Выберите бумагу", path: path("paperId") });
-  } else if (papers.findIndex((paper) => paper.paperId === paperId) < index) {
-    context.addIssue({ code: "custom", message: "Эта бумага уже есть", path: path("paperId") });
-  }
-
-  const quantityMessage = countError(quantity.trim(), 0, maxPrintQuantity);
-
-  if (quantityMessage !== null) {
-    context.addIssue({ code: "custom", message: quantityMessage, path: path("quantity") });
-  }
-
-  addRequiredPriceIssues(context, [price, path("price")], [discount, path("discount")]);
-}
-
-/**
- * Checks the prints: their size, and each paper they are on. Without prints, or for an edition,
- * which has none, the fields are hidden, keeping their text unchecked.
- */
-export function refinePrint(
-  {
-    hasPrint,
-    printHeight,
-    printPapers,
-    printWidth,
-    saleKind,
-  }: {
-    hasPrint: boolean;
-    printHeight: string;
-    printPapers: readonly PrintPaperRow[];
-    printWidth: string;
-    saleKind: WorkSaleKind;
-  },
-  context: z.RefinementCtx,
-): void {
-  if (!hasPrint || saleKind === "edition") {
-    return;
-  }
-
-  addSideIssue(context, printWidth, "printWidth");
-  addSideIssue(context, printHeight, "printHeight");
-
-  for (const index of printPapers.keys()) {
-    addPaperIssues(context, printPapers, index);
-  }
 }

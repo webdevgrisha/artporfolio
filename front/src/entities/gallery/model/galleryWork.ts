@@ -48,12 +48,6 @@ export const originalStatuses = ["available", "reserved", "sold"] as const;
 
 export type OriginalStatus = (typeof originalStatuses)[number];
 
-/** The most prints of a work on one paper for sale at once. */
-export const maxPrintQuantity = 1_000;
-
-/** The most papers the prints of one work may be on. */
-export const maxPrintPapers = 10;
-
 /** How many copies an edition may have: two at least, else it is the original. */
 export const minEditionCopies = 2;
 export const maxEditionCopies = 1_000;
@@ -115,22 +109,32 @@ const workSizeSchema = z.object({
 
 export type WorkSize = z.infer<typeof workSizeSchema>;
 
-/** A paper the prints are on, a gallery paper: how many prints on it are left, and the price. */
-const printPaperSchema = z.object({
-  paperId: z.string(),
+/** A size a print is made in on a paper: how many prints of it are left, and the price of each. */
+const printSizeSchema = z.object({
+  id: z.string(),
+  /** In centimetres. */
+  size: workSizeSchema,
   /** 0 once sold out. */
   quantity: z.number(),
   price: workPriceSchema,
 });
 
+export type PrintSize = z.infer<typeof printSizeSchema>;
+
+/** A paper a print is made on, a gallery paper, with the sizes it is made in on it. */
+const printPaperSchema = z.object({
+  paperId: z.string(),
+  /** In the order the site offers them. */
+  sizes: z.array(printSizeSchema),
+});
+
 export type PrintPaper = z.infer<typeof printPaperSchema>;
 
 /**
- * The prints of a work: their size, the same on every paper and not the size of the work, and the
- * papers they are on, in the order the site offers them.
+ * The print of a work, a resource of its own the work shows: the papers it is made on, in the
+ * order the site offers them.
  */
-const workPrintSchema = z.object({
-  size: workSizeSchema,
+export const workPrintSchema = z.object({
   papers: z.array(printPaperSchema),
 });
 
@@ -174,7 +178,7 @@ export const galleryWorkSchema = z.object({
   original: workOriginalSchema.nullable(),
   /** Null for a work of one original; a work has an original or an edition, never both. */
   edition: workEditionSchema.nullable(),
-  /** Null for a work without prints. */
+  /** Null for a work without a print; the print is saved on its own (`galleryPrint`). */
   print: workPrintSchema.nullable(),
   /** When the work was created, ISO 8601. */
   createdAt: z.iso.datetime(),

@@ -3,7 +3,7 @@ import { toPhotoBody } from "@/shared/lib/photoForm";
 import { toPhotoListItems } from "@/shared/lib/photoListForm";
 import type { WorkFormValues } from "./workFormSchema";
 import { toWorkSize } from "./workFormValues";
-import { toEditionBody, toOriginalBody, toPrintBody } from "./workSaleBody";
+import { toEditionBody, toOriginalBody } from "./workSaleBody";
 
 /** Uploads the newly picked files, then gives the work as the server takes it. */
 export async function toWorkBody(values: WorkFormValues): Promise<GalleryWorkBody> {
@@ -35,7 +35,6 @@ export async function toWorkBody(values: WorkFormValues): Promise<GalleryWorkBod
     format: values.format,
     original: toOriginalBody(values),
     edition: toEditionBody(values),
-    print: toPrintBody(values),
     size: toWorkSize(values),
     title,
     year: Number(year),

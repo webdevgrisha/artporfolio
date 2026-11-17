@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 /** The `galleryWorks` collection: documents by id. Transactions write to it at once. */
 const works = vi.hoisted(() => new Map<string, Record<string, unknown>>());
 
+/** The `galleryPrints` collection: the print of a work by the id of the work. */
+const prints = vi.hoisted(() => new Map<string, Record<string, unknown>>());
+
 /** The `gallerySections` collection, which the works refer to. */
 const sections = vi.hoisted(() => new Map<string, Record<string, unknown>>());
 
@@ -45,7 +48,13 @@ vi.mock("#shared/firebase/firestore", () => {
 
   function collectionNamed(name: string) {
     const collection =
-      name === "gallerySections" ? sections : name === "galleryCollections" ? collections : works;
+      name === "gallerySections"
+        ? sections
+        : name === "galleryCollections"
+          ? collections
+          : name === "galleryPrints"
+            ? prints
+            : works;
 
     function allDocs() {
       return { docs: [...collection.keys()].map((id) => snapshot(collection, id)) };
@@ -63,7 +72,7 @@ vi.mock("#shared/firebase/firestore", () => {
     }
 
     return {
-      doc: (id: string) => ({ get: async () => snapshot(collection, id), id }),
+      doc: (id: string) => ({ get: async () => snapshot(collection, id), id, store: collection }),
       get: async () => allDocs(),
       select: () => ({
         get: async () => ({
@@ -85,11 +94,14 @@ vi.mock("#shared/firebase/firestore", () => {
     };
   }
 
+  /** A document of a collection, which a transaction writes to. */
+  type Ref = { id: string; store: Map<string, Record<string, unknown>> };
+
   const transaction = {
-    create: (ref: { id: string }, data: Record<string, unknown>) => works.set(ref.id, data),
-    delete: (ref: { id: string }) => works.delete(ref.id),
+    create: (ref: Ref, data: Record<string, unknown>) => ref.store.set(ref.id, data),
+    delete: (ref: Ref) => ref.store.delete(ref.id),
     get: (target: { get: () => unknown }) => target.get(),
-    set: (ref: { id: string }, data: Record<string, unknown>) => works.set(ref.id, data),
+    set: (ref: Ref, data: Record<string, unknown>) => ref.store.set(ref.id, data),
   };
 
   function siteDocument(path: string) {
@@ -210,6 +222,24 @@ function storedProcessPhoto(workId: string) {
   };
 }
 
+const smallId = "51515151-5151-4515-8515-515151515151";
+const largeId = "52525252-5252-4525-8525-525252525252";
+
+/** The size of a print in centimetres. */
+const printSize = { width: 30, height: 40 };
+
+/** A print on each of `paperIds` in one size, of which some are left. */
+function storedPrint(...paperIds: string[]) {
+  const price = { amount: 40, currency: "USD", discountPercent: null };
+
+  return {
+    papers: paperIds.map((paperId) => ({
+      paperId,
+      sizes: [{ id: smallId, size: printSize, quantity: 1, price }],
+    })),
+  };
+}
+
 /** When the seeded works were made and last saved. */
 const seededAt = Timestamp.fromDate(new Date("2026-01-15T10:00:00.000Z"));
 
@@ -231,7 +261,6 @@ function storedWork(id: string, title: string, year: number, month: number, crea
     format: "single",
     edition: null,
     original: { status: "available", price: null },
-    print: null,
     collectionId: null,
     size: { width: 50, height: 70 },
     slug: id === elephantId ? "slon" : `work-${id}`,
@@ -271,7 +300,6 @@ const body: WorkBody = {
   format: "single",
   edition: null,
   original: { status: "available", price: null },
-  print: null,
   size: { width: 21.6, height: 27.9 },
   published: true,
   title: "Жираф",
@@ -290,6 +318,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   translations.clear();
   works.clear();
+  prints.clear();
   sections.clear();
   sections.set(animalsId, { subsections: [{ id: birdsId, title: "Птицы" }], title: "Животные" });
   collections.clear();
@@ -399,18 +428,13 @@ describe("getWorkUsage", () => {
   });
 
   it("counts the papers of the prints, not as materials", async () => {
-    const price = { amount: 40, currency: "USD", discountPercent: null } as const;
-    const print = (...paperIds: string[]) => ({
-      size: { width: 30, height: 40 },
-      papers: paperIds.map((paperId) => ({ paperId, quantity: 1, price })),
-    });
-
-    works.set(newId, { ...storedWork(newId, "Сова", 2024, 1), print: print(cottonId, riceId) });
-    works.set(tigerId, { ...storedWork(tigerId, "Тигр", 2024, 2), print: print(cottonId) });
+    works.set(newId, storedWork(newId, "Сова", 2024, 1));
+    prints.set(newId, storedPrint(cottonId, riceId));
+    prints.set(tigerId, storedPrint(cottonId));
 
     const { materials, papers } = (await getWorkUsage()).data;
 
-    // Without the cotton the prints of «Тигр» would be on no paper.
+    // Without the cotton the print of «Тигр» would be on no paper.
     expect(papers[cottonId]).toEqual({ count: 2, onlyCount: 1 });
     expect(papers[riceId]).toEqual({ count: 1, onlyCount: 0 });
     expect(materials).not.toHaveProperty(cottonId);
@@ -493,25 +517,23 @@ describe("the price of what a visitor cannot buy", () => {
     });
   });
 
-  it("is kept from a visitor for prints on a paper sold out, and shown while some are left", async () => {
-    const work = storedWork(elephantId, "Слон", 2023, 5);
-    const size = { width: 30, height: 40 };
-
-    works.set(elephantId, {
-      ...work,
-      original: null,
-      print: {
-        size,
-        papers: [
-          { paperId: cottonId, quantity: 0, price },
-          { paperId: riceId, quantity: 2, price },
-        ],
-      },
+  it("is kept from a visitor for a size of the print sold out, and shown while some are left", async () => {
+    works.set(elephantId, { ...storedWork(elephantId, "Слон", 2023, 5), original: null });
+    prints.set(elephantId, {
+      papers: [
+        {
+          paperId: cottonId,
+          sizes: [
+            { id: smallId, size: printSize, quantity: 0, price },
+            { id: largeId, size: printSize, quantity: 2, price },
+          ],
+        },
+      ],
     });
-    expect((await getWork(elephantId, "visitor")).data.print?.papers).toEqual([
-      { paperId: cottonId, quantity: 0, price: null },
-      { paperId: riceId, quantity: 2, price: expect.objectContaining({ amount: 500 }) },
-    ]);
+
+    const sizes = (await getWork(elephantId, "visitor")).data.print?.papers[0]?.sizes;
+
+    expect(sizes?.map(({ price: shown }) => shown?.amount ?? null)).toEqual([null, 500]);
   });
 
   it("does not show through the place a visitor's list sorted by price gives the work", async () => {
@@ -848,50 +870,51 @@ describe("whether the site shows a work", () => {
 describe("the sale of a work", () => {
   const price = { amount: 500, currency: "USD", discountPercent: null } as const;
 
-  const size = { width: 30, height: 40 };
+  it("shows the print of the work, with the sizes in inches too", async () => {
+    prints.set(elephantId, storedPrint(cottonId));
 
-  it("saves the original and the prints on their papers, of their own size", async () => {
-    const original = { status: "sold", price } as const;
-    const print = {
-      size,
-      papers: [{ paperId: cottonId, quantity: 12, price: { ...price, amount: 40 } }],
-    };
-    const { data } = await createWork(newId, { ...body, original, print });
-
-    expect(works.get(newId)).toMatchObject({ original, print });
-    expect(data.print).toMatchObject({ size, sizeInches: { width: 11.81, height: 15.75 } });
-  });
-
-  it("computes the sale status from them, without storing it", async () => {
-    const { data } = await createWork(newId, {
-      ...body,
-      original: { status: "sold", price },
-      print: { size, papers: [{ paperId: cottonId, quantity: 3, price }] },
-    });
-
-    expect(data.saleStatus).toBe("available");
-    expect(works.get(newId)).not.toHaveProperty("saleStatus");
-  });
-
-  it("refuses with 422 prints on a paper that is not saved", async () => {
-    const print = { size, papers: [{ paperId: deletedPaperId, quantity: 3, price }] };
-
-    await expect(createWork(newId, { ...body, print })).rejects.toBeInstanceOf(
-      UnprocessableContentError,
-    );
-    expect(works.has(newId)).toBe(false);
-  });
-
-  it("leaves out a paper deleted since, which then sells nothing", async () => {
-    works.set(elephantId, {
-      ...storedWork(elephantId, "Слон", 2023, 5),
-      original: null,
-      print: { size, papers: [{ paperId: deletedPaperId, quantity: 3, price }] },
-    });
     const { data } = await getWork(elephantId, "admin");
 
-    expect(data.print?.papers).toEqual([]);
-    expect(data.saleStatus).toBe("sold");
+    expect(data.print?.papers[0]?.sizes[0]).toMatchObject({
+      id: smallId,
+      size: printSize,
+      sizeInches: { width: 11.81, height: 15.75 },
+    });
+    expect((await listWorks("admin", everyWork)).data.works.map(({ print }) => print)).toEqual([
+      null,
+      data.print,
+    ]);
+  });
+
+  it("computes the sale status from the original, the edition and the print, without storing it", async () => {
+    works.set(elephantId, {
+      ...storedWork(elephantId, "Слон", 2023, 5),
+      original: { status: "sold", price },
+    });
+    prints.set(elephantId, storedPrint(cottonId));
+
+    expect((await getWork(elephantId, "admin")).data.saleStatus).toBe("available");
+    expect(works.get(elephantId)).not.toHaveProperty("saleStatus");
+  });
+
+  it("shows no print on papers all deleted since, which then sells nothing", async () => {
+    works.set(elephantId, { ...storedWork(elephantId, "Слон", 2023, 5), original: null });
+    prints.set(elephantId, storedPrint(deletedPaperId));
+
+    const { data } = await getWork(elephantId, "admin");
+
+    expect(data.print).toBeNull();
+    expect(data.saleStatus).toBe("notForSale");
+  });
+
+  it("changes the tag of the work when its print changes, so a change made before is refused", async () => {
+    const etag = await readTag(elephantId);
+
+    prints.set(elephantId, storedPrint(cottonId));
+
+    await expect(replaceWork(elephantId, body, etag)).rejects.toBeInstanceOf(
+      PreconditionFailedError,
+    );
   });
 });
 
@@ -907,17 +930,13 @@ describe("the price of a work", () => {
   it("returns the price in the other currencies, computed and not stored", async () => {
     lists.set("site/currencies", { rates: { EUR: 0.8899, PLN: 3.9097 } });
     const price = { amount: 1500, currency: "USD", discountPercent: 20 } as const;
-    const print = {
-      size: { width: 30, height: 40 },
-      papers: [{ paperId: cottonId, quantity: 5, price }],
-    };
-    const { data } = await createWork(newId, { ...body, print });
+    const { data } = await createWork(newId, { ...body, original: { status: "available", price } });
 
-    expect(data.print?.papers[0]?.price?.prices).toEqual({
+    expect(data.original?.price?.prices).toEqual({
       EUR: { amount: 1400, finalAmount: 1120 },
       PLN: { amount: 6000, finalAmount: 4800 },
     });
-    expect(works.get(newId)?.print).toEqual(print);
+    expect(works.get(newId)?.original).toEqual({ status: "available", price });
   });
 
   it("changes the tag of a work when a rate changes, so a change made before is refused", async () => {
@@ -1268,6 +1287,15 @@ describe("deleteWork", () => {
 
     expect(works.has(elephantId)).toBe(false);
     expect(storage.deleteFolder).toHaveBeenCalledWith(`galleryWorks/${elephantId}`);
+  });
+
+  it("deletes the print of the work with it", async () => {
+    prints.set(elephantId, storedPrint(cottonId));
+    prints.set(tigerId, storedPrint(cottonId));
+
+    await deleteWork(elephantId, await readTag(elephantId));
+
+    expect([...prints.keys()]).toEqual([tigerId]);
   });
 
   it("returns 412 for a work changed since it was read", async () => {

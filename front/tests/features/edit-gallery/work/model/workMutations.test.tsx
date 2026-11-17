@@ -141,7 +141,6 @@ describe("useCreateWork", () => {
           format: "single",
           original: { status: "available", price: null },
           edition: null,
-          print: null,
           size: { height: 27.9, width: 21.6 },
           title: "Стрекоза",
           year: 2025,
@@ -182,7 +181,7 @@ describe("useSaveWork", () => {
     ]);
   });
 
-  it("sends an edition with its counts as numbers, and no original or prints", async () => {
+  it("sends an edition with its counts as numbers, and no original", async () => {
     const puts = handlePuts(() =>
       HttpResponse.json(apiWork("Стрекоза"), { headers: { ETag: savedEtag } }),
     );
@@ -196,10 +195,6 @@ describe("useSaveWork", () => {
         editionCopies: "30",
         editionQuantity: " 12 ",
         editionPrice: "180",
-        hasPrint: true,
-        printWidth: "21",
-        printHeight: "30",
-        printPapers: [{ paperId: "cotton", quantity: "20", price: "40", discount: "" }],
       },
     });
 
@@ -212,7 +207,6 @@ describe("useSaveWork", () => {
             quantity: 12,
             price: { amount: 180, currency: "USD", discountPercent: null },
           },
-          print: null,
         }),
       }),
     ]);
@@ -236,7 +230,7 @@ describe("useSaveWork", () => {
     ]);
   });
 
-  it("sends the original and the prints, the prices in dollars and the discounts as numbers", async () => {
+  it("sends the original, its price in dollars and the discount as numbers, and no print", async () => {
     const puts = handlePuts(() =>
       HttpResponse.json(apiWork("Стрекоза"), { headers: { ETag: savedEtag } }),
     );
@@ -249,10 +243,6 @@ describe("useSaveWork", () => {
         originalStatus: "sold",
         originalPrice: "1 500",
         originalDiscount: " 10 ",
-        hasPrint: true,
-        printWidth: "21",
-        printHeight: "29,7",
-        printPapers: [{ paperId: "cotton", quantity: "20", price: "40", discount: "" }],
       },
     });
 
@@ -263,19 +253,10 @@ describe("useSaveWork", () => {
             status: "sold",
             price: { amount: 1500, currency: "USD", discountPercent: 10 },
           },
-          print: {
-            size: { width: 21, height: 29.7 },
-            papers: [
-              {
-                paperId: "cotton",
-                quantity: 20,
-                price: { amount: 40, currency: "USD", discountPercent: null },
-              },
-            ],
-          },
         }),
       }),
     ]);
+    expect(puts[0]?.body).not.toHaveProperty("print");
   });
 
   it("keeps the saved work fresh and marks the lists it changes outdated", async () => {

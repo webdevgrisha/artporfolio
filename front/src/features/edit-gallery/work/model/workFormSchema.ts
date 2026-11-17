@@ -13,13 +13,7 @@ import {
 import { photoFieldsShape, refinePhoto } from "@/shared/lib/photoForm";
 import { photoListRowsSchema } from "@/shared/lib/photoListForm";
 import { yearSchema } from "../../model/yearField";
-import { printPaperRowSchema } from "./printPaperRow";
-import {
-  refineEdition,
-  refineMonth,
-  refineOriginalPrice,
-  refinePrint,
-} from "./workFormRefinements";
+import { refineEdition, refineMonth, refineOriginalPrice } from "./workFormRefinements";
 import { workSaleKinds } from "./workSaleKind";
 import { sideSchema } from "./workSide";
 
@@ -110,20 +104,11 @@ export const workFormSchema = z
     editionPrice: z.string(),
     /** The percent taken off the price of a copy, as typed; empty for none. */
     editionDiscount: z.string(),
-    /** Whether prints of the work on paper are sold; an edition has none. */
-    hasPrint: z.boolean(),
-    /** The width of the prints in centimetres, as typed: the same on every paper. */
-    printWidth: z.string(),
-    /** The height of the prints in centimetres, as typed. */
-    printHeight: z.string(),
-    /** The papers the prints are on, in the order the site offers them; one at least. */
-    printPapers: z.array(printPaperRowSchema),
   })
   // A work is shown by its photo, so it cannot be removed, only replaced.
   .superRefine(refinePhoto)
   .superRefine(refineMonth)
   .superRefine(refineOriginalPrice)
-  .superRefine(refineEdition)
-  .superRefine(refinePrint);
+  .superRefine(refineEdition);
 
 export type WorkFormValues = z.infer<typeof workFormSchema>;

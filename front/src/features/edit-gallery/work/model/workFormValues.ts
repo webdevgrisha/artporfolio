@@ -4,7 +4,6 @@ import { toPhotoListRows } from "@/shared/lib/photoListForm";
 
 import { toIdSet } from "../../model/idSet";
 import { toPriceText } from "./priceText";
-import { emptyPrintPaperRow, toPrintPaperRows } from "./printPaperRow";
 import type { WorkFormValues } from "./workFormSchema";
 import { toWorkSaleKind } from "./workSaleKind";
 import { parseSide } from "./workSide";
@@ -39,10 +38,6 @@ export const emptyWorkFormValues: WorkFormValues = {
   editionQuantity: "",
   editionPrice: "",
   editionDiscount: "",
-  hasPrint: false,
-  printWidth: "",
-  printHeight: "",
-  printPapers: [emptyPrintPaperRow],
 };
 
 /** The values of a work as stored on the server. */
@@ -59,7 +54,6 @@ export function toWorkFormValues({
   paletteIds,
   original,
   photo,
-  print,
   processDescription,
   processPhotos,
   published,
@@ -98,10 +92,6 @@ export function toWorkFormValues({
     editionQuantity: edition === null ? "" : String(edition.quantity),
     editionPrice: editionPrice.amount,
     editionDiscount: editionPrice.discount,
-    hasPrint: print !== null,
-    printWidth: print === null ? "" : formatSide(print.size.width),
-    printHeight: print === null ? "" : formatSide(print.size.height),
-    printPapers: toPrintPaperRows(print?.papers ?? []),
   };
 }
 

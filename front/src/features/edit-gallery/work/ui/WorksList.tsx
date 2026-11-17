@@ -63,7 +63,11 @@ export function WorksList({ className, collections, materials, sections, works }
       <ConfirmDeleteDialog
         isOpen={confirmation.pending !== undefined}
         title={`Удалить работу «${confirmation.pending?.title ?? ""}»?`}
-        description="Работа и все её фото пропадут с сайта. Это нельзя отменить."
+        description={
+          confirmation.pending?.print
+            ? "Работа, все её фото и её принт пропадут с сайта. Это нельзя отменить."
+            : "Работа и все её фото пропадут с сайта. Это нельзя отменить."
+        }
         onCancel={confirmation.cancel}
         onConfirm={confirmation.confirm}
       />

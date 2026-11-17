@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { maxCartLines, quoteBodySchema } from "#modules/cart/schema";
-import { maxPrintQuantity } from "#modules/gallery/works/schema";
+import { maxPrintQuantity } from "#modules/gallery/prints/schema";
 
 const workId = "11111111-1111-4111-8111-111111111111";
 const line = { offer: "original", quantity: 1, workId };
 const cottonId = "22222222-2222-4222-8222-222222222222";
-const printLine = { paperId: cottonId, offer: "print", quantity: 1, workId };
+const smallId = "44444444-4444-4444-8444-444444444444";
+const printLine = { paperId: cottonId, sizeId: smallId, offer: "print", quantity: 1, workId };
 
 function isValid(body: unknown): boolean {
   return quoteBodySchema.safeParse(body).success;
@@ -32,13 +33,16 @@ describe("quoteBodySchema", () => {
     );
   });
 
-  it("takes prints of a work on each paper once, and names the paper of prints alone", () => {
+  it("takes prints of a work of each size on each paper once, and names them for prints alone", () => {
     const rice = { ...printLine, paperId: "33333333-3333-4333-8333-333333333333" };
+    const large = { ...printLine, sizeId: "55555555-5555-4555-8555-555555555555" };
 
-    expect(isValid({ currency: "USD", lines: [printLine, rice] })).toBe(true);
+    expect(isValid({ currency: "USD", lines: [printLine, rice, large] })).toBe(true);
     expect(isValid({ currency: "USD", lines: [{ ...printLine, paperId: undefined }] })).toBe(false);
     expect(isValid({ currency: "USD", lines: [{ ...printLine, paperId: "paper" }] })).toBe(false);
+    expect(isValid({ currency: "USD", lines: [{ ...printLine, sizeId: undefined }] })).toBe(false);
     expect(isValid({ currency: "USD", lines: [{ ...line, paperId: cottonId }] })).toBe(false);
+    expect(isValid({ currency: "USD", lines: [{ ...line, sizeId: smallId }] })).toBe(false);
   });
 
   it("takes a whole quantity of at least one, within the limit", () => {
