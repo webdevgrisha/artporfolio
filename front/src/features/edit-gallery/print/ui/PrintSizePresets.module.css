@@ -1,0 +1,15 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+}
+
+.label {
+  color: var(--color-text-muted);
+}
+
+.preset {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

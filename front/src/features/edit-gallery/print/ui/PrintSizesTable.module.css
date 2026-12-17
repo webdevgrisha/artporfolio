@@ -1,0 +1,181 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Across the whole form, the fields as wide as their columns. */
+.table {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+/* Room for a long title of a paper and the chevron. */
+.paperColumn {
+  inline-size: 24%;
+}
+
+/* Room for «1 500 $». */
+.finalColumn {
+  inline-size: 6.5rem;
+}
+
+.actionColumn {
+  inline-size: calc(var(--control-size) + var(--space-2));
+}
+
+.table th {
+  padding: 0 var(--space-3) var(--space-2) 0;
+  font-weight: normal;
+  color: var(--color-text-muted);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  vertical-align: top;
+}
+
+/* The first line of a paper under a line, so the sizes of a paper read together. */
+.paperStart:not(:first-child) td {
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-divider);
+}
+
+/* On the line of the fields. */
+.finalCell,
+.actionCell {
+  white-space: nowrap;
+}
+
+.actionCell {
+  padding-inline-end: 0;
+}
+
+/* A field in a cell: its label is for a screen reader, the heading of its column names it to the eye. */
+.field label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/*
+ * The paper on its lines after the first: plain text until it is pointed at or focused, as it
+ * repeats the line above; it still moves the size to another paper.
+ */
+.samePaper [role="combobox"]:not(:hover, :focus-visible, [aria-invalid="true"]) {
+  color: var(--color-text-muted);
+  border-color: transparent;
+}
+
+.hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+/*
+ * A phone has no room for the columns: each line is a card of its fields with their labels, the
+ * paper across it with the button that takes the size out, the sides, the count and the price,
+ * then the discount beside what the print comes to.
+ */
+@media (width < 48rem) {
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table colgroup,
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-areas:
+      "paper paper action"
+      "width height height"
+      "quantity price price"
+      "discount final final";
+    grid-template-columns: 1fr 1fr auto;
+    gap: var(--space-4);
+    padding-block: var(--space-6);
+    border-block-start: 1px solid var(--color-divider);
+  }
+
+  .table tr:first-child {
+    padding-block-start: 0;
+    border-block-start: none;
+  }
+
+  .table td,
+  .paperStart:not(:first-child) td {
+    padding: 0;
+    border: none;
+  }
+
+  .table td:nth-child(1) {
+    grid-area: paper;
+  }
+
+  .table td:nth-child(2) {
+    grid-area: width;
+  }
+
+  .table td:nth-child(3) {
+    grid-area: height;
+  }
+
+  .table td:nth-child(4) {
+    grid-area: quantity;
+  }
+
+  .table td:nth-child(5) {
+    grid-area: price;
+  }
+
+  .table td:nth-child(6) {
+    grid-area: discount;
+  }
+
+  /* On the line of the controls, under their labels. */
+  .finalCell {
+    display: flex;
+    grid-area: final;
+    align-items: flex-end;
+  }
+
+  .actionCell {
+    display: flex;
+    grid-area: action;
+    align-items: flex-end;
+  }
+
+  .field label {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .samePaper [role="combobox"]:not(:hover, :focus-visible, [aria-invalid="true"]) {
+    color: inherit;
+    border-color: var(--color-border);
+  }
+}

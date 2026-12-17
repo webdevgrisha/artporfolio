@@ -1,0 +1,43 @@
+/* Folded under the sizes. */
+.root summary {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.root[open] summary {
+  margin-block-end: var(--space-4);
+}
+
+/* As wide as the currencies need, scrolled on its own on a narrow screen. */
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  font-size: var(--font-size-sm);
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: end;
+  white-space: nowrap;
+  border-block-end: 1px solid var(--color-divider);
+}
+
+.table th {
+  font-weight: normal;
+  color: var(--color-text-muted);
+}
+
+.table tbody th {
+  color: var(--color-text);
+  text-align: start;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}

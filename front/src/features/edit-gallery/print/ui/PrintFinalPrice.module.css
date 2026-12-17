@@ -1,0 +1,7 @@
+/* On the line of the fields beside it. */
+.final {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-size);
+  white-space: nowrap;
+}
