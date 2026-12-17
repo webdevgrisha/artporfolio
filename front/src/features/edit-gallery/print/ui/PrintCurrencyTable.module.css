@@ -37,6 +37,15 @@
   text-align: start;
 }
 
+/* The size reads from its start, as the paper; the prices line up at their end. */
+.table .text {
+  text-align: start;
+}
+
+.table tbody .samePaper {
+  color: var(--color-text-muted);
+}
+
 .muted {
   margin: 0;
   color: var(--color-text-muted);

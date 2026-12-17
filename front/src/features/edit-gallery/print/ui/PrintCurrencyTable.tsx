@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import { type CurrencyRates, currencies, currencyLabels } from "@/entities/currency";
@@ -28,7 +29,7 @@ export function PrintCurrencyTable({ papers: galleryPapers, rates }: PrintCurren
     return rate === undefined ? [] : [{ currency, rate }];
   });
   const lines = papers.flatMap(({ paperId, sizes }) =>
-    sizes.flatMap(({ discount, height, id, price, width }) => {
+    sizes.flatMap(({ discount, height, id, price, width }, sizeIndex) => {
       const typed = parseTypedPrice(price, discount);
 
       return typed === null
@@ -36,7 +37,9 @@ export function PrintCurrencyTable({ papers: galleryPapers, rates }: PrintCurren
         : [
             {
               id,
-              name: `${titles.get(paperId) ?? "Бумага не выбрана"}, ${width} × ${height}`,
+              isFirstOfPaper: sizeIndex === 0,
+              paper: titles.get(paperId) ?? "Бумага не выбрана",
+              size: `${width} × ${height}`,
               typed,
             },
           ];
@@ -53,7 +56,12 @@ export function PrintCurrencyTable({ papers: galleryPapers, rates }: PrintCurren
           <table className={styles.table}>
             <thead>
               <tr>
-                <th scope="col">Размер</th>
+                <th scope="col" className={styles.text}>
+                  Бумага
+                </th>
+                <th scope="col" className={styles.text}>
+                  Размер, см
+                </th>
                 <th scope="col">USD</th>
                 {shown.map(({ currency }) => (
                   <th key={currency} scope="col" title={currencyLabels[currency]}>
@@ -63,9 +71,13 @@ export function PrintCurrencyTable({ papers: galleryPapers, rates }: PrintCurren
               </tr>
             </thead>
             <tbody>
-              {lines.map(({ id, name, typed }) => (
+              {lines.map(({ id, isFirstOfPaper, paper, size, typed }) => (
                 <tr key={id}>
-                  <th scope="row">{name}</th>
+                  {/* The paper reads plainly on its lines after the first, as in the sizes. */}
+                  <th scope="row" className={clsx(!isFirstOfPaper && styles.samePaper)}>
+                    {paper}
+                  </th>
+                  <td className={styles.text}>{size}</td>
                   <td>
                     {formatPrice(discountedAmount(typed.amount, typed.discount), workFormCurrency)}
                   </td>
