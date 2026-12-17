@@ -4,9 +4,18 @@
   gap: var(--space-6);
 }
 
-/* Across the whole form, the fields as wide as their columns. */
+/* Scrolls the table on its own where the form is narrower than it. */
+.scroll {
+  overflow-x: auto;
+}
+
+/*
+ * Across the whole form, the fields as wide as their columns; never so narrow that a field cannot
+ * hold «29,7» or a paper its title, the table scrolls instead.
+ */
 .table {
   inline-size: 100%;
+  min-inline-size: 56rem;
   table-layout: fixed;
   border-collapse: collapse;
 }
@@ -21,13 +30,18 @@
   inline-size: 5.5rem;
 }
 
-/* Room for two buttons: copy the sizes to another paper, and take the size out. */
+/* Room for two buttons, copy the sizes to another paper and take the size out, after their line. */
 .actionColumn {
-  inline-size: calc(var(--control-size) * 2 + var(--space-2));
+  inline-size: calc(var(--control-size) * 2 + var(--space-4));
+}
+
+/* The names of the columns apart from the lines under them, as in the tables of the admin. */
+.table thead tr {
+  border-block-end: 1px solid var(--color-divider);
 }
 
 .table th {
-  padding: 0 var(--space-3) var(--space-2) 0;
+  padding: 0 var(--space-3) var(--space-3) 0;
   font-weight: normal;
   color: var(--color-text-muted);
   text-align: start;
@@ -37,12 +51,6 @@
 .table td {
   padding: var(--space-2) var(--space-3) var(--space-2) 0;
   vertical-align: top;
-}
-
-/* The first line of a paper under a line, so the sizes of a paper read together. */
-.paperStart:not(:first-child) td {
-  padding-block-start: var(--space-4);
-  border-block-start: 1px solid var(--color-divider);
 }
 
 /* The width and the height read as one size: «21 × 29,7». */
@@ -60,8 +68,19 @@
   translate: 50% -50%;
 }
 
-/* The first line of a paper starts lower, under its line. */
-.paperStart:not(:first-child) .widthCell::after {
+/*
+ * The first line of a paper starts lower, apart from the names of the columns or from the paper
+ * above under a line, so the sizes of a paper read together.
+ */
+.table .paperStart td {
+  padding-block-start: var(--space-4);
+}
+
+.paperStart:not(:first-child) td {
+  border-block-start: 1px solid var(--color-divider);
+}
+
+.paperStart .widthCell::after {
   inset-block-start: calc(var(--space-4) + var(--control-size) / 2);
 }
 
@@ -77,9 +96,18 @@
   white-space: nowrap;
 }
 
-.actionCell {
-  padding-inline-end: 0;
+/*
+ * The actions stay at the end of the table while it scrolls, apart by a line; the cells passing
+ * under them are hidden by their background. A shadow draws the line, as a border of a sticky cell
+ * stays behind in a collapsed table.
+ */
+.table .actionCell {
+  position: sticky;
+  inset-inline-end: 0;
+  padding-inline: var(--space-4) 0;
   text-align: end;
+  background: var(--color-surface);
+  box-shadow: inset 1px 0 0 var(--color-divider);
 }
 
 /* The icon sizes of the tables of the admin. */
@@ -168,9 +196,18 @@
   }
 
   .table .widthCell,
-  .table .groupStart {
+  .table .groupStart,
+  .table .actionCell,
+  .table .paperStart td {
+    position: static;
     padding: 0;
+    background: none;
     border: none;
+    box-shadow: none;
+  }
+
+  .table {
+    min-inline-size: 0;
   }
 
   .widthCell::after {
@@ -208,7 +245,7 @@
     align-items: flex-end;
   }
 
-  .actionCell {
+  .table .actionCell {
     display: flex;
     grid-area: action;
     align-items: flex-end;

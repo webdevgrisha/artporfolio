@@ -81,145 +81,148 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
 
   return (
     <div className={styles.root}>
-      <table className={styles.table}>
-        <colgroup>
-          <col className={styles.paperColumn} />
-          <col span={5} />
-          <col className={styles.finalColumn} />
-          <col className={styles.actionColumn} />
-        </colgroup>
-        <thead>
-          <tr>
-            <th scope="col">Бумага</th>
-            <th scope="colgroup" colSpan={2}>
-              Размер, см
-            </th>
-            <th scope="col" className={styles.groupStart}>
-              Осталось
-            </th>
-            <th scope="col" className={styles.groupStart}>
-              Цена, $
-            </th>
-            <th scope="col">Скидка, %</th>
-            <th scope="col">Итого</th>
-            <th scope="col">
-              <span className={styles.hidden}>Убрать</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody ref={body}>
-          {papers.map((paper, paperIndex) =>
-            paper.sizes.map((size, sizeIndex) => {
-              const name = `papers.${paperIndex}.sizes.${sizeIndex}` as const;
-              const sizes = `papers.${paperIndex}.sizes` as const;
-              const paperState = getFieldState(`papers.${paperIndex}.paperId`, formState);
-              const isFirstOfPaper = sizeIndex === 0;
+      {/* A narrow screen scrolls the table, its actions kept in view at its end. */}
+      <div className={styles.scroll}>
+        <table className={styles.table}>
+          <colgroup>
+            <col className={styles.paperColumn} />
+            <col span={5} />
+            <col className={styles.finalColumn} />
+            <col className={styles.actionColumn} />
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Бумага</th>
+              <th scope="colgroup" colSpan={2}>
+                Размер, см
+              </th>
+              <th scope="col" className={styles.groupStart}>
+                Осталось
+              </th>
+              <th scope="col" className={styles.groupStart}>
+                Цена, $
+              </th>
+              <th scope="col">Скидка, %</th>
+              <th scope="col">Итого</th>
+              <th scope="col" className={styles.actionCell}>
+                <span className={styles.hidden}>Действия</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody ref={body}>
+            {papers.map((paper, paperIndex) =>
+              paper.sizes.map((size, sizeIndex) => {
+                const name = `papers.${paperIndex}.sizes.${sizeIndex}` as const;
+                const sizes = `papers.${paperIndex}.sizes` as const;
+                const paperState = getFieldState(`papers.${paperIndex}.paperId`, formState);
+                const isFirstOfPaper = sizeIndex === 0;
 
-              return (
-                <tr
-                  key={size.id}
-                  data-size-id={size.id}
-                  data-paper-start={isFirstOfPaper || undefined}
-                  className={clsx(isFirstOfPaper && styles.paperStart)}
-                >
-                  <td>
-                    <Select
-                      className={clsx(styles.field, !isFirstOfPaper && styles.samePaper)}
-                      label="Бумага"
-                      placeholder="Выберите"
-                      options={options}
-                      disabled={isSaving}
-                      // A paper not chosen is named once, on its first line.
-                      error={isFirstOfPaper ? paperState.error?.message : undefined}
-                      isModified={paperState.isDirty}
-                      value={paper.paperId}
-                      onChange={(paperId) => {
-                        change(withSizeMoved(papers, paperIndex, sizeIndex, paperId));
-                        focusPaperOf(size.id);
-                      }}
-                    />
-                  </td>
-                  <td className={styles.widthCell}>
-                    <PrintCellInput
-                      label="Ширина, см"
-                      name={`${name}.width`}
-                      inputMode="decimal"
-                      placeholder="21"
-                      disabled={isSaving}
-                      deps={[sizes]}
-                    />
-                  </td>
-                  <td>
-                    <PrintCellInput
-                      label="Высота, см"
-                      name={`${name}.height`}
-                      inputMode="decimal"
-                      placeholder="29,7"
-                      disabled={isSaving}
-                      deps={[sizes]}
-                    />
-                  </td>
-                  <td className={styles.groupStart}>
-                    <PrintCellInput
-                      label="Осталось"
-                      name={`${name}.quantity`}
-                      inputMode="numeric"
-                      placeholder="20"
-                      disabled={isSaving}
-                    />
-                  </td>
-                  <td className={styles.groupStart}>
-                    <PrintCellInput
-                      label="Цена, $"
-                      name={`${name}.price`}
-                      inputMode="numeric"
-                      placeholder="60"
-                      disabled={isSaving}
-                      deps={[`${name}.discount`]}
-                    />
-                  </td>
-                  <td>
-                    <PrintCellInput
-                      label="Скидка, %"
-                      name={`${name}.discount`}
-                      inputMode="numeric"
-                      placeholder="—"
-                      disabled={isSaving}
-                    />
-                  </td>
-                  <td className={styles.finalCell}>
-                    <PrintFinalPrice paperIndex={paperIndex} sizeIndex={sizeIndex} />
-                  </td>
-                  <td className={styles.actionCell}>
-                    {isFirstOfPaper && (
+                return (
+                  <tr
+                    key={size.id}
+                    data-size-id={size.id}
+                    data-paper-start={isFirstOfPaper || undefined}
+                    className={clsx(isFirstOfPaper && styles.paperStart)}
+                  >
+                    <td>
+                      <Select
+                        className={clsx(styles.field, !isFirstOfPaper && styles.samePaper)}
+                        label="Бумага"
+                        placeholder="Выберите"
+                        options={options}
+                        disabled={isSaving}
+                        // A paper not chosen is named once, on its first line.
+                        error={isFirstOfPaper ? paperState.error?.message : undefined}
+                        isModified={paperState.isDirty}
+                        value={paper.paperId}
+                        onChange={(paperId) => {
+                          change(withSizeMoved(papers, paperIndex, sizeIndex, paperId));
+                          focusPaperOf(size.id);
+                        }}
+                      />
+                    </td>
+                    <td className={styles.widthCell}>
+                      <PrintCellInput
+                        label="Ширина, см"
+                        name={`${name}.width`}
+                        inputMode="decimal"
+                        placeholder="21"
+                        disabled={isSaving}
+                        deps={[sizes]}
+                      />
+                    </td>
+                    <td>
+                      <PrintCellInput
+                        label="Высота, см"
+                        name={`${name}.height`}
+                        inputMode="decimal"
+                        placeholder="29,7"
+                        disabled={isSaving}
+                        deps={[sizes]}
+                      />
+                    </td>
+                    <td className={styles.groupStart}>
+                      <PrintCellInput
+                        label="Осталось"
+                        name={`${name}.quantity`}
+                        inputMode="numeric"
+                        placeholder="20"
+                        disabled={isSaving}
+                      />
+                    </td>
+                    <td className={styles.groupStart}>
+                      <PrintCellInput
+                        label="Цена, $"
+                        name={`${name}.price`}
+                        inputMode="numeric"
+                        placeholder="60"
+                        disabled={isSaving}
+                        deps={[`${name}.discount`]}
+                      />
+                    </td>
+                    <td>
+                      <PrintCellInput
+                        label="Скидка, %"
+                        name={`${name}.discount`}
+                        inputMode="numeric"
+                        placeholder="—"
+                        disabled={isSaving}
+                      />
+                    </td>
+                    <td className={styles.finalCell}>
+                      <PrintFinalPrice paperIndex={paperIndex} sizeIndex={sizeIndex} />
+                    </td>
+                    <td className={styles.actionCell}>
+                      {isFirstOfPaper && (
+                        <IconAction
+                          label="Скопировать размеры на другую бумагу"
+                          disabled={isSaving || !canAddPaper}
+                          onClick={() => {
+                            change(withPaperCopied(papers, paperIndex));
+                            focusLastPaper();
+                          }}
+                        >
+                          <CopyIcon className={styles.actionIcon} />
+                        </IconAction>
+                      )}
                       <IconAction
-                        label="Скопировать размеры на другую бумагу"
-                        disabled={isSaving || !canAddPaper}
+                        label={`Убрать размер ${size.width || "…"} × ${size.height || "…"}`}
+                        disabled={isSaving || lineCount === 1}
                         onClick={() => {
-                          change(withPaperCopied(papers, paperIndex));
-                          focusLastPaper();
+                          change(withoutSize(papers, paperIndex, sizeIndex));
+                          focusAfterUpdate(() => addButton.current?.focus());
                         }}
                       >
-                        <CopyIcon className={styles.actionIcon} />
+                        <TrashIcon className={styles.actionIcon} />
                       </IconAction>
-                    )}
-                    <IconAction
-                      label={`Убрать размер ${size.width || "…"} × ${size.height || "…"}`}
-                      disabled={isSaving || lineCount === 1}
-                      onClick={() => {
-                        change(withoutSize(papers, paperIndex, sizeIndex));
-                        focusAfterUpdate(() => addButton.current?.focus());
-                      }}
-                    >
-                      <TrashIcon className={styles.actionIcon} />
-                    </IconAction>
-                  </td>
-                </tr>
-              );
-            }),
-          )}
-        </tbody>
-      </table>
+                    </td>
+                  </tr>
+                );
+              }),
+            )}
+          </tbody>
+        </table>
+      </div>
       <div className={styles.actions}>
         <Button ref={addButton} disabled={isSaving || isLastPaperFull} onClick={() => add()}>
           Добавить размер
