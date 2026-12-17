@@ -3,6 +3,7 @@ import { useFormContext, useWatch } from "react-hook-form";
 
 import { type CurrencyRates, currencies, currencyLabels } from "@/entities/currency";
 import type { GalleryPaper } from "@/entities/gallery";
+import { ChevronRightIcon } from "@/shared/ui/icon";
 
 import { formatPrice } from "../../work/model/formatPrice";
 import { discountedAmount, discountedPriceIn } from "../../work/model/workPriceAmount";
@@ -17,7 +18,8 @@ interface PrintCurrencyTableProps {
 
 /**
  * What every size of the print costs in each currency with a rate, as the site will show it, once
- * for the whole form and folded, instead of under each price.
+ * for the whole form and folded, instead of under each price: in a frame as the fields of the admin,
+ * opened by its heading as tall as a field, its chevron turning as a select's.
  */
 export function PrintCurrencyTable({ papers: galleryPapers, rates }: PrintCurrencyTableProps) {
   const { control } = useFormContext<PrintFormValues>();
@@ -48,11 +50,15 @@ export function PrintCurrencyTable({ papers: galleryPapers, rates }: PrintCurren
 
   return (
     <details className={styles.root}>
-      <summary>Цены в валютах</summary>
+      <summary className={styles.summary}>
+        <span>Цены в валютах</span>
+        <span className={styles.summaryHint}>со скидкой, как на сайте</span>
+        <ChevronRightIcon className={styles.chevron} />
+      </summary>
       {lines.length === 0 || shown.length === 0 ? (
-        <p className={styles.muted}>Появятся, когда у размеров будет цена</p>
+        <p className={clsx(styles.body, styles.muted)}>Появятся, когда у размеров будет цена</p>
       ) : (
-        <div className={styles.scroll}>
+        <div className={clsx(styles.body, styles.scroll)}>
           <table className={styles.table}>
             <thead>
               <tr>
