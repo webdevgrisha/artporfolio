@@ -15,7 +15,7 @@ import type { PrintPaperRow } from "../model/printRows";
 import {
   sizeOf,
   withoutSize,
-  withPaperCopied,
+  withSizeDuplicated,
   withSizeMoved,
   withSizeOnPaper,
 } from "../model/printSizeMoves";
@@ -35,8 +35,8 @@ interface PrintSizesTableProps {
  * reads. Choosing another paper on a line moves the size to it: the form keeps the sizes of a paper
  * together, as the server stores them, and the paper reads plainly on its lines after the first.
  * A size is added with its paper to choose, so it never lands on a paper not meant; sizes added
- * before a paper is chosen keep together and take the paper chosen for any of them. The first line
- * of a paper copies its sizes to a new paper.
+ * before a paper is chosen keep together and take the paper chosen for any of them. A line is
+ * duplicated the same way, its copy on no paper yet, to sell the size on another paper.
  * The columns read in three groups: what is sold, how many are left, and what it costs.
  * On a phone each line is a card of its fields with their labels.
  */
@@ -49,8 +49,6 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
   const focusAfterUpdate = useFocusAfterUpdate();
   const options = toTitleOptions(galleryPapers);
   const lineCount = papers.reduce((count, paper) => count + paper.sizes.length, 0);
-  // A paper not chosen yet is one of the papers too, so all of them may be taken.
-  const canAddPaper = papers.length < Math.min(maxPrintPapers, galleryPapers.length);
   const unchosen = papers.find(({ paperId }) => paperId === "");
   // A new size joins the sizes with no paper yet, or starts them. They may go to a paper the print
   // is on already, so they need no paper left free, only room for one more on the form.
@@ -66,17 +64,6 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
     focusAfterUpdate(() =>
       body.current
         ?.querySelector<HTMLElement>(`[data-size-id="${sizeId}"] [role="combobox"]`)
-        ?.focus(),
-    );
-
-  // A paper of sizes copied, its paper to choose, is focused at once.
-  const focusLastPaper = () =>
-    focusAfterUpdate(() =>
-      [
-        ...(body.current?.querySelectorAll<HTMLElement>('[data-paper-start] [role="combobox"]') ??
-          []),
-      ]
-        .at(-1)
         ?.focus(),
     );
 
@@ -204,18 +191,18 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                       <PrintFinalPrice paperIndex={paperIndex} sizeIndex={sizeIndex} />
                     </td>
                     <td className={styles.actionCell}>
-                      {isFirstOfPaper && (
-                        <IconAction
-                          label="Скопировать размеры на другую бумагу"
-                          disabled={isSaving || !canAddPaper}
-                          onClick={() => {
-                            change(withPaperCopied(papers, paperIndex));
-                            focusLastPaper();
-                          }}
-                        >
-                          <CopyIcon className={styles.actionIcon} />
-                        </IconAction>
-                      )}
+                      <IconAction
+                        label={`Дублировать размер ${size.width || "…"} × ${size.height || "…"}`}
+                        disabled={isSaving || !canAddSize}
+                        onClick={() => {
+                          const duplicated = withSizeDuplicated(papers, paperIndex, sizeIndex);
+
+                          change(duplicated.papers);
+                          if (duplicated.sizeId !== null) focusPaperOf(duplicated.sizeId);
+                        }}
+                      >
+                        <CopyIcon className={styles.actionIcon} />
+                      </IconAction>
                       <IconAction
                         label={`Убрать размер ${size.width || "…"} × ${size.height || "…"}`}
                         disabled={isSaving || lineCount === 1}

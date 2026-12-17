@@ -72,19 +72,20 @@ export function sizeOf(width: string, height: string): PrintSizeRow {
 }
 
 /**
- * The papers of a print with the sizes of one copied to a new paper, not chosen yet: the sides and
- * the price of each, as a print on another paper is usually made in the same sizes; how many are
- * left is typed anew, as that paper has its own stock.
+ * The papers of a print with a copy of a size on no paper yet, under an id of its own: its sides,
+ * price and discount, to sell it on another paper or at another price; how many are left is typed
+ * anew, as each paper has its own stock. It joins the sizes with no paper yet, if any.
  */
-export function withPaperCopied(
+export function withSizeDuplicated(
   papers: readonly PrintPaperRow[],
   paperIndex: number,
-): PrintPaperRow[] {
-  const from = papers[paperIndex];
+  sizeIndex: number,
+): { papers: PrintPaperRow[]; sizeId: string | null } {
+  const size = papers[paperIndex]?.sizes[sizeIndex];
 
-  if (from === undefined) return [...papers];
+  if (size === undefined) return { papers: [...papers], sizeId: null };
 
-  const sizes = from.sizes.map((size) => ({ ...size, id: crypto.randomUUID(), quantity: "" }));
+  const copy = { ...size, id: crypto.randomUUID(), quantity: "" };
 
-  return [...papers, { paperId: "", sizes }];
+  return { papers: withSizeOnPaper(papers, "", copy), sizeId: copy.id };
 }

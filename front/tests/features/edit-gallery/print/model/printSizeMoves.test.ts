@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { PrintPaperRow, PrintSizeRow } from "@/features/edit-gallery/print/model/printRows";
 import {
   withoutSize,
-  withPaperCopied,
+  withSizeDuplicated,
   withSizeMoved,
   withSizeOnPaper,
 } from "@/features/edit-gallery/print/model/printSizeMoves";
@@ -85,18 +85,30 @@ describe("withSizeMoved on a paper not chosen yet", () => {
   });
 });
 
-describe("withPaperCopied", () => {
-  it("copies the sides and prices to a paper to choose, under new ids, without the stock", () => {
-    const copied = withPaperCopied(papers, 0).at(-1);
+describe("withSizeDuplicated", () => {
+  it("copies a size to no paper yet, under a new id, its sides and price kept, its stock not", () => {
+    const { papers: next, sizeId } = withSizeDuplicated(papers, 0, 1);
+    const copy = next.at(-1);
 
-    expect(copied?.paperId).toBe("");
+    expect(copy?.paperId).toBe("");
     expect(
-      copied?.sizes.map(({ width, height, price, quantity }) => [width, height, price, quantity]),
-    ).toEqual([
-      ["21", "29,7", "40", ""],
-      ["29,7", "42", "40", ""],
-    ]);
-    expect(copied?.sizes.map(({ id }) => id)).not.toContain("a4");
+      copy?.sizes.map(({ height, id, price, quantity, width }) => [
+        id,
+        width,
+        height,
+        price,
+        quantity,
+      ]),
+    ).toEqual([[sizeId, "29,7", "42", "40", ""]]);
+    expect(sizeId).not.toBe("a3");
+  });
+
+  it("joins the sizes with no paper yet", () => {
+    const once = withSizeDuplicated(papers, 0, 0).papers;
+    const twice = withSizeDuplicated(once, 0, 1).papers;
+
+    expect(twice.filter(({ paperId }) => paperId === "")).toHaveLength(1);
+    expect(twice.at(-1)?.sizes).toHaveLength(2);
   });
 });
 
