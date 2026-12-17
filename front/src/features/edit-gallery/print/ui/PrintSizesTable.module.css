@@ -32,7 +32,7 @@
 
 /* Room for two buttons, copy the sizes to another paper and take the size out, after their line. */
 .actionColumn {
-  inline-size: calc(var(--control-size) * 2 + var(--space-4));
+  inline-size: calc(var(--min-tap-target-size) * 2 + var(--space-4));
 }
 
 /* The names of the columns apart from the lines under them, as in the tables of the admin. */
@@ -108,6 +108,10 @@
   text-align: end;
   background: var(--color-surface);
   box-shadow: inset 1px 0 0 var(--color-divider);
+}
+
+.soldOut input {
+  color: var(--color-danger);
 }
 
 /* The icon sizes of the tables of the admin. */

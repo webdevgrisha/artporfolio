@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import {
   type FieldPath,
   type FieldPathByValue,
@@ -11,6 +12,8 @@ import type { PrintFormValues } from "../model/printFormSchema";
 import styles from "./PrintSizesTable.module.css";
 
 interface PrintCellInputProps {
+  /** A look of its own, such as the 0 of a size sold out. */
+  className?: string;
   disabled: boolean;
   inputMode: "decimal" | "numeric";
   /** Read by a screen reader; the heading of its column shows it to the eye, a phone above it. */
@@ -23,6 +26,7 @@ interface PrintCellInputProps {
 
 /** A field of a size on a line of the table of sizes; its error shows under it, as any field's. */
 export function PrintCellInput({
+  className,
   deps,
   disabled,
   inputMode,
@@ -36,7 +40,7 @@ export function PrintCellInput({
 
   return (
     <Input
-      className={styles.field}
+      className={clsx(styles.field, className)}
       label={label}
       inputMode={inputMode}
       autoComplete="off"

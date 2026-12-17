@@ -163,6 +163,8 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                     </td>
                     <td className={styles.groupStart}>
                       <PrintCellInput
+                        // A size none are left of shows its 0 in red, as the table of prints.
+                        className={clsx(size.quantity.trim() === "0" && styles.soldOut)}
                         label="Осталось"
                         name={`${name}.quantity`}
                         inputMode="numeric"
