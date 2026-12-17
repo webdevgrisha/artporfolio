@@ -200,7 +200,7 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                           focusLastPaper();
                         }}
                       >
-                        <CopyIcon />
+                        <CopyIcon className={styles.actionIcon} />
                       </IconAction>
                     )}
                     <IconAction
@@ -211,7 +211,7 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                         focusAfterUpdate(() => addButton.current?.focus());
                       }}
                     >
-                      <TrashIcon />
+                      <TrashIcon className={styles.actionIcon} />
                     </IconAction>
                   </td>
                 </tr>

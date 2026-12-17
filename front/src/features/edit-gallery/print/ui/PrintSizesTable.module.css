@@ -82,6 +82,12 @@
   text-align: end;
 }
 
+/* The icon sizes of the tables of the admin. */
+.actionIcon {
+  inline-size: auto;
+  block-size: 1.625rem;
+}
+
 .addPaper {
   margin-inline-start: auto;
 }
