@@ -11,9 +11,8 @@ import { Select } from "@/shared/ui/select";
 
 import { toTitleOptions } from "../../work/model/workReferences";
 import type { PrintFormValues } from "../model/printFormSchema";
-import { emptyPrintPaperRow, type PrintPaperRow } from "../model/printRows";
+import type { PrintPaperRow } from "../model/printRows";
 import {
-  hasSize,
   sizeOf,
   withoutSize,
   withPaperCopied,
@@ -35,7 +34,9 @@ interface PrintSizesTableProps {
  * Every size the print is sold in on a line of one table, its paper first, as the table of prints
  * reads. Choosing another paper on a line moves the size to it: the form keeps the sizes of a paper
  * together, as the server stores them, and the paper reads plainly on its lines after the first.
- * The first line of a paper copies its sizes to a new paper; a paper of its own is added below.
+ * A size is added with its paper to choose, so it never lands on a paper not meant; sizes added
+ * before a paper is chosen keep together and take the paper chosen for any of them. The first line
+ * of a paper copies its sizes to a new paper.
  * The columns read in three groups: what is sold, how many are left, and what it costs.
  * On a phone each line is a card of its fields with their labels.
  */
@@ -48,10 +49,14 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
   const focusAfterUpdate = useFocusAfterUpdate();
   const options = toTitleOptions(galleryPapers);
   const lineCount = papers.reduce((count, paper) => count + paper.sizes.length, 0);
-  const lastPaper = papers.at(-1);
-  const isLastPaperFull = (lastPaper?.sizes.length ?? 0) >= maxPrintSizes;
   // A paper not chosen yet is one of the papers too, so all of them may be taken.
   const canAddPaper = papers.length < Math.min(maxPrintPapers, galleryPapers.length);
+  const unchosen = papers.find(({ paperId }) => paperId === "");
+  // A new size joins the sizes with no paper yet, or starts them. They may go to a paper the print
+  // is on already, so they need no paper left free, only room for one more on the form.
+  const canAddSize = unchosen
+    ? unchosen.sizes.length < maxPrintSizes
+    : papers.length < maxPrintPapers;
 
   const change = (next: PrintPaperRow[]) =>
     setValue("papers", next, { shouldDirty: true, shouldValidate: formState.isSubmitted });
@@ -64,7 +69,7 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
         ?.focus(),
     );
 
-  // A new paper, its paper to choose, is focused at once.
+  // A paper of sizes copied, its paper to choose, is focused at once.
   const focusLastPaper = () =>
     focusAfterUpdate(() =>
       [
@@ -75,9 +80,13 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
         ?.focus(),
     );
 
-  // A new line is on the paper of the last line, as a paper is usually sold in a few sizes.
-  const add = (width = "", height = "") =>
-    change(withSizeOnPaper(papers, lastPaper?.paperId ?? "", sizeOf(width, height)));
+  // A new line has no paper yet; its paper is focused to be chosen.
+  const add = (width = "", height = "") => {
+    const size = sizeOf(width, height);
+
+    change(withSizeOnPaper(papers, "", size));
+    focusPaperOf(size.id);
+  };
 
   return (
     <div className={styles.root}>
@@ -226,27 +235,14 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
         </table>
       </div>
       <div className={styles.actions}>
-        <Button ref={addButton} disabled={isSaving || isLastPaperFull} onClick={() => add()}>
+        <Button ref={addButton} disabled={isSaving || !canAddSize} onClick={() => add()}>
           Добавить размер
         </Button>
         <PrintSizePresets
           label="или сразу:"
-          disabled={isSaving || isLastPaperFull}
-          // A size the last paper has already is not offered again.
-          isTaken={(width, height) => hasSize(lastPaper?.sizes ?? [], width, height)}
+          disabled={isSaving || !canAddSize}
           onPick={(width, height) => add(width, height)}
         />
-        <Button
-          className={styles.addPaper}
-          variant="text"
-          disabled={isSaving || !canAddPaper}
-          onClick={() => {
-            change([...papers, emptyPrintPaperRow()]);
-            focusLastPaper();
-          }}
-        >
-          + Бумага
-        </Button>
       </div>
     </div>
   );

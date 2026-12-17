@@ -1,4 +1,3 @@
-import { parseSide, sideSchema } from "../../work/model/workSide";
 import { emptyPrintSizeRow, type PrintPaperRow, type PrintSizeRow } from "./printRows";
 
 /**
@@ -88,15 +87,4 @@ export function withPaperCopied(
   const sizes = from.sizes.map((size) => ({ ...size, id: crypto.randomUUID(), quantity: "" }));
 
   return [...papers, { paperId: "", sizes }];
-}
-
-/** Whether a paper is sold in a size of these sides already, however they are typed. */
-export function hasSize(sizes: readonly PrintSizeRow[], width: string, height: string): boolean {
-  return sizes.some(
-    (size) =>
-      sideSchema.safeParse(size.width).success &&
-      sideSchema.safeParse(size.height).success &&
-      parseSide(size.width) === parseSide(width) &&
-      parseSide(size.height) === parseSide(height),
-  );
 }

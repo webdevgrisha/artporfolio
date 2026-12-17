@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import type { PrintPaperRow, PrintSizeRow } from "@/features/edit-gallery/print/model/printRows";
 import {
-  hasSize,
   withoutSize,
   withPaperCopied,
   withSizeMoved,
@@ -98,13 +97,6 @@ describe("withPaperCopied", () => {
       ["29,7", "42", "40", ""],
     ]);
     expect(copied?.sizes.map(({ id }) => id)).not.toContain("a4");
-  });
-});
-
-describe("hasSize", () => {
-  it("finds a size however its sides are typed", () => {
-    expect(hasSize(papers[0]?.sizes ?? [], "29.7", "42.0")).toBe(true);
-    expect(hasSize(papers[0]?.sizes ?? [], "42", "29,7")).toBe(false);
   });
 });
 

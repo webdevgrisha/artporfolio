@@ -120,10 +120,6 @@
   block-size: 1.625rem;
 }
 
-.addPaper {
-  margin-inline-start: auto;
-}
-
 /* A field in a cell: its label is for a screen reader, the heading of its column names it to the eye. */
 .field label {
   position: absolute;
