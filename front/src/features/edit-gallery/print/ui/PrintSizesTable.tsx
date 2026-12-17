@@ -2,17 +2,24 @@ import clsx from "clsx";
 import React from "react";
 import { useFormContext, useFormState, useWatch } from "react-hook-form";
 
-import { type GalleryPaper, maxPrintSizes } from "@/entities/gallery";
+import { type GalleryPaper, maxPrintPapers, maxPrintSizes } from "@/entities/gallery";
 import { useFocusAfterUpdate } from "@/shared/lib/useFocusAfterUpdate";
 import { Button } from "@/shared/ui/button";
-import { TrashIcon } from "@/shared/ui/icon";
+import { CopyIcon, TrashIcon } from "@/shared/ui/icon";
 import { IconAction } from "@/shared/ui/icon-button";
 import { Select } from "@/shared/ui/select";
 
 import { toTitleOptions } from "../../work/model/workReferences";
 import type { PrintFormValues } from "../model/printFormSchema";
-import type { PrintPaperRow } from "../model/printRows";
-import { sizeOf, withoutSize, withSizeMoved, withSizeOnPaper } from "../model/printSizeMoves";
+import { emptyPrintPaperRow, type PrintPaperRow } from "../model/printRows";
+import {
+  hasSize,
+  sizeOf,
+  withoutSize,
+  withPaperCopied,
+  withSizeMoved,
+  withSizeOnPaper,
+} from "../model/printSizeMoves";
 import { PrintCellInput } from "./PrintCellInput";
 import { PrintFinalPrice } from "./PrintFinalPrice";
 import { PrintSizePresets } from "./PrintSizePresets";
@@ -28,6 +35,8 @@ interface PrintSizesTableProps {
  * Every size the print is sold in on a line of one table, its paper first, as the table of prints
  * reads. Choosing another paper on a line moves the size to it: the form keeps the sizes of a paper
  * together, as the server stores them, and the paper reads plainly on its lines after the first.
+ * The first line of a paper copies its sizes to a new paper; a paper of its own is added below.
+ * The columns read in three groups: what is sold, how many are left, and what it costs.
  * On a phone each line is a card of its fields with their labels.
  */
 export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesTableProps) {
@@ -41,6 +50,8 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
   const lineCount = papers.reduce((count, paper) => count + paper.sizes.length, 0);
   const lastPaper = papers.at(-1);
   const isLastPaperFull = (lastPaper?.sizes.length ?? 0) >= maxPrintSizes;
+  // A paper not chosen yet is one of the papers too, so all of them may be taken.
+  const canAddPaper = papers.length < Math.min(maxPrintPapers, galleryPapers.length);
 
   const change = (next: PrintPaperRow[]) =>
     setValue("papers", next, { shouldDirty: true, shouldValidate: formState.isSubmitted });
@@ -50,6 +61,17 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
     focusAfterUpdate(() =>
       body.current
         ?.querySelector<HTMLElement>(`[data-size-id="${sizeId}"] [role="combobox"]`)
+        ?.focus(),
+    );
+
+  // A new paper, its paper to choose, is focused at once.
+  const focusLastPaper = () =>
+    focusAfterUpdate(() =>
+      [
+        ...(body.current?.querySelectorAll<HTMLElement>('[data-paper-start] [role="combobox"]') ??
+          []),
+      ]
+        .at(-1)
         ?.focus(),
     );
 
@@ -69,10 +91,15 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
         <thead>
           <tr>
             <th scope="col">Бумага</th>
-            <th scope="col">Ширина, см</th>
-            <th scope="col">Высота, см</th>
-            <th scope="col">Осталось</th>
-            <th scope="col">Цена, $</th>
+            <th scope="colgroup" colSpan={2}>
+              Размер, см
+            </th>
+            <th scope="col" className={styles.groupStart}>
+              Осталось
+            </th>
+            <th scope="col" className={styles.groupStart}>
+              Цена, $
+            </th>
             <th scope="col">Скидка, %</th>
             <th scope="col">Итого</th>
             <th scope="col">
@@ -92,6 +119,7 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                 <tr
                   key={size.id}
                   data-size-id={size.id}
+                  data-paper-start={isFirstOfPaper || undefined}
                   className={clsx(isFirstOfPaper && styles.paperStart)}
                 >
                   <td>
@@ -111,7 +139,7 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                       }}
                     />
                   </td>
-                  <td>
+                  <td className={styles.widthCell}>
                     <PrintCellInput
                       label="Ширина, см"
                       name={`${name}.width`}
@@ -131,7 +159,7 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                       deps={[sizes]}
                     />
                   </td>
-                  <td>
+                  <td className={styles.groupStart}>
                     <PrintCellInput
                       label="Осталось"
                       name={`${name}.quantity`}
@@ -140,7 +168,7 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                       disabled={isSaving}
                     />
                   </td>
-                  <td>
+                  <td className={styles.groupStart}>
                     <PrintCellInput
                       label="Цена, $"
                       name={`${name}.price`}
@@ -163,6 +191,18 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                     <PrintFinalPrice paperIndex={paperIndex} sizeIndex={sizeIndex} />
                   </td>
                   <td className={styles.actionCell}>
+                    {isFirstOfPaper && (
+                      <IconAction
+                        label="Скопировать размеры на другую бумагу"
+                        disabled={isSaving || !canAddPaper}
+                        onClick={() => {
+                          change(withPaperCopied(papers, paperIndex));
+                          focusLastPaper();
+                        }}
+                      >
+                        <CopyIcon />
+                      </IconAction>
+                    )}
                     <IconAction
                       label={`Убрать размер ${size.width || "…"} × ${size.height || "…"}`}
                       disabled={isSaving || lineCount === 1}
@@ -187,8 +227,21 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
         <PrintSizePresets
           label="или сразу:"
           disabled={isSaving || isLastPaperFull}
+          // A size the last paper has already is not offered again.
+          isTaken={(width, height) => hasSize(lastPaper?.sizes ?? [], width, height)}
           onPick={(width, height) => add(width, height)}
         />
+        <Button
+          className={styles.addPaper}
+          variant="text"
+          disabled={isSaving || !canAddPaper}
+          onClick={() => {
+            change([...papers, emptyPrintPaperRow()]);
+            focusLastPaper();
+          }}
+        >
+          + Бумага
+        </Button>
       </div>
     </div>
   );

@@ -1,7 +1,17 @@
-/* On the line of the fields beside it. */
+/* Its first line on the line of the fields beside it. */
+.root {
+  display: flex;
+  flex-direction: column;
+}
+
 .final {
   display: flex;
   align-items: center;
   min-block-size: var(--control-size);
   white-space: nowrap;
+}
+
+.soldOut {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
 }

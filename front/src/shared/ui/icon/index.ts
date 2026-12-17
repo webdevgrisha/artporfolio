@@ -5,6 +5,7 @@ export { AttachmentIcon } from "./AttachmentIcon";
 export { CheckIcon } from "./CheckIcon";
 export { ChevronRightIcon } from "./ChevronRightIcon";
 export { CloseIcon } from "./CloseIcon";
+export { CopyIcon } from "./CopyIcon";
 export { DragHandleIcon } from "./DragHandleIcon";
 export { EditIcon } from "./EditIcon";
 export { ErrorIcon } from "./ErrorIcon";

@@ -18,11 +18,12 @@
 
 /* Room for «1 500 $». */
 .finalColumn {
-  inline-size: 6.5rem;
+  inline-size: 5.5rem;
 }
 
+/* Room for two buttons: copy the sizes to another paper, and take the size out. */
 .actionColumn {
-  inline-size: calc(var(--control-size) + var(--space-2));
+  inline-size: calc(var(--control-size) * 2 + var(--space-2));
 }
 
 .table th {
@@ -44,6 +45,32 @@
   border-block-start: 1px solid var(--color-divider);
 }
 
+/* The width and the height read as one size: «21 × 29,7». */
+.table .widthCell {
+  position: relative;
+  padding-inline-end: var(--space-6);
+}
+
+.widthCell::after {
+  position: absolute;
+  inset-block-start: calc(var(--space-2) + var(--control-size) / 2);
+  inset-inline-end: calc(var(--space-6) / 2);
+  color: var(--color-text-muted);
+  content: "×";
+  translate: 50% -50%;
+}
+
+/* The first line of a paper starts lower, under its line. */
+.paperStart:not(:first-child) .widthCell::after {
+  inset-block-start: calc(var(--space-4) + var(--control-size) / 2);
+}
+
+/* What is sold, how many are left, and what it costs, apart by a light line. */
+.table .groupStart {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--color-divider);
+}
+
 /* On the line of the fields. */
 .finalCell,
 .actionCell {
@@ -52,6 +79,11 @@
 
 .actionCell {
   padding-inline-end: 0;
+  text-align: end;
+}
+
+.addPaper {
+  margin-inline-start: auto;
 }
 
 /* A field in a cell: its label is for a screen reader, the heading of its column names it to the eye. */
@@ -127,6 +159,16 @@
   .paperStart:not(:first-child) td {
     padding: 0;
     border: none;
+  }
+
+  .table .widthCell,
+  .table .groupStart {
+    padding: 0;
+    border: none;
+  }
+
+  .widthCell::after {
+    content: none;
   }
 
   .table td:nth-child(1) {

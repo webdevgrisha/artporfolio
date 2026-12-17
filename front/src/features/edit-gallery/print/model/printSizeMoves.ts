@@ -1,3 +1,4 @@
+import { parseSide, sideSchema } from "../../work/model/workSide";
 import { emptyPrintSizeRow, type PrintPaperRow, type PrintSizeRow } from "./printRows";
 
 /**
@@ -35,7 +36,8 @@ export function withoutSize(
 
 /**
  * The papers of a print with a size moved to another paper. The only size of its paper changes the
- * paper in place, so the line keeps its place; otherwise it joins the sizes of that paper.
+ * paper in place, so the line keeps its place; otherwise it joins the sizes of that paper. A paper
+ * not chosen yet, such as one with sizes copied, is chosen for all its sizes at once.
  */
 export function withSizeMoved(
   papers: readonly PrintPaperRow[],
@@ -47,6 +49,14 @@ export function withSizeMoved(
   const size = from?.sizes[sizeIndex];
 
   if (from === undefined || size === undefined || from.paperId === paperId) return [...papers];
+
+  if (from.paperId === "") {
+    const others = papers.filter((_, index) => index !== paperIndex);
+
+    return others.some((paper) => paper.paperId === paperId)
+      ? from.sizes.reduce((next, moved) => withSizeOnPaper(next, paperId, moved), others)
+      : papers.map((paper, index) => (index === paperIndex ? { ...paper, paperId } : paper));
+  }
 
   const isTaken = papers.some((paper) => paper.paperId === paperId);
 
@@ -60,4 +70,33 @@ export function withSizeMoved(
 /** A new size of these sides, nothing else typed yet. */
 export function sizeOf(width: string, height: string): PrintSizeRow {
   return { ...emptyPrintSizeRow(), width, height };
+}
+
+/**
+ * The papers of a print with the sizes of one copied to a new paper, not chosen yet: the sides and
+ * the price of each, as a print on another paper is usually made in the same sizes; how many are
+ * left is typed anew, as that paper has its own stock.
+ */
+export function withPaperCopied(
+  papers: readonly PrintPaperRow[],
+  paperIndex: number,
+): PrintPaperRow[] {
+  const from = papers[paperIndex];
+
+  if (from === undefined) return [...papers];
+
+  const sizes = from.sizes.map((size) => ({ ...size, id: crypto.randomUUID(), quantity: "" }));
+
+  return [...papers, { paperId: "", sizes }];
+}
+
+/** Whether a paper is sold in a size of these sides already, however they are typed. */
+export function hasSize(sizes: readonly PrintSizeRow[], width: string, height: string): boolean {
+  return sizes.some(
+    (size) =>
+      sideSchema.safeParse(size.width).success &&
+      sideSchema.safeParse(size.height).success &&
+      parseSide(size.width) === parseSide(width) &&
+      parseSide(size.height) === parseSide(height),
+  );
 }
