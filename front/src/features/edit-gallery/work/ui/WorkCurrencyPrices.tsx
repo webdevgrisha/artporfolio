@@ -3,6 +3,7 @@ import { type CurrencyRates, currencies, currencyLabels } from "@/entities/curre
 import { formatPrice } from "../model/formatPrice";
 import { discountedPriceIn } from "../model/workPriceAmount";
 import { parseTypedPrice } from "../model/workPriceInput";
+import { CurrencyDisclosure } from "./CurrencyDisclosure";
 import styles from "./WorkCurrencyPrices.module.css";
 
 interface WorkCurrencyPricesProps {
@@ -15,7 +16,7 @@ interface WorkCurrencyPricesProps {
 
 /**
  * What the work costs after the discount in the currencies with a rate, as the site will show it.
- * Nothing while the price is empty or wrong.
+ * Folded, as they take much room. Nothing while the price is empty or wrong.
  */
 export function WorkCurrencyPrices({ discountPercent, price, rates }: WorkCurrencyPricesProps) {
   const shown = currencies.flatMap((currency) => {
@@ -29,15 +30,17 @@ export function WorkCurrencyPrices({ discountPercent, price, rates }: WorkCurren
   if (typed === null || shown.length === 0) return null;
 
   return (
-    <dl className={styles.root}>
-      {shown.map(({ currency, rate }) => (
-        <div key={currency} className={styles.item}>
-          <dt>{currencyLabels[currency]}</dt>
-          <dd className={styles.value}>
-            {formatPrice(discountedPriceIn(typed.amount, rate, typed.discount), currency)}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <CurrencyDisclosure>
+      <dl className={styles.root}>
+        {shown.map(({ currency, rate }) => (
+          <div key={currency} className={styles.item}>
+            <dt>{currencyLabels[currency]}</dt>
+            <dd className={styles.value}>
+              {formatPrice(discountedPriceIn(typed.amount, rate, typed.discount), currency)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </CurrencyDisclosure>
   );
 }

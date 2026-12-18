@@ -3,11 +3,11 @@ import { useFormContext, useWatch } from "react-hook-form";
 
 import { type CurrencyRates, currencies, currencyLabels } from "@/entities/currency";
 import type { GalleryPaper } from "@/entities/gallery";
-import { ChevronRightIcon } from "@/shared/ui/icon";
 
 import { formatPrice } from "../../work/model/formatPrice";
 import { discountedAmount, discountedPriceIn } from "../../work/model/workPriceAmount";
 import { parseTypedPrice, workFormCurrency } from "../../work/model/workPriceInput";
+import { CurrencyDisclosure } from "../../work/ui/CurrencyDisclosure";
 import type { PrintFormValues } from "../model/printFormSchema";
 import styles from "./PrintCurrencyTable.module.css";
 
@@ -18,8 +18,7 @@ interface PrintCurrencyTableProps {
 
 /**
  * What every size of the print costs in each currency with a rate, as the site will show it, once
- * for the whole form and folded, instead of under each price: in a frame as the fields of the admin,
- * opened by its heading as tall as a field, its chevron turning as a select's.
+ * for the whole form and folded, instead of under each price.
  */
 export function PrintCurrencyTable({ papers: galleryPapers, rates }: PrintCurrencyTableProps) {
   const { control } = useFormContext<PrintFormValues>();
@@ -49,16 +48,11 @@ export function PrintCurrencyTable({ papers: galleryPapers, rates }: PrintCurren
   );
 
   return (
-    <details className={styles.root}>
-      <summary className={styles.summary}>
-        <span>Цены в валютах</span>
-        <span className={styles.summaryHint}>со скидкой, как на сайте</span>
-        <ChevronRightIcon className={styles.chevron} />
-      </summary>
+    <CurrencyDisclosure>
       {lines.length === 0 || shown.length === 0 ? (
-        <p className={clsx(styles.body, styles.muted)}>Появятся, когда у размеров будет цена</p>
+        <p className={styles.muted}>Появятся, когда у размеров будет цена</p>
       ) : (
-        <div className={clsx(styles.body, styles.scroll)}>
+        <div className={styles.scroll}>
           <table className={styles.table}>
             <thead>
               <tr>
@@ -98,6 +92,6 @@ export function PrintCurrencyTable({ papers: galleryPapers, rates }: PrintCurren
           </table>
         </div>
       )}
-    </details>
+    </CurrencyDisclosure>
   );
 }
