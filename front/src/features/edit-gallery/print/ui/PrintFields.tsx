@@ -21,10 +21,13 @@ interface PrintFieldsProps {
 /**
  * The fields of a print form under their headings; they read the form from its context. The groups
  * take the whole width of the form, as its table of sizes needs it, so the lines between them do.
+ * Whether the site offers the print stays in view above them, not in a group (docs/FORMS.md, rule
+ * 9), and its prices in currencies fold inside the sizes they are of.
  */
 export function PrintFields({ isSaving, papers, rates, work }: PrintFieldsProps) {
   return (
     <div className={styles.root}>
+      <PrintPublishedField isSaving={isSaving} />
       <WorkFieldGroup className={styles.wide} title="Работа">
         {work}
       </WorkFieldGroup>
@@ -34,9 +37,6 @@ export function PrintFields({ isSaving, papers, rates, work }: PrintFieldsProps)
         </p>
         <PrintSizesTable isSaving={isSaving} papers={papers} />
         <PrintCurrencyTable papers={papers} rates={rates} />
-      </WorkFieldGroup>
-      <WorkFieldGroup className={styles.wide} title="Где показывать">
-        <PrintPublishedField isSaving={isSaving} />
       </WorkFieldGroup>
     </div>
   );

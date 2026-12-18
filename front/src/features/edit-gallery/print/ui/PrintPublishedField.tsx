@@ -23,7 +23,7 @@ export function PrintPublishedField({ isSaving }: PrintPublishedFieldProps) {
   const id = React.useId();
 
   return (
-    <div>
+    <div className={styles.status}>
       <Frame className={styles.published} isModified={fieldState.isDirty}>
         <FrameRow>
           <FrameRowLabel htmlFor={id}>Показывать на сайте</FrameRowLabel>
