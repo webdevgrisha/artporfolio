@@ -356,6 +356,7 @@ const indicatorStyle = {
 - Respect `prefers-reduced-motion` through the shared motion tokens.
 - Hidden drawers must be removed from pointer and keyboard interaction, not only translated off-screen.
 - Decorative images use empty alternative text and may be hidden from assistive technology when their container already is.
+- The order of fields and groups in the admin forms and the places of «Save», the status and deletion are in [FORMS.md](FORMS.md).
 
 ## Images
 
