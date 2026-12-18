@@ -85,6 +85,10 @@ export function WorkFields({
         <WorkFormatFields isSaving={isSaving} />
       </WorkFieldGroup>
 
+      <WorkFieldGroup title="Продажа">
+        <WorkSaleFields isSaving={isSaving} rates={rates} />
+      </WorkFieldGroup>
+
       <WorkFieldGroup title="Где показывать">
         <WorkPlacementFields collections={collections} isSaving={isSaving} sections={sections} />
       </WorkFieldGroup>
@@ -96,10 +100,6 @@ export function WorkFields({
           materials={materials}
           palettes={palettes}
         />
-      </WorkFieldGroup>
-
-      <WorkFieldGroup title="Продажа">
-        <WorkSaleFields isSaving={isSaving} rates={rates} />
       </WorkFieldGroup>
 
       <WorkFieldGroup title="Процесс">
