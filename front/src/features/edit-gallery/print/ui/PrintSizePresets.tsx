@@ -20,7 +20,6 @@ export function PrintSizePresets({ disabled, label, onPick }: PrintSizePresetsPr
         <Button
           key={presetLabel}
           className={styles.preset}
-          variant="text"
           disabled={disabled}
           aria-label={`${label} ${presetLabel}, ${width} × ${height} см`}
           onClick={() => onPick(width, height)}
