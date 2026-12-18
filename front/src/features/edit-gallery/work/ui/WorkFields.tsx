@@ -11,9 +11,9 @@ import { Textarea } from "@/shared/ui/textarea";
 
 import type { WorkReferences } from "../model/useWorkReferences";
 import { type WorkFormValues, workMaxLengths } from "../model/workFormSchema";
+import { WorkAboutFields } from "./WorkAboutFields";
 import { WorkFieldGroup } from "./WorkFieldGroup";
 import styles from "./WorkFields.module.css";
-import { WorkFormatFields } from "./WorkFormatFields";
 import { WorkPlacementFields } from "./WorkPlacementFields";
 import { WorkSaleFields } from "./WorkSaleFields";
 import { WorkSearchFields } from "./WorkSearchFields";
@@ -50,7 +50,7 @@ export function WorkFields({
   // The fields in groups under headings, in one column: a form is read and filled top to bottom.
   return (
     <div className={clsx(styles.root, className)}>
-      <WorkFieldGroup title="Работа">
+      <WorkFieldGroup title="Основное">
         <PhotoFields
           altPlaceholder="Например: акварель со стрекозой над водой"
           label="Фото работы"
@@ -81,8 +81,8 @@ export function WorkFields({
         />
       </WorkFieldGroup>
 
-      <WorkFieldGroup title="Формат и размер">
-        <WorkFormatFields isSaving={isSaving} />
+      <WorkFieldGroup title="О работе">
+        <WorkAboutFields isSaving={isSaving} materials={materials} />
       </WorkFieldGroup>
 
       <WorkFieldGroup title="Продажа">
@@ -94,12 +94,7 @@ export function WorkFields({
       </WorkFieldGroup>
 
       <WorkFieldGroup title="Для поиска на сайте">
-        <WorkSearchFields
-          colors={colors}
-          isSaving={isSaving}
-          materials={materials}
-          palettes={palettes}
-        />
+        <WorkSearchFields colors={colors} isSaving={isSaving} palettes={palettes} />
       </WorkFieldGroup>
 
       <WorkFieldGroup title="Процесс">
