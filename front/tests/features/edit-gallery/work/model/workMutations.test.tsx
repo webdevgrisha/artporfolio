@@ -73,6 +73,7 @@ function apiWork(title: string): GalleryWork {
     edition: null,
     print: null,
     size: { height: 27.9, width: 21.6 },
+    slug: "strekoza",
     title,
     updatedAt: "2026-01-15T10:00:00.000Z",
     year: 2025,

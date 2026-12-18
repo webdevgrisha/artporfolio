@@ -145,6 +145,8 @@ export type WorkPrint = z.infer<typeof workPrintSchema>;
 /** A work of the gallery. */
 export const galleryWorkSchema = z.object({
   id: z.string(),
+  /** The name of the work in the address of its page on the site. */
+  slug: z.string(),
   /** Whether the site shows the work; a hidden one is kept, as a draft or put aside. */
   published: z.boolean(),
   title: z.string(),
