@@ -11,13 +11,15 @@
 
 /*
  * Across the whole form, the fields as wide as their columns; never so narrow that a field cannot
- * hold «29,7» or a paper its title, the table scrolls instead.
+ * hold «29,7» or «1500» (measured: from 53rem), the table scrolls instead.
  */
 .table {
   inline-size: 100%;
-  min-inline-size: 56rem;
+  min-inline-size: 54rem;
   table-layout: fixed;
-  border-collapse: collapse;
+  /* Lines kept inside the cells: collapsed, the outer ones stick out half their width and scroll. */
+  border-spacing: 0;
+  border-collapse: separate;
 }
 
 /* Room for a long title of a paper and the chevron. */
@@ -30,13 +32,13 @@
   inline-size: 5.5rem;
 }
 
-/* Room for two buttons, copy the sizes to another paper and take the size out, after their line. */
+/* Room for two buttons, duplicate the size and take it out, after their line. */
 .actionColumn {
   inline-size: calc(var(--min-tap-target-size) * 2 + var(--space-4));
 }
 
 /* The names of the columns apart from the lines under them, as in the tables of the admin. */
-.table thead tr {
+.table thead th {
   border-block-end: 1px solid var(--color-divider);
 }
 
@@ -98,8 +100,7 @@
 
 /*
  * The actions stay at the end of the table while it scrolls, apart by a line; the cells passing
- * under them are hidden by their background. A shadow draws the line, as a border of a sticky cell
- * stays behind in a collapsed table.
+ * under them are hidden by their background. A shadow draws the line inside the cell.
  */
 .table .actionCell {
   position: sticky;
@@ -139,8 +140,10 @@
   border-color: transparent;
 }
 
+/* Read out but not shown; at the start of its cell, as the cell of the actions ends at the edge. */
 .hidden {
   position: absolute;
+  inset-inline-start: 0;
   inline-size: 1px;
   block-size: 1px;
   overflow: hidden;
