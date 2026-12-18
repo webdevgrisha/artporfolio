@@ -10,6 +10,7 @@ import type { WorkReferences } from "../model/useWorkReferences";
 import { type WorkFormValues, workFormSchema } from "../model/workFormSchema";
 import { toWorkFormValues } from "../model/workFormValues";
 import { WorkFields } from "./WorkFields";
+import { WorkSiteLink } from "./WorkSiteLink";
 
 /** The texts of a work a person can edit in every language. */
 const languageFields = [
@@ -60,6 +61,7 @@ export function EditWorkForm({
             savedPhoto={saved.data.photo}
             savedProcessPhotos={saved.data.processPhotos}
             references={references}
+            statusAside={<WorkSiteLink work={saved.data} />}
           />
         </EditForm>
       </FormProvider>

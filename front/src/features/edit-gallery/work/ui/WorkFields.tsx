@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import type { ReactNode } from "react";
 import { useFormContext, useFormState, useWatch } from "react-hook-form";
 
 import { maxWorkProcessPhotos } from "@/entities/gallery";
@@ -15,6 +16,7 @@ import { WorkAboutFields } from "./WorkAboutFields";
 import { WorkFieldGroup } from "./WorkFieldGroup";
 import styles from "./WorkFields.module.css";
 import { WorkPlacementFields } from "./WorkPlacementFields";
+import { WorkPublishedField } from "./WorkPublishedField";
 import { WorkSaleFields } from "./WorkSaleFields";
 import { WorkSearchFields } from "./WorkSearchFields";
 
@@ -27,6 +29,8 @@ interface WorkFieldsProps {
   savedProcessPhotos: readonly ListPhoto[];
   /** The lists of the gallery to choose from. */
   references: WorkReferences;
+  /** Beside the status, at the end of its row: the page of a saved work on the site. */
+  statusAside?: ReactNode;
 }
 
 /** The fields of a work form; they read the form from its context. */
@@ -36,6 +40,7 @@ export function WorkFields({
   references: { collections, colors, materials, palettes, rates, sections },
   savedPhoto,
   savedProcessPhotos,
+  statusAside,
 }: WorkFieldsProps) {
   const { control, register } = useFormContext<WorkFormValues>();
   const { dirtyFields, errors } = useFormState({ control });
@@ -50,6 +55,9 @@ export function WorkFields({
   // The fields in groups under headings, in one column: a form is read and filled top to bottom.
   return (
     <div className={clsx(styles.root, className)}>
+      {/* The switch of the work stays in view at the top, not in a group (docs/FORMS.md, rule 9). */}
+      <WorkPublishedField aside={statusAside} isSaving={isSaving} />
+
       <WorkFieldGroup title="Основное">
         <PhotoFields
           altPlaceholder="Например: акварель со стрекозой над водой"
@@ -89,7 +97,7 @@ export function WorkFields({
         <WorkSaleFields isSaving={isSaving} rates={rates} />
       </WorkFieldGroup>
 
-      <WorkFieldGroup title="Где показывать">
+      <WorkFieldGroup title="Разделы и коллекция">
         <WorkPlacementFields collections={collections} isSaving={isSaving} sections={sections} />
       </WorkFieldGroup>
 

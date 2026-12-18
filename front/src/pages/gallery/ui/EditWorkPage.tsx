@@ -8,7 +8,6 @@ import { AwaitPageData } from "@/shared/ui/page-data";
 
 import styles from "./GalleryPage.module.css";
 import { WorkFormSkeleton } from "./WorkFormSkeleton";
-import { WorkSiteLink } from "./WorkSiteLink";
 
 export function EditWorkPage() {
   const { id = "" } = useParams();
@@ -33,14 +32,11 @@ function EditWork({ id }: EditWorkProps) {
   const references = useWorkReferences();
 
   return (
-    <>
-      <WorkSiteLink work={work.data} />
-      <EditWorkForm
-        className={styles.form}
-        languageForm={LanguageForm}
-        work={work}
-        references={references}
-      />
-    </>
+    <EditWorkForm
+      className={styles.form}
+      languageForm={LanguageForm}
+      work={work}
+      references={references}
+    />
   );
 }
