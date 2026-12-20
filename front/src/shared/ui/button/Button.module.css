@@ -37,11 +37,15 @@
   background: var(--color-surface-emphasis);
 }
 
-/* The main action: the colours of a pressed button, so it reads first among the outlined ones. */
+/*
+ * The main action: filled with the colour of the text, so it reads first among the outlined ones,
+ * black in the light theme and light in the dark one. Not the soft gray of a press, made for a
+ * flash: a fill always on screen in gray reads as disabled.
+ */
 .filled {
-  color: var(--color-text-emphasis);
-  background: var(--color-surface-emphasis);
-  border-color: var(--color-surface-emphasis);
+  color: var(--color-text-inverse);
+  background: var(--color-surface-inverse);
+  border-color: var(--color-surface-inverse);
 }
 
 /*
@@ -93,6 +97,6 @@
 
 /* Disabled only while it runs, its spinner inside: it keeps its look, so it does not blink. */
 .filled:disabled {
-  color: var(--color-text-emphasis);
-  border-color: var(--color-surface-emphasis);
+  color: var(--color-text-inverse);
+  border-color: var(--color-surface-inverse);
 }
