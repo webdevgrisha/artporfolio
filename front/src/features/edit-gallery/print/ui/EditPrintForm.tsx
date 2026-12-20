@@ -9,6 +9,7 @@ import { EditForm, useSavedForm } from "@/shared/ui/edit-form";
 import { type PrintFormValues, printFormSchema } from "../model/printFormSchema";
 import { toPrintFormValues } from "../model/printFormValues";
 import { savePrintToastId, useSavePrint } from "../model/useSavePrint";
+import { DeletePrintPanel } from "./DeletePrintPanel";
 import { PrintFields } from "./PrintFields";
 import { PrintWorkSummary } from "./PrintWorkSummary";
 
@@ -39,16 +40,20 @@ export function EditPrintForm({ className, papers, print, rates, work }: EditPri
   });
 
   return (
-    // The fields read the form from the context.
-    <FormProvider {...form}>
-      <EditForm className={className} {...editForm}>
-        <PrintFields
-          isSaving={editForm.isSaving}
-          papers={papers}
-          rates={rates}
-          work={<PrintWorkSummary work={work} />}
-        />
-      </EditForm>
-    </FormProvider>
+    // One block, as the forms beside their translations, so the deletion keeps the same room.
+    <div className={className}>
+      {/* The fields read the form from the context. */}
+      <FormProvider {...form}>
+        <EditForm {...editForm}>
+          <PrintFields
+            isSaving={editForm.isSaving}
+            papers={papers}
+            rates={rates}
+            work={<PrintWorkSummary work={work} />}
+          />
+        </EditForm>
+      </FormProvider>
+      <DeletePrintPanel work={work} />
+    </div>
   );
 }

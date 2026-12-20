@@ -6,8 +6,14 @@ import { useConfirmation } from "@/shared/lib/useConfirmation";
 import { ConfirmDeleteDialog } from "@/shared/ui/confirm-dialog";
 import { DataTable } from "@/shared/ui/data-table";
 
+import { printDeletionDescription } from "../model/printDeletion";
 import { createPrintFilters } from "../model/printFilters";
-import { matchesPrintQuery, printsSortableColumns, toPrintRows } from "../model/printsTableView";
+import {
+  matchesPrintQuery,
+  type PrintRow,
+  printsSortableColumns,
+  toPrintRows,
+} from "../model/printsTableView";
 import { useDeletePrint, useDeletingPrintIds } from "../model/useDeletePrint";
 import styles from "./PrintsList.module.css";
 import { printsColumns } from "./printsColumns";
@@ -30,7 +36,8 @@ interface PrintsListProps {
 export function PrintsList({ className, papers, prints, works }: PrintsListProps) {
   const { mutate: deletePrint } = useDeletePrint();
   const deletingIds = useDeletingPrintIds();
-  const confirmation = useConfirmation(deletePrint);
+  // Named, as the deletion needs only the id, and the question shows the rest.
+  const confirmation = useConfirmation<PrintRow>(deletePrint);
   const { ask } = confirmation;
   const rows = React.useMemo(() => toPrintRows(prints, works, papers), [papers, prints, works]);
   const filters = React.useMemo(() => createPrintFilters(papers), [papers]);
@@ -58,7 +65,7 @@ export function PrintsList({ className, papers, prints, works }: PrintsListProps
       <ConfirmDeleteDialog
         isOpen={confirmation.pending !== undefined}
         title={`Удалить принт работы «${confirmation.pending?.title ?? ""}»?`}
-        description="Принт пропадёт с сайта, работа останется. Это нельзя отменить."
+        description={printDeletionDescription}
         onCancel={confirmation.cancel}
         onConfirm={confirmation.confirm}
       />

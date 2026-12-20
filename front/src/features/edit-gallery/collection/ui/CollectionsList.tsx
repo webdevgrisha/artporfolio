@@ -24,7 +24,8 @@ interface CollectionsListProps {
 export function CollectionsList({ className, collections }: CollectionsListProps) {
   const { mutate: deleteCollection } = useDeleteCollection();
   const deletingIds = useDeletingCollectionIds();
-  const confirmation = useConfirmation(deleteCollection);
+  // Named, as the deletion needs only the id, and the question shows the rest.
+  const confirmation = useConfirmation<GalleryCollection>(deleteCollection);
   const { ask } = confirmation;
   const columns = React.useMemo(
     () => collectionsColumns({ deletingIds, onDelete: ask }),

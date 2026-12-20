@@ -9,6 +9,7 @@ import { saveWorkToastId, useSaveWork } from "../model/useSaveWork";
 import type { WorkReferences } from "../model/useWorkReferences";
 import { type WorkFormValues, workFormSchema } from "../model/workFormSchema";
 import { toWorkFormValues } from "../model/workFormValues";
+import { DeleteWorkPanel } from "./DeleteWorkPanel";
 import { WorkFields } from "./WorkFields";
 import { WorkPrintLink } from "./WorkPrintLink";
 import { WorkSiteLink } from "./WorkSiteLink";
@@ -67,6 +68,7 @@ export function EditWorkForm({
           />
         </EditForm>
       </FormProvider>
+      <DeleteWorkPanel work={saved.data} />
     </LanguageForm>
   );
 }

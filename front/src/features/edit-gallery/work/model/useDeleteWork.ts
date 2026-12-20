@@ -30,7 +30,7 @@ export function useDeleteWork() {
         toastId: "gallery-work-delete",
       },
     },
-    mutationFn: ({ id }: GalleryWorkSummary) => deleteGalleryWork(id),
+    mutationFn: ({ id }: Pick<GalleryWorkSummary, "id">) => deleteGalleryWork(id),
     mutationKey: deleteWorkMutationKey,
     onSettled: () =>
       Promise.all([

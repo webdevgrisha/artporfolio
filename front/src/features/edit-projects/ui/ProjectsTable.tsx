@@ -5,6 +5,7 @@ import { routes } from "@/shared/config/routes";
 import { useConfirmation } from "@/shared/lib/useConfirmation";
 import { ConfirmDeleteDialog } from "@/shared/ui/confirm-dialog";
 import { DataTable } from "@/shared/ui/data-table";
+import { projectDeletionDescription } from "../model/projectDeletion";
 import { matchesQuery, sortableColumns } from "../model/projectsTableView";
 import { useDeleteProject, useDeletingProjectIds } from "../model/useDeleteProject";
 import styles from "./ProjectsTable.module.css";
@@ -23,7 +24,8 @@ interface ProjectsTableProps {
 export function ProjectsTable({ className, projects }: ProjectsTableProps) {
   const { mutate: deleteProject } = useDeleteProject();
   const deletingIds = useDeletingProjectIds();
-  const confirmation = useConfirmation(deleteProject);
+  // Named, as the deletion needs only the id, and the question shows the rest.
+  const confirmation = useConfirmation<Project>(deleteProject);
   const { ask } = confirmation;
   const columns = React.useMemo(
     () => projectsColumns({ deletingIds, onDelete: ask }),
@@ -48,7 +50,7 @@ export function ProjectsTable({ className, projects }: ProjectsTableProps) {
       <ConfirmDeleteDialog
         isOpen={confirmation.pending !== undefined}
         title={`Удалить проект «${confirmation.pending?.title ?? ""}»?`}
-        description="Проект и все его фото пропадут с сайта. Это нельзя отменить."
+        description={projectDeletionDescription}
         onCancel={confirmation.cancel}
         onConfirm={confirmation.confirm}
       />

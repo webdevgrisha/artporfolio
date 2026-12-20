@@ -29,7 +29,7 @@ export function useDeleteSection() {
         toastId: "gallery-section-delete",
       },
     },
-    mutationFn: ({ id }: GallerySection) => deleteGallerySection(id),
+    mutationFn: ({ id }: Pick<GallerySection, "id">) => deleteGallerySection(id),
     mutationKey: deleteSectionMutationKey,
     onSettled: () =>
       Promise.all([

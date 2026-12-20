@@ -12,6 +12,7 @@ import { useConfirmation } from "@/shared/lib/useConfirmation";
 import { ConfirmDeleteDialog } from "@/shared/ui/confirm-dialog";
 import { DataTable } from "@/shared/ui/data-table";
 import { useDeleteWork, useDeletingWorkIds } from "../model/useDeleteWork";
+import { describeWorkDeletion } from "../model/workDeletion";
 import { createWorkFilters } from "../model/workFilters";
 import { worksSortableColumns } from "../model/worksTableView";
 import styles from "./WorksList.module.css";
@@ -33,7 +34,8 @@ interface WorksListProps {
 export function WorksList({ className, collections, materials, sections, works }: WorksListProps) {
   const { mutate: deleteWork } = useDeleteWork();
   const deletingIds = useDeletingWorkIds();
-  const confirmation = useConfirmation(deleteWork);
+  // Named, as the deletion needs only the id, and the question shows the rest.
+  const confirmation = useConfirmation<GalleryWorkSummary>(deleteWork);
   const filters = React.useMemo(
     () => createWorkFilters(collections, materials, sections),
     [collections, materials, sections],
@@ -63,11 +65,7 @@ export function WorksList({ className, collections, materials, sections, works }
       <ConfirmDeleteDialog
         isOpen={confirmation.pending !== undefined}
         title={`Удалить работу «${confirmation.pending?.title ?? ""}»?`}
-        description={
-          confirmation.pending?.print
-            ? "Работа, все её фото и её принт пропадут с сайта. Это нельзя отменить."
-            : "Работа и все её фото пропадут с сайта. Это нельзя отменить."
-        }
+        description={describeWorkDeletion(Boolean(confirmation.pending?.print))}
         onCancel={confirmation.cancel}
         onConfirm={confirmation.confirm}
       />

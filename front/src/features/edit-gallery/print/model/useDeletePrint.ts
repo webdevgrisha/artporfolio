@@ -27,7 +27,7 @@ export function useDeletePrint() {
         toastId: "gallery-print-delete",
       },
     },
-    mutationFn: ({ id }: PrintRow) => deleteGalleryPrint(id),
+    mutationFn: ({ id }: Pick<PrintRow, "id">) => deleteGalleryPrint(id),
     mutationKey: deletePrintMutationKey,
     onSettled: () =>
       Promise.all([
