@@ -1,10 +1,15 @@
-import { TrashIcon } from "@/shared/ui/icon";
+import { CloseIcon, TrashIcon } from "@/shared/ui/icon";
 import { IconAction } from "@/shared/ui/icon-button";
 import { Input, type InputProps } from "@/shared/ui/input";
 
 import styles from "./ClearableInput.module.css";
 
 interface ClearableInputProps extends Omit<InputProps, "endAdornment"> {
+  /**
+   * What the button does: `clear` empties the text, a cross, as the search fields; `remove` takes
+   * out what the field is of, as a row of a list, a trash, as everywhere a thing is deleted.
+   */
+  action?: "clear" | "remove";
   clearLabel: string;
   /** Whether the input has a value; the clear button is shown only then. */
   hasValue: boolean;
@@ -16,6 +21,7 @@ interface ClearableInputProps extends Omit<InputProps, "endAdornment"> {
 }
 
 export function ClearableInput({
+  action = "clear",
   clearLabel,
   disabled,
   hasValue,
@@ -35,7 +41,11 @@ export function ClearableInput({
             disabled={disabled}
             onClick={onClear}
           >
-            <TrashIcon className={styles.clearIcon} />
+            {action === "remove" ? (
+              <TrashIcon className={styles.removeIcon} />
+            ) : (
+              <CloseIcon className={styles.clearIcon} />
+            )}
           </IconAction>
         ) : null
       }

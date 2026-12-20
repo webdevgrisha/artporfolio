@@ -105,6 +105,7 @@ export function SectionFields({
                     error={errors.subsections?.[index]?.title?.message}
                     isModified={row !== undefined && savedTitles.get(row.id) !== row.title}
                     // The button removes the whole row, not only its text.
+                    action="remove"
                     hasValue
                     clearLabel={`Удалить ${row?.title ? `подраздел «${row.title}»` : label}`}
                     onClear={() => removal.request(index, usage)}
