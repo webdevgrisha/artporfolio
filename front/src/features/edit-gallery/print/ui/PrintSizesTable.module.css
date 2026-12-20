@@ -16,11 +16,12 @@
 
 /*
  * Across the whole form, the fields as wide as their columns; never so narrow that a field cannot
- * hold «29,7» or «1500» (measured: from 53rem), the table scrolls instead.
+ * hold «29,7» or «1500» (measured in Chromium, Firefox and WebKit: from 58rem, one more against
+ * the rounding of the text and for the fallback font), the table scrolls instead.
  */
 .table {
   inline-size: 100%;
-  min-inline-size: 54rem;
+  min-inline-size: 59rem;
   table-layout: fixed;
   /* Lines kept inside the cells: collapsed, the outer ones stick out half their width and scroll. */
   border-spacing: 0;
