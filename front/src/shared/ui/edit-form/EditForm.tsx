@@ -10,11 +10,6 @@ export interface EditFormProps {
   /** The fields. */
   children: ReactNode;
   className?: string;
-  /**
-   * How wide the fields run, for the buttons to end where they do: the readable column of most
-   * forms, a list, or the whole form, as a wide table.
-   */
-  fieldsWidth?: "column" | "list" | "full";
   hasUnsavedChanges: boolean;
   isSaving: boolean;
   /** Brings back the saved values. */
@@ -31,7 +26,6 @@ export interface EditFormProps {
 export function EditForm({
   children,
   className,
-  fieldsWidth = "column",
   hasUnsavedChanges,
   isSaving,
   onRevert,
@@ -40,16 +34,7 @@ export function EditForm({
   useReportUnsavedChanges(hasUnsavedChanges);
 
   return (
-    <form
-      className={clsx(
-        styles.root,
-        fieldsWidth === "list" && styles.listWidth,
-        fieldsWidth === "full" && styles.fullWidth,
-        className,
-      )}
-      noValidate
-      onSubmit={onSubmit}
-    >
+    <form className={clsx(styles.root, className)} noValidate onSubmit={onSubmit}>
       {children}
       <FormActions
         className={styles.actions}

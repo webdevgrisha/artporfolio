@@ -1,9 +1,8 @@
 /*
  * A bar at the bottom of the screen while the form is in view, so a long form is saved from where
  * it is edited, and at its end once its end is in view. Fields pass under it, hidden by its
- * background and parted by a line; popups of the fields open over it. The buttons end where the
- * fields do, by them, not at the far edge of a wider form; a form of wider fields sets
- * `--form-actions-inline-size` to their width.
+ * background and parted by a line; popups of the fields open over it. The buttons keep to its end,
+ * the same place in every form, narrow or wide.
  */
 .root {
   position: sticky;
@@ -19,7 +18,6 @@
    */
   min-block-size: calc(var(--min-tap-target-size) + 2 * var(--space-4) + 1px);
   padding-block: var(--space-4);
-  padding-inline-end: max(0px, 100% - var(--form-actions-inline-size, var(--form-max-inline-size)));
   background: var(--color-surface);
   border-block-start: 1px solid var(--color-divider);
 }

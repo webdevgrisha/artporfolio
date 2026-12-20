@@ -8,12 +8,3 @@
 .actions {
   margin-block-start: auto;
 }
-
-/* The end of the fields, where FormActions ends its buttons; the column of fields by default. */
-.listWidth {
-  --form-actions-inline-size: var(--list-max-inline-size);
-}
-
-.fullWidth {
-  --form-actions-inline-size: 100%;
-}

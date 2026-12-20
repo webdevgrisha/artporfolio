@@ -103,7 +103,7 @@ export function EditTitleListForm({
       fields={saved.data.map(({ id, title }) => ({ key: id, label: title }))}
     >
       <FormProvider {...form}>
-        <EditForm className={className} fieldsWidth="list" {...editForm}>
+        <EditForm className={className} {...editForm}>
           <div className={styles.root}>
             <AddTitleField
               ref={addFieldRef}

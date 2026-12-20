@@ -50,7 +50,7 @@ export function EditProjectForm({
     <LanguageForm resource={translationResources.project(project.data.id)} fields={languageFields}>
       {/* The fields read the form from the context. */}
       <FormProvider {...form}>
-        <EditForm className={className} fieldsWidth="list" {...editForm}>
+        <EditForm className={className} {...editForm}>
           <ProjectFields isSaving={editForm.isSaving} savedPhotos={saved.data.photos} />
         </EditForm>
       </FormProvider>

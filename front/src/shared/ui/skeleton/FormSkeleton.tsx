@@ -24,7 +24,7 @@ export function FormSkeleton({
   isNarrow = false,
 }: FormSkeletonProps) {
   return (
-    <SkeletonRegion className={clsx(styles.root, isList && styles.listWidth, className)}>
+    <SkeletonRegion className={clsx(styles.root, className)}>
       <div className={clsx(styles.fields, isList && styles.list, isNarrow && styles.narrow)}>
         {children}
       </div>

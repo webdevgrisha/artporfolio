@@ -15,24 +15,18 @@
   max-inline-size: var(--form-max-inline-size);
 }
 
-/* The buttons end where the list does, as EditForm's `fieldsWidth="list"`. */
-.listWidth {
-  --form-actions-inline-size: var(--list-max-inline-size);
-}
-
 /* As TitleList. */
 .list {
   max-inline-size: var(--list-max-inline-size);
 }
 
-/* As FormActions: after a line, ending where the fields end, pushed to the bottom. */
+/* As FormActions: after a line, at the end of the form, pushed to the bottom. */
 .actions {
   display: flex;
   gap: var(--space-8);
   align-items: center;
   justify-content: flex-end;
   padding-block-start: var(--space-4);
-  padding-inline-end: max(0px, 100% - var(--form-actions-inline-size, var(--form-max-inline-size)));
   margin-block-start: auto;
   border-block-start: 1px solid var(--color-divider);
 }

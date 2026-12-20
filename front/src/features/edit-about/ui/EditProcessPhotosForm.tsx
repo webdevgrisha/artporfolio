@@ -41,7 +41,7 @@ export function EditProcessPhotosForm({ className, list }: EditProcessPhotosForm
   return (
     // The fields read the form from the context.
     <FormProvider {...form}>
-      <EditForm className={className} fieldsWidth="list" {...editForm}>
+      <EditForm className={className} {...editForm}>
         <PhotoListField
           label="Фото процесса"
           altPlaceholder="Например: эскиз углём на холсте"

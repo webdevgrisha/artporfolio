@@ -41,7 +41,7 @@ export function EditPrintForm({ className, papers, print, rates, work }: EditPri
   return (
     // The fields read the form from the context.
     <FormProvider {...form}>
-      <EditForm className={className} fieldsWidth="full" {...editForm}>
+      <EditForm className={className} {...editForm}>
         <PrintFields
           isSaving={editForm.isSaving}
           papers={papers}
