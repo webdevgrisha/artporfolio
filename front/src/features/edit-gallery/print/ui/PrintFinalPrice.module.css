@@ -4,8 +4,15 @@
  */
 .final {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
   min-block-size: var(--control-size);
   font-size: var(--font-size-lg);
   white-space: nowrap;
+}
+
+/* The price before the discount, small and grey under the result, struck out. */
+.before {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
