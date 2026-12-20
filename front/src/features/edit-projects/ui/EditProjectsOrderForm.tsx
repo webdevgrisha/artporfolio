@@ -82,7 +82,7 @@ export function EditProjectsOrderForm({ className, order, projects }: EditProjec
   }
 
   return (
-    <EditForm className={className} {...editForm}>
+    <EditForm className={className} fieldsWidth="list" {...editForm}>
       {rows.length > 0 ? (
         <SortableList
           ids={ids}

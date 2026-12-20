@@ -42,7 +42,7 @@ export function CreatePrintForm({ className, papers, rates, workId, works }: Cre
   return (
     // The fields read the form from the context.
     <FormProvider {...form}>
-      <EditForm className={className} {...editForm}>
+      <EditForm className={className} fieldsWidth="full" {...editForm}>
         <PrintFields
           isSaving={editForm.isSaving}
           papers={papers}

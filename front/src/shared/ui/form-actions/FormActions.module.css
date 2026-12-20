@@ -1,10 +1,36 @@
+/*
+ * A bar at the bottom of the screen while the form is in view, so a long form is saved from where
+ * it is edited, and at its end once its end is in view. Fields pass under it, hidden by its
+ * background and parted by a line; popups of the fields open over it. The buttons end where the
+ * fields do, by them, not at the far edge of a wider form; a form of wider fields sets
+ * `--form-actions-inline-size` to their width.
+ */
 .root {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
   display: flex;
   gap: var(--space-8);
   align-items: center;
   justify-content: flex-end;
+  /*
+   * As tall with the revert arrow as without it: the arrow is a tap target, taller than the save
+   * button, so the line above would move as it comes and goes.
+   */
+  min-block-size: calc(var(--min-tap-target-size) + 2 * var(--space-4) + 1px);
+  padding-block: var(--space-4);
+  padding-inline-end: max(0px, 100% - var(--form-actions-inline-size, var(--form-max-inline-size)));
+  background: var(--color-surface);
+  border-block-start: 1px solid var(--color-divider);
 }
 
 .saveButton {
   text-transform: uppercase;
+}
+
+/* A phone: across the bar after the arrow, the same to reach with either hand. */
+@media (width < 40rem) {
+  .saveButton {
+    flex: 1;
+  }
 }

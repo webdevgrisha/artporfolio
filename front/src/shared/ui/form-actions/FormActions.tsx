@@ -21,7 +21,11 @@ interface FormActionsProps {
   onRevert: () => void;
 }
 
-/** The revert and save buttons of an edit form. The save button submits the form around it. */
+/**
+ * The revert and save buttons of an edit form, in a bar that stays at the bottom of the screen while
+ * the form is in view. The save button submits the form around it; it keeps its place at the end,
+ * and the revert arrow comes before it with the changes, pointing back, so it never moves it.
+ */
 export function FormActions({
   className,
   hasUnsavedChanges,
@@ -37,7 +41,8 @@ export function FormActions({
   }
 
   return (
-    <div className={clsx(styles.root, className)}>
+    // Marked for the room the page keeps above the bar when it scrolls to a field (globals.css).
+    <div className={clsx(styles.root, className)} data-form-actions>
       {hasUnsavedChanges ? (
         <IconAction label={revertLabel} disabled={isSaving} onClick={revert}>
           <ArrowLeftIcon />

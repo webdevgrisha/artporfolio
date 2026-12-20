@@ -27,7 +27,7 @@ export function CreateProjectForm({ className }: CreateProjectFormProps) {
   return (
     // The fields read the form from the context.
     <FormProvider {...form}>
-      <EditForm className={className} {...editForm}>
+      <EditForm className={className} fieldsWidth="list" {...editForm}>
         <ProjectFields isSaving={editForm.isSaving} savedPhotos={[]} />
       </EditForm>
     </FormProvider>

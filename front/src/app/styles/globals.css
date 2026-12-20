@@ -191,4 +191,12 @@
   html:has(dialog:modal) {
     overflow: hidden;
   }
+
+  /*
+   * A field reached by Tab or by an error is scrolled above the bar of an edit form at the bottom
+   * of the screen, not under it (WCAG 2.4.11): the height of the bar (FormActions) and a step.
+   */
+  html:has([data-form-actions]) {
+    scroll-padding-block-end: calc(var(--min-tap-target-size) + 3 * var(--space-4) + 1px);
+  }
 }

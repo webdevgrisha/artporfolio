@@ -52,7 +52,7 @@ export function EditSlideshowForm({ className, slideshow }: EditSlideshowFormPro
   return (
     // The fields read the form from the context.
     <FormProvider {...form}>
-      <EditForm className={className} {...editForm}>
+      <EditForm className={className} fieldsWidth="list" {...editForm}>
         <div>
           <Frame className={styles.source} isModified={fieldState.isDirty}>
             <FrameRow>

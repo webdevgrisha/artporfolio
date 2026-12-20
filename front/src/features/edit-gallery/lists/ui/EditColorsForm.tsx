@@ -103,7 +103,7 @@ export function EditColorsForm({
       fields={saved.data.map(({ id, title }) => ({ key: id, label: title }))}
     >
       <FormProvider {...form}>
-        <EditForm className={className} {...editForm}>
+        <EditForm className={className} fieldsWidth="list" {...editForm}>
           <div className={styles.root}>
             <AddTitleField
               ref={addFieldRef}
