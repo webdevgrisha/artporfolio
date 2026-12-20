@@ -17,7 +17,9 @@ export function PrintWorkSummary({ work }: PrintWorkSummaryProps) {
     <div className={styles.work}>
       <PhotoThumbnail image={work.photo} />
       <div className={styles.workText}>
-        <Link to={galleryWorkPath(work.id)}>{work.title}</Link>
+        <Link className={styles.workLink} to={galleryWorkPath(work.id)}>
+          {work.title}
+        </Link>
         <span className={styles.workDate}>{formatWorkDate(work)}</span>
       </div>
     </div>
