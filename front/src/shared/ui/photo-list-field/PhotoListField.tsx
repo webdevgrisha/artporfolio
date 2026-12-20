@@ -18,6 +18,8 @@ interface PhotoListFieldProps {
   /** Keeps the photos as they are, such as while the form shows others in their place. */
   disabled?: boolean;
   isSaving: boolean;
+  /** Says «Необязательно» in the hint, for a list that may stay empty. */
+  isOptional?: boolean;
   label: string;
   maxPhotos: number;
   /** The photos the rows were made from, to show that saved ones were removed or moved. */
@@ -46,6 +48,7 @@ export function PhotoListField({
   className,
   disabled = false,
   isSaving,
+  isOptional = false,
   label,
   maxPhotos,
   savedPhotos,
@@ -95,6 +98,7 @@ export function PhotoListField({
           errors.photos?.root?.message
         }
         isModified={rowsOrder !== savedOrder}
+        isOptional={isOptional}
         // The focus goes to the description of the first added photo.
         onAdd={(files) => append(files.map((file) => ({ alt: "", file, status: "new" })))}
         onMove={move}

@@ -112,6 +112,7 @@ export function WorkFields({
       <WorkFieldGroup title="Процесс">
         <PhotoListField
           label="Фото процесса"
+          isOptional
           altPlaceholder="Например: первые наброски карандашом"
           maxPhotos={maxWorkProcessPhotos}
           isSaving={isSaving}

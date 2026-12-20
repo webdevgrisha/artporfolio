@@ -44,6 +44,7 @@ export function EditProcessPhotosForm({ className, list }: EditProcessPhotosForm
       <EditForm className={className} {...editForm}>
         <PhotoListField
           label="Фото процесса"
+          isOptional
           altPlaceholder="Например: эскиз углём на холсте"
           maxPhotos={maxProcessPhotos}
           isSaving={editForm.isSaving}
