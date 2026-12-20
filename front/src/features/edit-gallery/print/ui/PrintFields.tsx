@@ -32,10 +32,11 @@ export function PrintFields({ isSaving, papers, rates, work }: PrintFieldsProps)
       <WorkFieldGroup className={styles.wide} title="Работа">
         {work}
       </WorkFieldGroup>
-      <WorkFieldGroup className={styles.wide} title="Бумага и размеры">
-        <p className={styles.hint}>
-          {`До ${String(maxPrintPapers)} бумаг из вкладки «Бумага», на каждой до ${String(maxPrintSizes)} размеров со своей ценой`}
-        </p>
+      <WorkFieldGroup
+        className={styles.wide}
+        title="Бумага и размеры"
+        hint={`До ${String(maxPrintPapers)} бумаг из вкладки «Бумага», на каждой до ${String(maxPrintSizes)} размеров со своей ценой`}
+      >
         <PrintSizesTable isSaving={isSaving} papers={papers} />
       </WorkFieldGroup>
       <WorkFieldGroup className={styles.wide} title="Цены в валютах" isTitleHidden>

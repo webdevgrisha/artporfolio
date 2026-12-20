@@ -18,6 +18,18 @@
   border-block-start: 1px solid var(--color-divider);
 }
 
+/* A heading and its hint, as one: closer to each other than to the fields under them. */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.groupHint {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
 .heading {
   margin: 0;
   font-size: var(--font-size-lg);

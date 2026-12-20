@@ -8,6 +8,8 @@ interface WorkFieldGroupProps {
   children: ReactNode;
   /** Changes the group's own room, such as a table across the whole form. */
   className?: string;
+  /** What holds for the whole group, read with its heading, close under it (docs/FORMS.md, rule 16). */
+  hint?: string;
   /**
    * Leaves the heading out where the fields name the group themselves, such as a frame that opens
    * by its name; the section keeps the title for screen readers.
@@ -20,6 +22,7 @@ interface WorkFieldGroupProps {
 export function WorkFieldGroup({
   children,
   className,
+  hint,
   isTitleHidden = false,
   title,
 }: WorkFieldGroupProps) {
@@ -32,9 +35,12 @@ export function WorkFieldGroup({
       aria-labelledby={isTitleHidden ? undefined : headingId}
     >
       {isTitleHidden ? null : (
-        <h2 id={headingId} className={styles.heading}>
-          {title}
-        </h2>
+        <div className={styles.head}>
+          <h2 id={headingId} className={styles.heading}>
+            {title}
+          </h2>
+          {hint ? <p className={styles.groupHint}>{hint}</p> : null}
+        </div>
       )}
       {children}
     </section>

@@ -31,11 +31,6 @@
   max-inline-size: none;
 }
 
-.hint {
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
 /* The status of the print above the groups, under a line as they are divided, as the work's. */
 .status {
   padding-block-end: var(--layout-space-8);
