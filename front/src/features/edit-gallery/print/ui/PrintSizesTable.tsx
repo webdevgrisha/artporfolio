@@ -74,7 +74,9 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
   const add = (width = "", height = "") => {
     const size = sizeOf(width, height);
 
-    change(withSizeOnPaper(papers, "", size));
+    // Not checked at once even after a save failed: a line just added is empty, not wrong, and is
+    // checked as its fields are filled or the form is saved again.
+    setValue("papers", withSizeOnPaper(papers, "", size), { shouldDirty: true });
     focusPaperOf(size.id);
   };
 
