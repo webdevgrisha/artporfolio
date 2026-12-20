@@ -131,7 +131,17 @@
 }
 
 .finalValue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: baseline;
   font-size: var(--font-size-lg);
+}
+
+/* The price before the discount, small and grey after the result, struck out. */
+.finalBefore {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 
 /* The status of the work above the groups, under a line as they are divided. */
