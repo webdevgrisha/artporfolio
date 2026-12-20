@@ -31,6 +31,8 @@ interface WorkFieldsProps {
   references: WorkReferences;
   /** Beside the status, at the end of its row: the page of a saved work on the site. */
   statusAside?: ReactNode;
+  /** At the end of the sale: the print of a saved work, sold apart from it. */
+  saleAside?: ReactNode;
 }
 
 /** The fields of a work form; they read the form from its context. */
@@ -40,6 +42,7 @@ export function WorkFields({
   references: { collections, colors, materials, palettes, rates, sections },
   savedPhoto,
   savedProcessPhotos,
+  saleAside,
   statusAside,
 }: WorkFieldsProps) {
   const { control, register } = useFormContext<WorkFormValues>();
@@ -95,6 +98,7 @@ export function WorkFields({
 
       <WorkFieldGroup title="Продажа">
         <WorkSaleFields isSaving={isSaving} rates={rates} />
+        {saleAside}
       </WorkFieldGroup>
 
       <WorkFieldGroup title="Разделы и коллекция">

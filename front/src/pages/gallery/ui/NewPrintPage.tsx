@@ -1,8 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router";
 
 import { currencyRatesQuery } from "@/entities/currency";
 import { galleryPapersQuery, galleryPrintsQuery, galleryWorksQuery } from "@/entities/gallery";
 import { CreatePrintForm, worksWithoutPrint } from "@/features/edit-gallery";
+import { printWorkParam } from "@/shared/config/routes";
 import { AwaitPageData } from "@/shared/ui/page-data";
 
 import styles from "./GalleryPage.module.css";
@@ -23,13 +25,19 @@ function NewPrint() {
   const { data: prints } = useSuspenseQuery(galleryPrintsQuery);
   const { data: papers } = useSuspenseQuery(galleryPapersQuery);
   const { data: rates } = useSuspenseQuery(currencyRatesQuery);
+  const [searchParams] = useSearchParams();
+  const choices = worksWithoutPrint(works, prints);
+  // The work the form of a work sends here, chosen only if it can still have a new print.
+  const workId = searchParams.get(printWorkParam);
+  const chosen = choices.some((work) => work.id === workId) ? workId : null;
 
   return (
     <CreatePrintForm
       className={styles.form}
       papers={papers.data}
       rates={rates.data.rates}
-      works={worksWithoutPrint(works, prints)}
+      workId={chosen ?? undefined}
+      works={choices}
     />
   );
 }

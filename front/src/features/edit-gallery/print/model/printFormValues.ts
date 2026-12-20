@@ -5,9 +5,12 @@ import { formatSide } from "../../work/model/workSize";
 import type { PrintFormValues } from "./printFormSchema";
 import { emptyPrintPaperRow } from "./printRows";
 
-/** The values of a new print: no work chosen, shown on the site, as a new work, one paper to choose. */
-export function emptyPrintFormValues(): PrintFormValues {
-  return { workId: "", published: true, papers: [emptyPrintPaperRow()] };
+/**
+ * The values of a new print: of the work given or none chosen, shown on the site, as a new work,
+ * one paper to choose.
+ */
+export function emptyPrintFormValues(workId = ""): PrintFormValues {
+  return { workId, published: true, papers: [emptyPrintPaperRow()] };
 }
 
 /**

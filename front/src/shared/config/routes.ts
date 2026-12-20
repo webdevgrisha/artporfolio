@@ -43,6 +43,14 @@ export function galleryPrintPath(workId: string): string {
   return `${routes.galleryPrints}/${encodeURIComponent(workId)}`;
 }
 
+/** The search parameter of the new print page that names the work chosen in it. */
+export const printWorkParam = "work";
+
+/** The new print page with a work already chosen, opened from the form of that work. */
+export function galleryNewPrintPath(workId: string): string {
+  return `${routes.galleryPrintNew}?${new URLSearchParams({ [printWorkParam]: workId })}`;
+}
+
 /** The edit page of one section of the gallery. */
 export function gallerySectionPath(id: string): string {
   return `${routes.gallerySections}/${encodeURIComponent(id)}`;
