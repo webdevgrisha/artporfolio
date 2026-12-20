@@ -1,13 +1,25 @@
 /* In the columns of the other form fields, so the right edges line up. */
 .root {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--layout-space-6) var(--layout-space-8);
+  gap: var(--layout-space-6);
   max-inline-size: var(--form-max-inline-size);
 }
 
+/* As the hints under the fields. */
+.note {
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--layout-space-6) var(--layout-space-8);
+}
+
 @media (width >= 40rem) {
-  .root {
+  .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
