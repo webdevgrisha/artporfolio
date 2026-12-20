@@ -1,0 +1,44 @@
+/* As Combobox: the field with its chevron at the end. */
+.controlWrapper {
+  position: relative;
+}
+
+/* A text field with room at its end for the chevron. */
+.control {
+  min-block-size: var(--control-size);
+  padding-inline: var(--space-4) var(--control-size);
+  text-overflow: ellipsis;
+}
+
+/* A square at the end of the field; it shows all the suggestions and hides them. */
+.toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--control-size);
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.toggle:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+/* Points down into the list while it is closed, and up once it is open. */
+.chevron {
+  inline-size: 0.5rem;
+  block-size: auto;
+  transform: rotate(90deg);
+  transition: transform var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.chevronOpen {
+  transform: rotate(-90deg);
+}
