@@ -31,9 +31,9 @@
   inline-size: 24%;
 }
 
-/* Room for «1 500 $». */
+/* Room for «1 500 $» in the larger type of the result, after its line. */
 .finalColumn {
-  inline-size: 5.5rem;
+  inline-size: 7rem;
 }
 
 /* Room for two buttons, duplicate the size and take it out, after their line. */

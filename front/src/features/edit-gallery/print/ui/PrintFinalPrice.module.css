@@ -1,7 +1,11 @@
-/* On the line of the fields beside it. */
+/*
+ * On the line of the fields beside it, a step larger than their text, so the price a line comes to
+ * reads as its result, not as one more of its fields; the admin has one weight, so the size marks it.
+ */
 .final {
   display: flex;
   align-items: center;
   min-block-size: var(--control-size);
+  font-size: var(--font-size-lg);
   white-space: nowrap;
 }

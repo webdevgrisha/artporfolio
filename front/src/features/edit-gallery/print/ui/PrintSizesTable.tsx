@@ -99,7 +99,9 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                 Цена, $
               </th>
               <th scope="col">Скидка, %</th>
-              <th scope="col">Итого</th>
+              <th scope="col" className={styles.groupStart}>
+                Итого
+              </th>
               <th scope="col" className={styles.actionCell}>
                 <span className={styles.hidden}>Действия</span>
               </th>
@@ -187,7 +189,7 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                         disabled={isSaving}
                       />
                     </td>
-                    <td className={styles.finalCell}>
+                    <td className={clsx(styles.finalCell, styles.groupStart)}>
                       <PrintFinalPrice paperIndex={paperIndex} sizeIndex={sizeIndex} />
                     </td>
                     <td className={styles.actionCell}>
