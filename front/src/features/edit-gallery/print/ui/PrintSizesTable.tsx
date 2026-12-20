@@ -21,6 +21,7 @@ import {
 } from "../model/printSizeMoves";
 import { PrintCellInput } from "./PrintCellInput";
 import { PrintFinalPrice } from "./PrintFinalPrice";
+import { PrintLineErrors } from "./PrintLineErrors";
 import { PrintSizePresets } from "./PrintSizePresets";
 import styles from "./PrintSizesTable.module.css";
 
@@ -48,6 +49,8 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
   const addButton = React.useRef<HTMLButtonElement>(null);
   const focusAfterUpdate = useFocusAfterUpdate();
   const options = toTitleOptions(galleryPapers);
+  // The paper, the two sides, how many are left, the price, the discount, the total and the actions.
+  const columnCount = 8;
   const lineCount = papers.reduce((count, paper) => count + paper.sizes.length, 0);
   const unchosen = papers.find(({ paperId }) => paperId === "");
   // A new size joins the sizes with no paper yet, or starts them. They may go to a paper the print
@@ -116,103 +119,110 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                 const isFirstOfPaper = sizeIndex === 0;
 
                 return (
-                  <tr
-                    key={size.id}
-                    data-size-id={size.id}
-                    data-paper-start={isFirstOfPaper || undefined}
-                    className={clsx(isFirstOfPaper && styles.paperStart)}
-                  >
-                    <td>
-                      <Select
-                        className={clsx(styles.field, !isFirstOfPaper && styles.samePaper)}
-                        label="Бумага"
-                        placeholder="Выберите"
-                        options={options}
-                        disabled={isSaving}
-                        // A paper not chosen is named once, on its first line.
-                        error={isFirstOfPaper ? paperState.error?.message : undefined}
-                        isModified={paperState.isDirty}
-                        value={paper.paperId}
-                        onChange={(paperId) => {
-                          change(withSizeMoved(papers, paperIndex, sizeIndex, paperId));
-                          focusPaperOf(size.id);
-                        }}
-                      />
-                    </td>
-                    <td className={styles.widthCell}>
-                      <PrintCellInput
-                        label="Ширина, см"
-                        name={`${name}.width`}
-                        inputMode="decimal"
-                        disabled={isSaving}
-                        deps={[sizes]}
-                      />
-                    </td>
-                    <td>
-                      <PrintCellInput
-                        label="Высота, см"
-                        name={`${name}.height`}
-                        inputMode="decimal"
-                        disabled={isSaving}
-                        deps={[sizes]}
-                      />
-                    </td>
-                    <td className={styles.groupStart}>
-                      <PrintCellInput
-                        // A size none are left of shows its 0 in red, as the table of prints.
-                        className={clsx(size.quantity.trim() === "0" && styles.soldOut)}
-                        label="Осталось"
-                        name={`${name}.quantity`}
-                        inputMode="numeric"
-                        disabled={isSaving}
-                      />
-                    </td>
-                    <td className={styles.groupStart}>
-                      <PrintCellInput
-                        label="Цена, $"
-                        name={`${name}.price`}
-                        inputMode="numeric"
-                        disabled={isSaving}
-                        deps={[`${name}.discount`]}
-                      />
-                    </td>
-                    <td>
-                      <PrintCellInput
-                        label="Скидка, %"
-                        name={`${name}.discount`}
-                        inputMode="numeric"
-                        placeholder="—"
-                        disabled={isSaving}
-                      />
-                    </td>
-                    <td className={clsx(styles.finalCell, styles.groupStart)}>
-                      <PrintFinalPrice paperIndex={paperIndex} sizeIndex={sizeIndex} />
-                    </td>
-                    <td className={styles.actionCell}>
-                      <IconAction
-                        label={`Дублировать размер ${size.width || "…"} × ${size.height || "…"}`}
-                        disabled={isSaving || !canAddSize}
-                        onClick={() => {
-                          const duplicated = withSizeDuplicated(papers, paperIndex, sizeIndex);
+                  <React.Fragment key={size.id}>
+                    <tr
+                      data-size-id={size.id}
+                      data-paper-start={isFirstOfPaper || undefined}
+                      className={clsx(isFirstOfPaper && styles.paperStart)}
+                    >
+                      <td>
+                        <Select
+                          className={clsx(styles.field, !isFirstOfPaper && styles.samePaper)}
+                          label="Бумага"
+                          placeholder="Выберите"
+                          options={options}
+                          disabled={isSaving}
+                          // A paper not chosen is named once, on its first line.
+                          error={isFirstOfPaper ? paperState.error?.message : undefined}
+                          isModified={paperState.isDirty}
+                          value={paper.paperId}
+                          onChange={(paperId) => {
+                            change(withSizeMoved(papers, paperIndex, sizeIndex, paperId));
+                            focusPaperOf(size.id);
+                          }}
+                        />
+                      </td>
+                      <td className={styles.widthCell}>
+                        <PrintCellInput
+                          label="Ширина, см"
+                          name={`${name}.width`}
+                          inputMode="decimal"
+                          disabled={isSaving}
+                          deps={[sizes]}
+                        />
+                      </td>
+                      <td>
+                        <PrintCellInput
+                          label="Высота, см"
+                          name={`${name}.height`}
+                          inputMode="decimal"
+                          disabled={isSaving}
+                          deps={[sizes]}
+                        />
+                      </td>
+                      <td className={styles.groupStart}>
+                        <PrintCellInput
+                          // A size none are left of shows its 0 in red, as the table of prints.
+                          className={clsx(size.quantity.trim() === "0" && styles.soldOut)}
+                          label="Осталось"
+                          name={`${name}.quantity`}
+                          inputMode="numeric"
+                          disabled={isSaving}
+                        />
+                      </td>
+                      <td className={styles.groupStart}>
+                        <PrintCellInput
+                          label="Цена, $"
+                          name={`${name}.price`}
+                          inputMode="numeric"
+                          disabled={isSaving}
+                          deps={[`${name}.discount`]}
+                        />
+                      </td>
+                      <td>
+                        <PrintCellInput
+                          label="Скидка, %"
+                          name={`${name}.discount`}
+                          inputMode="numeric"
+                          placeholder="—"
+                          disabled={isSaving}
+                        />
+                      </td>
+                      <td className={clsx(styles.finalCell, styles.groupStart)}>
+                        <PrintFinalPrice paperIndex={paperIndex} sizeIndex={sizeIndex} />
+                      </td>
+                      <td className={styles.actionCell}>
+                        <IconAction
+                          label={`Дублировать размер ${size.width || "…"} × ${size.height || "…"}`}
+                          disabled={isSaving || !canAddSize}
+                          onClick={() => {
+                            const duplicated = withSizeDuplicated(papers, paperIndex, sizeIndex);
 
-                          change(duplicated.papers);
-                          if (duplicated.sizeId !== null) focusPaperOf(duplicated.sizeId);
-                        }}
-                      >
-                        <CopyIcon className={styles.actionIcon} />
-                      </IconAction>
-                      <IconAction
-                        label={`Убрать размер ${size.width || "…"} × ${size.height || "…"}`}
-                        disabled={isSaving || lineCount === 1}
-                        onClick={() => {
-                          change(withoutSize(papers, paperIndex, sizeIndex));
-                          focusAfterUpdate(() => addButton.current?.focus());
-                        }}
-                      >
-                        <TrashIcon className={styles.actionIcon} />
-                      </IconAction>
-                    </td>
-                  </tr>
+                            change(duplicated.papers);
+                            if (duplicated.sizeId !== null) focusPaperOf(duplicated.sizeId);
+                          }}
+                        >
+                          <CopyIcon className={styles.actionIcon} />
+                        </IconAction>
+                        <IconAction
+                          label={`Убрать размер ${size.width || "…"} × ${size.height || "…"}`}
+                          disabled={isSaving || lineCount === 1}
+                          onClick={() => {
+                            change(withoutSize(papers, paperIndex, sizeIndex));
+                            focusAfterUpdate(() => addButton.current?.focus());
+                          }}
+                        >
+                          <TrashIcon className={styles.actionIcon} />
+                        </IconAction>
+                      </td>
+                    </tr>
+                    <PrintLineErrors
+                      columnCount={columnCount}
+                      isFirstOfPaper={isFirstOfPaper}
+                      paperIndex={paperIndex}
+                      sizeIndex={sizeIndex}
+                    />
+                  </React.Fragment>
                 );
               }),
             )}

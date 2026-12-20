@@ -87,6 +87,26 @@
   inset-block-start: calc(var(--space-4) + var(--control-size) / 2);
 }
 
+/*
+ * The errors of a line stand under it in one line, close, in the colour of an error; the fields keep
+ * theirs for a screen reader only, so a narrow cell breaks no word, and their red frame shows which.
+ */
+.field > p {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.table .errorLine td {
+  padding-block: 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+  border: none;
+}
+
 /* What is sold, how many are left, and what it costs, apart by a light line. */
 .table .groupStart {
   padding-inline-start: var(--space-3);
@@ -253,6 +273,20 @@
     display: flex;
     grid-area: action;
     align-items: flex-end;
+  }
+
+  /* A card shows the errors under its fields, so the line under it goes. */
+  .table .errorLine {
+    display: none;
+  }
+
+  .field > p {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    white-space: normal;
+    clip-path: none;
   }
 
   .field label {
