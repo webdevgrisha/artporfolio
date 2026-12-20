@@ -17,8 +17,10 @@ export function CurrencyDisclosure({ children }: CurrencyDisclosureProps) {
   return (
     <details className={styles.root}>
       <summary className={styles.summary}>
-        <span>Цены в валютах</span>
-        <span className={styles.hint}>со скидкой, как на сайте</span>
+        <span className={styles.label}>
+          <span>Цены в валютах</span>
+          <span className={styles.hint}>со скидкой, как на сайте</span>
+        </span>
         <ChevronRightIcon className={styles.chevron} />
       </summary>
       <div className={styles.body}>{children}</div>

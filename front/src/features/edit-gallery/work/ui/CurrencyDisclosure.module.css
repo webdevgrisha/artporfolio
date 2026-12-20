@@ -29,6 +29,24 @@
   }
 }
 
+/* The name and what the prices are on one line; on a phone, one under the other. */
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  align-items: baseline;
+}
+
+@media (width < 40rem) {
+  .summary {
+    padding-block: var(--space-3);
+  }
+
+  .label {
+    flex-direction: column;
+  }
+}
+
 .hint {
   color: var(--color-text-muted);
 }
