@@ -9,6 +9,7 @@ import { CopyIcon, TrashIcon } from "@/shared/ui/icon";
 import { IconAction } from "@/shared/ui/icon-button";
 import { Select } from "@/shared/ui/select";
 
+import { tidyPriceText } from "../../work/model/workPriceInput";
 import { toTitleOptions } from "../../work/model/workReferences";
 import type { PrintFormValues } from "../model/printFormSchema";
 import type { PrintPaperRow } from "../model/printRows";
@@ -87,7 +88,9 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
         <table className={styles.table}>
           <colgroup>
             <col className={styles.paperColumn} />
-            <col span={5} />
+            <col span={3} />
+            <col className={styles.priceColumn} />
+            <col />
             <col className={styles.finalColumn} />
             <col className={styles.actionColumn} />
           </colgroup>
@@ -179,6 +182,7 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                           inputMode="numeric"
                           disabled={isSaving}
                           deps={[`${name}.discount`]}
+                          tidy={tidyPriceText}
                         />
                       </td>
                       <td>

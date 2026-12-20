@@ -303,7 +303,8 @@ describe("the price in the form", () => {
       },
     });
 
-    expect(values).toMatchObject({ originalDiscount: "10", originalPrice: "1500" });
+    // Split into thousands, as the field shows it once left; Intl puts a no-break space.
+    expect(values).toMatchObject({ originalDiscount: "10", originalPrice: "1\u00a0500" });
     expect(toOriginalBody(values)).toEqual({
       status: "available",
       price: { amount: 1500, currency: "USD", discountPercent: 10 },

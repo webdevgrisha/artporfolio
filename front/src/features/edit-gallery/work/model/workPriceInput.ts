@@ -6,6 +6,7 @@ import {
   type WorkPrice,
 } from "@/entities/gallery";
 
+import { toAmountText } from "./priceText";
 import { discountedAmount } from "./workPriceAmount";
 
 /** The currency the form sets a price in; the only one for now. */
@@ -85,6 +86,16 @@ export function discountError(text: string, priceText: string): string | null {
   return amount >= 1 && discountedAmount(amount, percent) < 1
     ? "Итоговая цена получается 0 $, уменьшите скидку"
     : null;
+}
+
+/**
+ * The price as typed, split into thousands once its field is left, «2100» into «2 100», as the form
+ * shows a saved price; anything else, empty or wrong, as typed, so its error still points at it.
+ */
+export function tidyPriceText(text: string): string {
+  if (text.trim() === "" || priceError(text) !== null) return text;
+
+  return toAmountText(parseWholeNumber(text));
 }
 
 /**

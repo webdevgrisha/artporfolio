@@ -2,6 +2,7 @@ import React from "react";
 import {
   type FieldPathByValue,
   type FieldValues,
+  type PathValue,
   useFormContext,
   useFormState,
   useWatch,
@@ -10,6 +11,7 @@ import {
 import type { CurrencyRates } from "@/entities/currency";
 import { Input } from "@/shared/ui/input";
 
+import { tidyPriceText } from "../model/workPriceInput";
 import { FinalPrice } from "./FinalPrice";
 import { WorkCurrencyPrices } from "./WorkCurrencyPrices";
 import styles from "./WorkFields.module.css";
@@ -42,7 +44,7 @@ export function WorkPriceFields<TValues extends FieldValues>({
   priceHint,
   rates,
 }: WorkPriceFieldsProps<TValues>) {
-  const { control, getFieldState, register } = useFormContext<TValues>();
+  const { control, getFieldState, register, setValue } = useFormContext<TValues>();
   const formState = useFormState({ control });
   // By the path, as a price may be of a size in a list.
   const priceState = getFieldState(names.price, formState);
@@ -70,6 +72,17 @@ export function WorkPriceFields<TValues extends FieldValues>({
           error={priceState.error?.message}
           isModified={priceState.isDirty}
           {...priceField}
+          onBlur={(event) => {
+            // Split into thousands as a saved price is shown, without marking an unchanged one.
+            setValue(
+              names.price,
+              tidyPriceText(event.target.value) as PathValue<TValues, typeof names.price>,
+              {
+                shouldDirty: true,
+              },
+            );
+            void priceField.onBlur(event);
+          }}
         />
         <Input
           id={discountId}

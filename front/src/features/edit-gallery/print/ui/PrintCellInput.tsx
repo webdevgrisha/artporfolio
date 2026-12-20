@@ -22,6 +22,8 @@ interface PrintCellInputProps {
   placeholder?: string;
   /** Fields checked again when this one changes, such as the other sizes of the paper. */
   deps?: FieldPath<PrintFormValues>[];
+  /** What the text becomes once the field is left, such as a price split into thousands. */
+  tidy?: (text: string) => string;
 }
 
 /** A field of a size on a line of the table of sizes; its error shows under it, as any field's. */
@@ -33,8 +35,9 @@ export function PrintCellInput({
   label,
   name,
   placeholder,
+  tidy,
 }: PrintCellInputProps) {
-  const { control } = useFormContext<PrintFormValues>();
+  const { control, setValue } = useFormContext<PrintFormValues>();
   // Controlled, as a line moves to the sizes of another paper and its fields change their names.
   const { field, fieldState } = useController({ control, name, rules: { deps } });
 
@@ -51,7 +54,11 @@ export function PrintCellInput({
       ref={field.ref}
       name={field.name}
       value={field.value}
-      onBlur={field.onBlur}
+      onBlur={(event) => {
+        // Through the form, so an unchanged value is not marked.
+        if (tidy) setValue(name, tidy(event.target.value), { shouldDirty: true });
+        field.onBlur();
+      }}
       onChange={field.onChange}
     />
   );

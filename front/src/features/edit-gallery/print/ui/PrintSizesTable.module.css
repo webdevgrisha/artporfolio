@@ -16,12 +16,12 @@
 
 /*
  * Across the whole form, the fields as wide as their columns; never so narrow that a field cannot
- * hold «29,7» or «1500» (measured in Chromium, Firefox and WebKit: from 58rem, one more against
- * the rounding of the text and for the fallback font), the table scrolls instead.
+ * hold «29,7» or a price of «99 999» (measured in Chromium, Firefox and WebKit, with a rem more
+ * against the rounding of the text and for the fallback font), the table scrolls instead.
  */
 .table {
   inline-size: 100%;
-  min-inline-size: 59rem;
+  min-inline-size: 61rem;
   table-layout: fixed;
   /* Lines kept inside the cells: collapsed, the outer ones stick out half their width and scroll. */
   border-spacing: 0;
@@ -31,6 +31,11 @@
 /* Room for a long title of a paper and the chevron. */
 .paperColumn {
   inline-size: 24%;
+}
+
+/* Room for a price split into thousands, «99 999», wider than a size or a count. */
+.priceColumn {
+  inline-size: 7.5rem;
 }
 
 /* Room for «1 500 $» in the larger type of the result, after its line. */
