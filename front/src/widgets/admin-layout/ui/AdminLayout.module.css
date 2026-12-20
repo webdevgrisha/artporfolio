@@ -30,7 +30,7 @@
   margin-block-end: var(--layout-space-6);
 }
 
-/* The title, then the breadcrumbs, above the frame. */
+/* The way to the page, then its title, above the frame. */
 .pageHeader {
   display: flex;
   flex-direction: column;
