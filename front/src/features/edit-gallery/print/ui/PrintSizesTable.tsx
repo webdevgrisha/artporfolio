@@ -144,7 +144,6 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                         label="Ширина, см"
                         name={`${name}.width`}
                         inputMode="decimal"
-                        placeholder="21"
                         disabled={isSaving}
                         deps={[sizes]}
                       />
@@ -154,7 +153,6 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                         label="Высота, см"
                         name={`${name}.height`}
                         inputMode="decimal"
-                        placeholder="29,7"
                         disabled={isSaving}
                         deps={[sizes]}
                       />
@@ -166,7 +164,6 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                         label="Осталось"
                         name={`${name}.quantity`}
                         inputMode="numeric"
-                        placeholder="20"
                         disabled={isSaving}
                       />
                     </td>
@@ -175,7 +172,6 @@ export function PrintSizesTable({ isSaving, papers: galleryPapers }: PrintSizesT
                         label="Цена, $"
                         name={`${name}.price`}
                         inputMode="numeric"
-                        placeholder="60"
                         disabled={isSaving}
                         deps={[`${name}.discount`]}
                       />
