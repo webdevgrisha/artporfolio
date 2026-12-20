@@ -31,6 +31,11 @@ export function countError(text: string, min: number, max: number): string | nul
     return "Введите количество";
   }
 
+  // A number below zero is too small, not no number.
+  if (/^-\s*\d/.test(text)) {
+    return `Не меньше ${min.toLocaleString("ru")}`;
+  }
+
   if (!/^\d+$/.test(text)) {
     return "Введите целое число";
   }

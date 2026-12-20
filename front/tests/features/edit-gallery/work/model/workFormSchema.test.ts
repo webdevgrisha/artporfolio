@@ -89,6 +89,10 @@ describe("workFormSchema", () => {
       height: [`Не больше ${(10_000).toLocaleString("ru")}`],
       width: ["Размер больше нуля"],
     });
+    expect(fieldErrors(workFormSchema, { ...work, width: "-21", height: "-29,7" })).toEqual({
+      height: ["Размер больше нуля"],
+      width: ["Размер больше нуля"],
+    });
   });
 
   it("takes a year from 1900 up to this year", () => {
@@ -250,6 +254,9 @@ describe("the price in the form", () => {
     expect(fieldErrors(workFormSchema, { ...work, originalPrice: "0" })).toEqual({
       originalPrice: ["Цена больше нуля"],
     });
+    expect(fieldErrors(workFormSchema, { ...work, originalPrice: "-50" })).toEqual({
+      originalPrice: ["Цена больше нуля"],
+    });
     expect(fieldErrors(workFormSchema, { ...work, originalPrice: "100000001" })).toEqual({
       originalPrice: [`Не больше ${(100_000_000).toLocaleString("ru")}`],
     });
@@ -263,6 +270,9 @@ describe("the price in the form", () => {
       originalDiscount: ["От 1 до 99"],
     });
     expect(fieldErrors(workFormSchema, { ...priced, originalDiscount: "100" })).toEqual({
+      originalDiscount: ["От 1 до 99"],
+    });
+    expect(fieldErrors(workFormSchema, { ...priced, originalDiscount: "-10" })).toEqual({
       originalDiscount: ["От 1 до 99"],
     });
     expect(fieldErrors(workFormSchema, { ...priced, originalDiscount: "12,5" })).toEqual({
@@ -392,6 +402,9 @@ describe("the edition in the form", () => {
     });
     expect(fieldErrors(workFormSchema, { ...edition, editionCopies: "1" })).toEqual({
       editionCopies: ["Не меньше 2"],
+    });
+    expect(fieldErrors(workFormSchema, { ...edition, editionQuantity: "-3" })).toEqual({
+      editionQuantity: ["Не меньше 0"],
     });
     expect(fieldErrors(workFormSchema, { ...edition, editionCopies: "1001" })).toEqual({
       editionCopies: [`Не больше ${(1_000).toLocaleString("ru")}`],

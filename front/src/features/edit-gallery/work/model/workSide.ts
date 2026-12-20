@@ -15,6 +15,8 @@ export const sideSchema = z
   .string()
   .trim()
   .min(1, "Введите размер")
+  // A number below zero is too small, not no number.
+  .pipe(z.string().refine((text) => !/^-\s*\d/.test(text), "Размер больше нуля"))
   .pipe(z.string().regex(sidePattern, "Введите число, например 29,7"))
   .pipe(
     z
