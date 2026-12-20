@@ -84,7 +84,6 @@ export function WorkSaleFields({ isSaving, rates }: WorkSaleFieldsProps) {
             hint={`Сколько оттисков напечатано, от ${String(minEditionCopies)} до ${maxEditionCopies.toLocaleString("ru")}`}
             inputMode="numeric"
             autoComplete="off"
-            placeholder="30"
             disabled={isSaving}
             error={errors.editionCopies?.message}
             isModified={Boolean(dirtyFields.editionCopies)}
@@ -96,7 +95,6 @@ export function WorkSaleFields({ isSaving, rates }: WorkSaleFieldsProps) {
             hint="Не больше тиража; 0 — все проданы"
             inputMode="numeric"
             autoComplete="off"
-            placeholder="12"
             disabled={isSaving}
             error={errors.editionQuantity?.message}
             isModified={Boolean(dirtyFields.editionQuantity)}

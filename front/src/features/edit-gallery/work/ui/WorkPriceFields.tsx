@@ -66,7 +66,6 @@ export function WorkPriceFields<TValues extends FieldValues>({
           hint={priceHint}
           inputMode="numeric"
           autoComplete="off"
-          placeholder="1 500"
           disabled={isSaving}
           error={priceState.error?.message}
           isModified={priceState.isDirty}
@@ -79,7 +78,6 @@ export function WorkPriceFields<TValues extends FieldValues>({
           hint="Необязательно"
           inputMode="numeric"
           autoComplete="off"
-          placeholder="10"
           disabled={isSaving}
           error={discountState.error?.message}
           isModified={discountState.isDirty}

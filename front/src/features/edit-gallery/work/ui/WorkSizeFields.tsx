@@ -23,7 +23,6 @@ export function WorkSizeFields({ isSaving }: WorkSizeFieldsProps) {
         label="Ширина, см"
         inputMode="decimal"
         autoComplete="off"
-        placeholder="50"
         disabled={isSaving}
         error={errors.width?.message}
         isModified={Boolean(dirtyFields.width)}
@@ -34,7 +33,6 @@ export function WorkSizeFields({ isSaving }: WorkSizeFieldsProps) {
         label="Высота, см"
         inputMode="decimal"
         autoComplete="off"
-        placeholder="70"
         disabled={isSaving}
         error={errors.height?.message}
         isModified={Boolean(dirtyFields.height)}

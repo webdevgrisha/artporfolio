@@ -86,7 +86,6 @@ export function CollectionFields({
             inputMode="numeric"
             autoComplete="off"
             maxLength={4}
-            placeholder={String(new Date().getFullYear())}
             disabled={isSaving}
             error={errors.startYear?.message}
             isModified={Boolean(dirtyFields.startYear)}
