@@ -22,7 +22,8 @@ interface PrintFieldsProps {
  * The fields of a print form under their headings; they read the form from its context. The groups
  * take the whole width of the form, as its table of sizes needs it, so the lines between them do.
  * Whether the site offers the print stays in view above them, not in a group (docs/FORMS.md, rule
- * 9), and its prices in currencies fold inside the sizes they are of.
+ * 9). The prices in currencies are a group of their own after the sizes, as they are only read, not
+ * typed, folded in the frame of the price of a work, which names them.
  */
 export function PrintFields({ isSaving, papers, rates, work }: PrintFieldsProps) {
   return (
@@ -36,6 +37,8 @@ export function PrintFields({ isSaving, papers, rates, work }: PrintFieldsProps)
           {`До ${String(maxPrintPapers)} бумаг из вкладки «Бумага», на каждой до ${String(maxPrintSizes)} размеров со своей ценой`}
         </p>
         <PrintSizesTable isSaving={isSaving} papers={papers} />
+      </WorkFieldGroup>
+      <WorkFieldGroup className={styles.wide} title="Цены в валютах" isTitleHidden>
         <PrintCurrencyTable papers={papers} rates={rates} />
       </WorkFieldGroup>
     </div>

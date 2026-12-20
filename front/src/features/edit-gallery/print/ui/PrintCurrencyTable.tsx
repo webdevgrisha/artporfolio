@@ -1,8 +1,10 @@
 import clsx from "clsx";
 import { useFormContext, useWatch } from "react-hook-form";
+import { Link } from "react-router";
 
 import { type CurrencyRates, currencies, currencyLabels } from "@/entities/currency";
 import type { GalleryPaper } from "@/entities/gallery";
+import { routes } from "@/shared/config/routes";
 
 import { formatPrice } from "../../work/model/formatPrice";
 import { discountedAmount, discountedPriceIn } from "../../work/model/workPriceAmount";
@@ -17,8 +19,9 @@ interface PrintCurrencyTableProps {
 }
 
 /**
- * What every size of the print costs in each currency with a rate, as the site will show it, once
- * for the whole form and folded, instead of under each price.
+ * What every size of the print costs in each currency with a rate, as the site will show it,
+ * folded, as they are only to check. The currencies are the rows and the sizes the columns: there
+ * are a dozen currencies and a print has a few sizes, so the table fits the form.
  */
 export function PrintCurrencyTable({ papers: galleryPapers, rates }: PrintCurrencyTableProps) {
   const { control } = useFormContext<PrintFormValues>();
@@ -49,49 +52,65 @@ export function PrintCurrencyTable({ papers: galleryPapers, rates }: PrintCurren
 
   return (
     <CurrencyDisclosure>
-      {lines.length === 0 || shown.length === 0 ? (
-        <p className={styles.muted}>Появятся, когда у размеров будет цена</p>
-      ) : (
-        <div className={styles.scroll}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col" className={styles.text}>
-                  Бумага
-                </th>
-                <th scope="col" className={styles.text}>
-                  Размер, см
-                </th>
-                <th scope="col">USD</th>
-                {shown.map(({ currency }) => (
-                  <th key={currency} scope="col" title={currencyLabels[currency]}>
-                    {currency}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {lines.map(({ id, isFirstOfPaper, paper, size, typed }) => (
-                <tr key={id}>
-                  {/* The paper reads plainly on its lines after the first, as in the sizes. */}
-                  <th scope="row" className={clsx(!isFirstOfPaper && styles.samePaper)}>
-                    {paper}
-                  </th>
-                  <td className={styles.text}>{size}</td>
-                  <td>
-                    {formatPrice(discountedAmount(typed.amount, typed.discount), workFormCurrency)}
-                  </td>
-                  {shown.map(({ currency, rate }) => (
-                    <td key={currency}>
-                      {formatPrice(discountedPriceIn(typed.amount, rate, typed.discount), currency)}
+      <div className={styles.root}>
+        {/* The prices are computed, so a wrong one is mended where the rates are. */}
+        <p className={styles.muted}>
+          По курсам со страницы{" "}
+          <Link className={styles.link} to={routes.currencies}>
+            «Валюты»
+          </Link>
+        </p>
+        {lines.length === 0 || shown.length === 0 ? (
+          <p className={styles.muted}>Появятся, когда у размеров будет цена</p>
+        ) : (
+          <div className={styles.scroll}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <td />
+                  {lines.map(({ id, isFirstOfPaper, paper, size }) => (
+                    <th key={id} scope="col">
+                      {/* The paper reads plainly on its sizes after the first, as in the sizes. */}
+                      <span className={clsx(styles.paper, !isFirstOfPaper && styles.samePaper)}>
+                        {paper}
+                      </span>
+                      <span className={styles.size}>{size}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">{workFormCurrency}</th>
+                  {lines.map(({ id, typed }) => (
+                    <td key={id}>
+                      {formatPrice(
+                        discountedAmount(typed.amount, typed.discount),
+                        workFormCurrency,
+                      )}
                     </td>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+                {shown.map(({ currency, rate }) => (
+                  <tr key={currency}>
+                    <th scope="row" title={currencyLabels[currency]}>
+                      {currency}
+                    </th>
+                    {lines.map(({ id, typed }) => (
+                      <td key={id}>
+                        {formatPrice(
+                          discountedPriceIn(typed.amount, rate, typed.discount),
+                          currency,
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </CurrencyDisclosure>
   );
 }
