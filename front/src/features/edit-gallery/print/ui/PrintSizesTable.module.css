@@ -10,6 +10,7 @@
 
 /* Scrolls the table on its own where the form is narrower than it. */
 .scroll {
+  container-type: inline-size;
   overflow-x: auto;
 }
 
@@ -104,8 +105,30 @@
   padding-block: 0 var(--space-2);
   font-size: var(--font-size-sm);
   color: var(--color-danger);
-  white-space: normal;
   border: none;
+}
+
+/*
+ * The line keeps to the part of the table in view, as the columns that stay while it scrolls: from
+ * its start to the actions, wrapping between its errors, never inside one.
+ */
+.errorText {
+  position: sticky;
+  inset-inline-start: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  max-inline-size: calc(100cqi - (var(--min-tap-target-size) * 2 + var(--space-4)));
+}
+
+.errorItem {
+  white-space: nowrap;
+}
+
+/* The dot ends the error before it, so a wrapped line starts with an error, not a dot. */
+.errorItem:not(:last-child)::after {
+  margin-inline-start: var(--space-2);
+  content: "·";
 }
 
 /* What is sold, how many are left, and what it costs, apart by a light line. */

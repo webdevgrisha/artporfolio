@@ -52,13 +52,12 @@ export function PrintLineErrors({
   return (
     <tr className={styles.errorLine}>
       <td colSpan={columnCount}>
-        <span aria-hidden="true">
-          {messages
-            .map(
-              ([title, message]) =>
-                `${title}: ${message.charAt(0).toLowerCase()}${message.slice(1)}`,
-            )
-            .join(" · ")}
+        <span className={styles.errorText} aria-hidden="true">
+          {messages.map(([title, message]) => (
+            <span key={title} className={styles.errorItem}>
+              {`${title}: ${message.charAt(0).toLowerCase()}${message.slice(1)}`}
+            </span>
+          ))}
         </span>
       </td>
     </tr>
