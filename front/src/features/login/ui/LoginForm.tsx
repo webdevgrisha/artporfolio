@@ -62,6 +62,7 @@ export function LoginForm({ isSubmitting, onSubmit, submitError }: LoginFormProp
       <Button
         className={styles.submitButton}
         type="submit"
+        variant="filled"
         disabled={isSubmitting}
         aria-busy={isSubmitting}
       >

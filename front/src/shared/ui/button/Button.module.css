@@ -36,6 +36,19 @@
   background: var(--color-surface-emphasis);
 }
 
+/* The main action: the colours of a pressed button, so it reads first among the outlined ones. */
+.filled {
+  color: var(--color-text-emphasis);
+  background: var(--color-surface-emphasis);
+  border-color: var(--color-surface-emphasis);
+}
+
+@media (hover: hover) {
+  .filled:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--color-surface-emphasis) 80%, var(--color-surface));
+  }
+}
+
 .text {
   min-inline-size: auto;
   padding-inline: var(--space-2);
@@ -69,4 +82,10 @@
 
 .text:disabled {
   border-color: transparent;
+}
+
+/* Disabled only while it runs, its spinner inside: it keeps its look, so it does not blink. */
+.filled:disabled {
+  color: var(--color-text-emphasis);
+  border-color: var(--color-surface-emphasis);
 }

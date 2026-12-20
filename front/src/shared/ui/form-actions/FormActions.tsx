@@ -47,6 +47,7 @@ export function FormActions({
         ref={saveButtonRef}
         className={styles.saveButton}
         type="submit"
+        variant="filled"
         disabled={isSaving}
         aria-busy={isSaving}
       >
