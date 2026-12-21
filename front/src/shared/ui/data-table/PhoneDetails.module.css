@@ -1,0 +1,10 @@
+/* Muted, as the other lines under a title; a part with a color of its own, a status, keeps it. */
+.root {
+  color: var(--color-text-muted);
+}
+
+@media (width >= 40rem) {
+  .root {
+    display: none;
+  }
+}

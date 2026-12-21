@@ -19,7 +19,10 @@
   }
 }
 
-/* A phone has room for the photo, the title and the actions; the rest is on the page of the item. */
+/*
+ * A phone has room for the photo, the title and the actions; what a row is opened for goes in a
+ * line under the title, see `PhoneDetails`, and the rest is on the page of the item.
+ */
 @media (width < 40rem) {
   .hiddenOnPhone {
     display: none;
