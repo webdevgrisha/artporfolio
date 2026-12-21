@@ -11,6 +11,7 @@ import type { PrintSizeRow } from "@/features/edit-gallery/print/model/printRows
 import {
   fewestPrintsLeft,
   lowestPrintPrice,
+  printsLeft,
 } from "@/features/edit-gallery/print/model/printSummary";
 import { worksWithoutPrint } from "@/features/edit-gallery/print/model/printsTableView";
 import { toPrintBody } from "@/features/edit-gallery/print/model/toPrintBody";
@@ -204,11 +205,24 @@ describe("the table of prints", () => {
       ],
     };
 
-    expect(lowestPrintPrice(print)).toBe(40);
+    expect(lowestPrintPrice(print)).toEqual(price(40));
     // One size sold out is what the admin looks for, whatever is left of the others.
     expect(fewestPrintsLeft(print)).toBe(0);
     expect(lowestPrintPrice({ published: true, papers: [] })).toBeUndefined();
     expect(fewestPrintsLeft({ published: true, papers: [] })).toBeUndefined();
+  });
+
+  it("counts the prints left in all, of every size on every paper, for a phone", () => {
+    const print = {
+      published: true,
+      papers: [
+        { paperId: "cotton", sizes: [sized("a", 80, 2), sized("b", 40, 3)] },
+        { paperId: "rice", sizes: [sized("c", 1500, 0)] },
+      ],
+    };
+
+    expect(printsLeft(print)).toBe(5);
+    expect(printsLeft({ published: true, papers: [] })).toBe(0);
   });
 
   it("lists the sizes of a print paper by paper, naming each paper over its first size", () => {

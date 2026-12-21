@@ -1,15 +1,22 @@
-import type { PrintSize, WorkPrint } from "@/entities/gallery";
+import type { PrintSize, WorkPrice, WorkPrint } from "@/entities/gallery";
 
 /** Every size of the print, of all its papers. */
 function sizesOf({ papers }: WorkPrint): PrintSize[] {
   return papers.flatMap(({ sizes }) => sizes);
 }
 
-/** The lowest price of a print after its discount, of any size on any paper; undefined for none. */
-export function lowestPrintPrice(print: WorkPrint): number | undefined {
-  const amounts = sizesOf(print).map(({ price }) => price.finalAmount);
-
-  return amounts.length === 0 ? undefined : Math.min(...amounts);
+/**
+ * The lowest price of a print after its discount, of any size on any paper, with its currency;
+ * undefined for none.
+ */
+export function lowestPrintPrice(print: WorkPrint): WorkPrice | undefined {
+  return sizesOf(print)
+    .map(({ price }) => price)
+    .reduce<WorkPrice | undefined>(
+      (lowest, price) =>
+        lowest === undefined || price.finalAmount < lowest.finalAmount ? price : lowest,
+      undefined,
+    );
 }
 
 /**
@@ -20,4 +27,9 @@ export function fewestPrintsLeft(print: WorkPrint): number | undefined {
   const quantities = sizesOf(print).map(({ quantity }) => quantity);
 
   return quantities.length === 0 ? undefined : Math.min(...quantities);
+}
+
+/** How many prints are left in all, of every size on every paper. */
+export function printsLeft(print: WorkPrint): number {
+  return sizesOf(print).reduce((sum, { quantity }) => sum + quantity, 0);
 }

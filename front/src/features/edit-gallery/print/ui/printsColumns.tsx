@@ -1,6 +1,4 @@
-import { Link } from "react-router";
-
-import { galleryPrintPath, galleryWorkPath } from "@/shared/config/routes";
+import { galleryPrintPath } from "@/shared/config/routes";
 import { compareText } from "@/shared/lib/compareText";
 import {
   actionsColumn,
@@ -16,6 +14,7 @@ import { fewestPrintsLeft, lowestPrintPrice } from "../model/printSummary";
 import type { PrintRow } from "../model/printsTableView";
 import { PrintLinesCell } from "./PrintLinesCell";
 import styles from "./PrintsList.module.css";
+import { PrintTitleCell } from "./PrintTitleCell";
 
 interface PrintsColumnsParams {
   /** The works whose prints are being deleted, by id. */
@@ -45,16 +44,7 @@ export function printsColumns({
       header: "Работа",
       accessorFn: (row) => row.item.title,
       sortFn: (a, b) => compareText(a.original.item.title, b.original.item.title),
-      // The work the print is of opens by its title; the print opens by the pencil. A hidden print
-      // says so under it, muted, as a hidden work in the table of works.
-      cell: ({ row: { original } }) => (
-        <>
-          <Link className={styles.workLink} to={galleryWorkPath(original.item.id)}>
-            {original.item.title}
-          </Link>
-          {original.item.print.published ? null : <div className={styles.muted}>скрыт</div>}
-        </>
-      ),
+      cell: ({ row: { original } }) => <PrintTitleCell row={original.item} />,
     },
     {
       id: "paper",
@@ -96,7 +86,7 @@ export function printsColumns({
       header: "Цена",
       meta: { className: styles.priceColumn, hiddenOnPhone: true },
       // By the lowest price, as the site sorts; a print without a size stays last.
-      accessorFn: (row) => lowestPrintPrice(row.item.print),
+      accessorFn: (row) => lowestPrintPrice(row.item.print)?.finalAmount,
       sortFn: "basic",
       sortUndefined: "last",
       // What a visitor pays, with the discount under it, muted, as the table of works shows it.
