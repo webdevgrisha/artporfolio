@@ -21,7 +21,11 @@ export function TableBody<TData extends RowData>({ table }: TableBodyProps<TData
             return (
               <td
                 key={cell.id}
-                className={clsx(meta?.className, meta?.hiddenOnPhone && columnStyles.hiddenOnPhone)}
+                className={clsx(
+                  meta?.className,
+                  meta?.hiddenOnPhone && columnStyles.hiddenOnPhone,
+                  meta?.isPinned && columnStyles.pinnedColumn,
+                )}
               >
                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
               </td>

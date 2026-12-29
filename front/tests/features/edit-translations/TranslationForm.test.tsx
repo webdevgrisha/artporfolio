@@ -15,7 +15,6 @@ import { TranslationForm } from "@/features/edit-translations/ui/TranslationForm
 import { sessionExpiredMessage } from "@/shared/api/requestErrorMessages";
 import { savedMessage, showSuccessToast } from "@/shared/ui/toast";
 
-import { csrfHandler } from "../../support/handlers";
 import { recordRequests, server } from "../../support/server";
 
 const path = "/api/translations/gallery-work-1";
@@ -47,7 +46,6 @@ function setUp(language: "ar" | "en" = "en") {
   const patches: unknown[] = [];
 
   server.use(
-    csrfHandler,
     mswHttp.get(path, () => HttpResponse.json(saved)),
     mswHttp.patch(`${path}/${language}`, async ({ request }) => {
       patches.push(await request.json());
@@ -131,7 +129,6 @@ describe("TranslationForm", () => {
 
     client.setQueryData(queryKey, saved);
     server.use(
-      csrfHandler,
       mswHttp.patch(`${path}/en`, async ({ request }) => {
         patches.push(await request.json());
         return HttpResponse.json(saved);
@@ -209,7 +206,6 @@ describe("TranslationForm", () => {
     const patches: unknown[] = [];
 
     server.use(
-      csrfHandler,
       mswHttp.get(path, () => HttpResponse.json(saved)),
       mswHttp.patch(`${path}/en`, async ({ request }) => {
         patches.push(await request.json());
@@ -254,7 +250,6 @@ describe("TranslationForm", () => {
 
     client.setQueryData(queryKey, saved);
     server.use(
-      csrfHandler,
       mswHttp.get(path, async () => {
         await readEnds;
         return HttpResponse.json(saved);
@@ -295,7 +290,6 @@ describe("TranslationForm", () => {
 
     client.setQueryData(queryKey, saved);
     server.use(
-      csrfHandler,
       mswHttp.patch(`${path}/en`, async ({ request }) => {
         patches.push(await request.json());
         return HttpResponse.json(saved);

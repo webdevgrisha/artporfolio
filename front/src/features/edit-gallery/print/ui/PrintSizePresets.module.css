@@ -1,0 +1,21 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.label {
+  margin-inline-end: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+/*
+ * Each size a framed button as tall as «Добавить размер», in the type of the table and narrow, so it
+ * reads as a shortcut beside that button, not a field of a line nor a link.
+ */
+.preset {
+  min-inline-size: auto;
+  padding-inline: var(--space-3);
+  font-size: var(--font-size-md);
+}

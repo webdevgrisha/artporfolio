@@ -57,8 +57,9 @@ export const router = createBrowserRouter([
                   {
                     path: routes.gallery,
                     lazy: () => gallery().then((page) => page.galleryRoute),
-                    // The text, the works, the collections, the sections, the materials, the colors
-                    // and the palettes are saved independently; the page opens the works.
+                    // The text, the works, the prints, the collections, the sections, the materials,
+                    // the papers, the colors and the palettes are saved independently; the page
+                    // opens the works.
                     children: [
                       { index: true, element: <Navigate to={routes.galleryWorks} replace /> },
                       {
@@ -68,6 +69,10 @@ export const router = createBrowserRouter([
                       {
                         path: routes.galleryWorks,
                         lazy: () => gallery().then((page) => page.galleryWorksRoute),
+                      },
+                      {
+                        path: routes.galleryPrints,
+                        lazy: () => gallery().then((page) => page.galleryPrintsRoute),
                       },
                       {
                         path: routes.galleryCollections,
@@ -80,6 +85,10 @@ export const router = createBrowserRouter([
                       {
                         path: routes.galleryMaterials,
                         lazy: () => gallery().then((page) => page.galleryMaterialsRoute),
+                      },
+                      {
+                        path: routes.galleryPapers,
+                        lazy: () => gallery().then((page) => page.galleryPapersRoute),
                       },
                       {
                         path: routes.galleryColors,
@@ -98,6 +107,14 @@ export const router = createBrowserRouter([
                   {
                     path: `${routes.galleryWorks}/:id`,
                     lazy: () => gallery().then((page) => page.editWorkRoute),
+                  },
+                  {
+                    path: routes.galleryPrintNew,
+                    lazy: () => gallery().then((page) => page.newPrintRoute),
+                  },
+                  {
+                    path: `${routes.galleryPrints}/:workId`,
+                    lazy: () => gallery().then((page) => page.editPrintRoute),
                   },
                   {
                     path: routes.galleryCollectionNew,

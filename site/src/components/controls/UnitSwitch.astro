@@ -1,0 +1,149 @@
+---
+/**
+ * The switch of the unit of size: the unit the sizes of the works are shown in, «см» or «дюйм.»,
+ * which opens the list of both by their names in the language of the page.
+ *
+ * The choice belongs to the visitor, as the currency does: it is kept in the browser and never in
+ * the address. Until they pick one, a visitor whose language names a region that measures in inches
+ * sees inches, everyone else centimetres. The head of the page sets the unit on the root before the
+ * first paint (BaseLayout), which the sizes and this button read by CSS alone (UnitText); the
+ * script only switches. Without a script the sizes are in centimetres and the switch is not shown.
+ */
+import Dropdown from "@/components/ui/Dropdown.astro";
+import UnitText from "@/components/ui/UnitText.astro";
+import type { Language } from "@/lib/i18n/languages";
+import { languageTag } from "@/lib/i18n/languageTag";
+import { t } from "@/lib/i18n/translate";
+import { unitSymbol } from "@/lib/i18n/unitSymbol";
+import type { SizeUnit } from "@/lib/text/formatSize";
+
+interface Props {
+  /** Which edge of the button the list lines up with; see Dropdown. */
+  align?: "start" | "end";
+  class?: string | undefined;
+  /** The id of the list, unique on the page. */
+  id: string;
+  language: Language;
+}
+
+const { align, class: className, id, language } = Astro.props;
+const tag = languageTag(language);
+const units: SizeUnit[] = ["centimeter", "inch"];
+---
+
+<Dropdown
+  align={align}
+  class:list={["unit-switch", className]}
+  data-unit-switch
+  hidden
+  id={id}
+  name={t(language, "header.sizeUnit")}
+>
+  <UnitText
+    slot="label"
+    text={{ centimeter: unitSymbol("centimeter", tag), inch: unitSymbol("inch", tag) }}
+  />
+  <ul class="units">
+    {
+      units.map((unit) => (
+        <li>
+          <button aria-pressed="false" class="unit" data-unit-option={unit} type="button">
+            {t(language, `sizeUnit.${unit}`)}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</Dropdown>
+
+<script>
+  import { sizeUnitStorageKey } from "@/lib/site/sizeUnit";
+
+  const root = document.documentElement;
+  const switches = document.querySelectorAll<HTMLElement>("[data-unit-switch]");
+
+  /** Marks the unit of the page as chosen on every switch, the header's and the menu's alike. */
+  function showUnit(): void {
+    const unit = root.dataset.sizeUnit ?? "centimeter";
+
+    for (const option of document.querySelectorAll<HTMLElement>("[data-unit-switch] [data-unit-option]")) {
+      option.setAttribute("aria-pressed", String(option.dataset.unitOption === unit));
+    }
+  }
+
+  showUnit();
+
+  for (const unitSwitch of switches) {
+    unitSwitch.hidden = false;
+    for (const option of unitSwitch.querySelectorAll<HTMLElement>("[data-unit-option]")) {
+      option.addEventListener("click", () => {
+        const unit = option.dataset.unitOption;
+
+        if (unit === undefined) return;
+        root.dataset.sizeUnit = unit;
+        try {
+          localStorage.setItem(sizeUnitStorageKey, unit);
+        } catch {
+          // Blocked storage: the choice holds on this page only.
+        }
+        showUnit();
+        option.closest<HTMLElement>("[popover]")?.hidePopover();
+      });
+    }
+  }
+</script>
+
+<style>
+  .unit-switch[hidden] {
+    display: none;
+  }
+
+  .units {
+    display: grid;
+    padding: 0;
+    margin: 0;
+    font-size: var(--font-size-body);
+    list-style: none;
+  }
+
+  .unit {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--min-tap-target-size);
+    padding: 0;
+    color: inherit;
+    text-align: start;
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--line-width);
+    text-decoration-color: transparent;
+    text-underline-offset: 0.45em;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    transition-timing-function: var(--motion-easing-standard);
+    transition-duration: var(--motion-duration-slow);
+    transition-property: text-decoration-color, text-underline-offset;
+  }
+
+  @media (pointer: fine) {
+    .unit {
+      min-block-size: 2.25em;
+    }
+  }
+
+  /*
+   * The chosen unit is underlined, as the chosen currency and language are in their lists; under
+   * the pointer, any other, as a link is.
+   */
+  .unit[aria-pressed="true"] {
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (hover: hover) {
+    .unit:hover {
+      text-decoration-color: currentColor;
+      text-underline-offset: 0.2em;
+    }
+  }
+</style>

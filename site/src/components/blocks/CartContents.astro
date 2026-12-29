@@ -1,0 +1,233 @@
+---
+/**
+ * What the cart holds, priced now: its lines (CartLine), then what it all costs and the button
+ * that goes on with the order. The cart page and the panel show it alike, each with its own end,
+ * as in the mockups: the page sums it up in a framed box beside the lines and orders by a letter
+ * to the artist; the panel gives the total under them and leads to the page.
+ *
+ * The server draws it for the script of either (cartView), which asks for it again each time the
+ * cart or the currency changes: the prices are always read afresh, never kept in the browser.
+ */
+import CartLine from "@/components/blocks/CartLine.astro";
+import FramedButton from "@/components/ui/FramedButton.astro";
+import Price from "@/components/ui/Price.astro";
+import type { Quote } from "@/lib/api/cart";
+import type { Language } from "@/lib/i18n/languages";
+import { languageTag } from "@/lib/i18n/languageTag";
+import { t } from "@/lib/i18n/translate";
+import { withValues } from "@/lib/i18n/withValues";
+import { formatPrice } from "@/lib/text/formatPrice";
+
+interface Props {
+  /**
+   * Where the button at the end leads: the letter that orders on the page, the page from the
+   * panel. Without one, the page has no button: the artist gave no address to write to.
+   */
+  checkout: string | undefined;
+  language: Language;
+  quote: Quote;
+  view: "page" | "panel";
+}
+
+const { checkout, language, quote, view } = Astro.props;
+const totalText = withValues(t(language, "cart.totalIs"), {
+  total: formatPrice(quote.total, quote.currency, languageTag(language)),
+});
+const total = {
+  amount: quote.total,
+  currency: quote.currency,
+  discountPercent: null,
+  finalAmount: quote.total,
+  prices: {},
+};
+---
+
+<div class:list={["cart-contents", view]}>
+  <ul class="lines" data-cart-lines>
+    {quote.lines.map((line, index) => <CartLine currency={quote.currency} index={index} language={language} line={line} view={view} />)}
+  </ul>
+  {
+    view === "page" ? (
+      <section
+        aria-labelledby="cart-summary"
+        class="summary"
+        style={`--item: ${quote.lines.length}`}
+      >
+        <h2 class="summary-heading" id="cart-summary">
+          {t(language, "cart.summary")}
+        </h2>
+        <div class="total" data-cart-total={totalText}>
+          <span>{t(language, "cart.total")}</span>
+          <Price class="total-price" language={language} price={total} />
+        </div>
+        <p class="shipping">{t(language, "cart.shippingNote")}</p>
+        {checkout && quote.total > 0 && (
+          <FramedButton as="a" class="checkout" href={checkout}>
+            {t(language, "cart.checkout")}
+          </FramedButton>
+        )}
+      </section>
+    ) : (
+      <div class="summary" style={`--item: ${quote.lines.length}`}>
+        <div class="total" data-cart-total={totalText}>
+          <span>{t(language, "cart.total")}:</span>
+          <Price class="total-price" language={language} price={total} />
+        </div>
+        <p class="shipping">{t(language, "cart.shippingNote")}</p>
+        {checkout && (
+          <FramedButton as="a" class="checkout" href={checkout}>
+            {t(language, "cart.checkout")}
+          </FramedButton>
+        )}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  /* The lines lay themselves out by the room they have (CartLine). */
+  .lines {
+    padding: 0;
+    margin: 0;
+    container: cart-lines / inline-size;
+    list-style: none;
+  }
+
+  /*
+   * Drawn into an empty cart (`data-cart-arriving`, cartView), the lines come in one after
+   * another, then what they cost, as the blocks of a page rise as it is read: so the cart unfolds
+   * rather than appears at once. A line put in later comes in alike; what is only redrawn stays.
+   */
+  :global([data-cart-arriving]) .lines > :global(li),
+  :global([data-cart-arriving]) .summary {
+    animation: cart-arrive var(--motion-duration-reveal) var(--motion-easing-reveal) backwards;
+    animation-delay: calc(var(--item, 0) * 2 * var(--motion-stagger));
+  }
+
+  @keyframes cart-arrive {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-4);
+    }
+  }
+
+  .summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* The note belongs to the total: closer to it than the button is. */
+  .total + .shipping {
+    margin-block-start: calc(var(--space-2) - var(--space-4));
+  }
+
+  .total {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5em;
+    align-items: baseline;
+  }
+
+  .shipping {
+    margin: 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  .checkout {
+    inline-size: 100%;
+  }
+
+  /*
+   * The page: the lines, then the summary in a frame under them, half as wide, as on the tablet;
+   * beside them from a laptop on, as on the desktop.
+   */
+  .page {
+    display: grid;
+    gap: var(--layout-space-8);
+    align-items: start;
+  }
+
+  .page .summary {
+    padding: var(--layout-space-6);
+    border: var(--line-width) solid var(--color-line);
+  }
+
+  .summary-heading {
+    margin: 0 0 var(--space-4);
+    font-size: var(--font-size-1);
+    font-weight: inherit;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  .page .total {
+    justify-content: space-between;
+    padding-block-start: var(--space-4);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  /* Under the lines, half as wide; beside them, as wide as its column, to the edge of the page. */
+  @media (width < 64rem) {
+    .page .summary {
+      max-inline-size: 32rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .page {
+      grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+      gap: var(--layout-space-10);
+    }
+  }
+
+  /*
+   * The panel: the total at its foot, however few the lines; after them when they are many. No
+   * line above it: the room around the works sets them apart.
+   */
+  .panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  /*
+   * The works end as far above the line of the total as they start below the letters of the
+   * heading, as in the mockup: the room between the heading and them (CartPanel), and the half of
+   * its row the heading leaves under its letters, the row as tall as the cross's tap target, the
+   * capitals (0.7em) in its middle.
+   */
+  .panel .lines {
+    padding-block-end: calc(
+      var(--layout-space-8) + (var(--min-tap-target-size) - 0.7 * var(--font-size-1)) / 2
+    );
+  }
+
+  /* Under a line, as in the mockups of the panel. */
+  .panel .summary {
+    padding-block-start: var(--layout-space-6);
+    margin-block-start: auto;
+    border-block-start: var(--line-width) solid var(--color-line);
+  }
+
+  /*
+   * On a screen tall enough (CartPanel) only the works scroll, between the heading and the total.
+   */
+  @media (height >= 37.5rem) {
+    .panel {
+      min-block-size: 0;
+    }
+
+    .panel .lines {
+      min-block-size: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+
+  .panel .total {
+    font-size: var(--font-size-1);
+  }
+</style>

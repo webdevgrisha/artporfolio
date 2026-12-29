@@ -9,12 +9,16 @@ import { saveWorkToastId, useSaveWork } from "../model/useSaveWork";
 import type { WorkReferences } from "../model/useWorkReferences";
 import { type WorkFormValues, workFormSchema } from "../model/workFormSchema";
 import { toWorkFormValues } from "../model/workFormValues";
+import { DeleteWorkPanel } from "./DeleteWorkPanel";
 import { WorkFields } from "./WorkFields";
+import { WorkPrintLink } from "./WorkPrintLink";
+import { WorkSiteLink } from "./WorkSiteLink";
 
 /** The texts of a work a person can edit in every language. */
 const languageFields = [
   { key: "title", label: "Название" },
   { key: "description", label: "Описание", multiline: true },
+  { key: "processDescription", label: "О процессе", multiline: true },
   { key: "city", label: "Город" },
   { key: "alt", label: "Описание фото" },
 ];
@@ -59,9 +63,12 @@ export function EditWorkForm({
             savedPhoto={saved.data.photo}
             savedProcessPhotos={saved.data.processPhotos}
             references={references}
+            saleAside={<WorkPrintLink work={saved.data} />}
+            statusAside={<WorkSiteLink work={saved.data} />}
           />
         </EditForm>
       </FormProvider>
+      <DeleteWorkPanel work={saved.data} />
     </LanguageForm>
   );
 }

@@ -59,9 +59,8 @@ describe("the admin's way through the API", () => {
 
     expect((await fetch(url("/auth/me"), { headers: { Cookie } })).status).toBe(200);
 
-    const csrf = await fetch(url("/auth/csrf"), { headers: { Cookie } });
-    const { csrfToken } = (await csrf.json()) as { csrfToken: string };
-    const session = { Cookie, "X-CSRF-Token": csrfToken };
+    // As a page of the admin sends a change (Fetch Metadata).
+    const session = { Cookie, "Sec-Fetch-Site": "same-origin" };
 
     const png = await sharp({
       create: { background: "#336699", channels: 3, height: 40, width: 60 },

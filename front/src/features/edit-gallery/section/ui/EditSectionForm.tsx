@@ -12,6 +12,7 @@ import {
   toSectionFormValues,
 } from "../model/sectionFormSchema";
 import { saveSectionToastId, useSaveSection } from "../model/useSaveSection";
+import { DeleteSectionPanel } from "./DeleteSectionPanel";
 import { SectionFields } from "./SectionFields";
 
 interface EditSectionFormProps {
@@ -62,6 +63,7 @@ export function EditSectionForm({
           />
         </EditForm>
       </FormProvider>
+      <DeleteSectionPanel section={saved.data} usages={usages} />
     </LanguageForm>
   );
 }

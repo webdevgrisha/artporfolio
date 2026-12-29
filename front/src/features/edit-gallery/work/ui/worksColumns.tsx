@@ -15,6 +15,7 @@ import {
 } from "@/shared/ui/data-table";
 import { PhotoThumbnail } from "@/shared/ui/media-preview";
 import { formatWorkPlace } from "../model/workPlace";
+import { workPrice } from "../model/workPrice";
 import { titlesOf } from "../model/workReferences";
 import { sectionLabels } from "../model/workSections";
 import { formatWorkSize } from "../model/workSize";
@@ -60,6 +61,7 @@ export function worksColumns({
     {
       id: "title",
       header: "Название",
+      meta: { isPinned: true },
       accessorFn: (row) => row.item.title,
       sortFn: (a, b) => compareText(a.original.item.title, b.original.item.title),
       cell: ({ row: { original } }) => <WorkTitleCell work={original.item} />,
@@ -113,11 +115,13 @@ export function worksColumns({
       id: "price",
       header: "Цена",
       meta: { className: styles.priceColumn, hiddenOnPhone: true },
-      // The price a visitor pays; works without a price stay last either way.
-      accessorFn: (row) => row.item.price?.finalAmount,
+      // The price of the work itself, as the cell shows it; works without a price stay last.
+      accessorFn: (row) => workPrice(row.item)?.finalAmount,
       sortFn: "basic",
       sortUndefined: "last",
-      cell: ({ row: { original } }) => <WorkPriceCell price={original.item.price} />,
+      cell: ({ row: { original } }) => (
+        <WorkPriceCell original={original.item.original} edition={original.item.edition} />
+      ),
     },
     {
       id: "saleStatus",

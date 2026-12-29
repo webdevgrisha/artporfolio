@@ -10,7 +10,7 @@ import { useCreateCollection } from "@/features/edit-gallery/collection/model/us
 import { useSaveCollection } from "@/features/edit-gallery/collection/model/useSaveCollection";
 import { savedImage } from "@/shared/lib/imageFieldValue";
 
-import { csrfHandler, problem, uploadId, uploadsHandler } from "../../../../support/handlers";
+import { problem, uploadId, uploadsHandler } from "../../../../support/handlers";
 import { recordRequests, server } from "../../../../support/server";
 
 const id = "11111111-1111-4111-8111-111111111111";
@@ -84,7 +84,7 @@ function handlePuts(respond: (put: RecordedPut) => Response) {
 }
 
 beforeEach(() => {
-  server.use(csrfHandler, uploadsHandler);
+  server.use(uploadsHandler);
 });
 
 describe("useCreateCollection", () => {

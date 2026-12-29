@@ -16,6 +16,8 @@ interface DataTableColumnMeta {
   className?: string;
   /** Hides the column on a phone, which keeps the photo, the title and the actions. */
   hiddenOnPhone?: boolean;
+  /** Keeps the column in view while the table scrolls sideways, so a row never loses its name. */
+  isPinned?: boolean;
 }
 
 /**

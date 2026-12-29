@@ -1,0 +1,282 @@
+---
+/**
+ * The page of a work, as in the mockups: the work and its details, what it is about, then how it
+ * was made, in photos and in words. It opens on the work itself, without the hero of the other
+ * pages: a visitor comes here to see it. A link above leads back to the gallery.
+ */
+import { SITE_URL } from "astro:env/server";
+
+import TextSection from "@/components/blocks/TextSection.astro";
+import WorkOverview from "@/components/blocks/WorkOverview.astro";
+import BackToTop from "@/components/ui/BackToTop.astro";
+import Container from "@/components/ui/Container.astro";
+import ChevronIcon from "@/components/ui/icons/ChevronIcon.astro";
+import PhotoCarousel from "@/components/ui/PhotoCarousel.astro";
+import TextLink from "@/components/ui/TextLink.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { isNotFound } from "@/lib/api/apiError";
+import { loadContactLinks } from "@/lib/api/contactLinks";
+import {
+  collectionsSchema,
+  materialsSchema,
+  type Work,
+  workSchema,
+} from "@/lib/api/gallery";
+import { getJson } from "@/lib/api/getJson";
+import { galleryAnchor } from "@/lib/gallery/galleryAnchor";
+import { originalPrice } from "@/lib/gallery/originalPrice";
+import { workLabel } from "@/lib/gallery/workLabel";
+import { isLanguage } from "@/lib/i18n/languages";
+import { languageTag } from "@/lib/i18n/languageTag";
+import { t } from "@/lib/i18n/translate";
+import { withValues } from "@/lib/i18n/withValues";
+import { artworkData, jsonLd } from "@/lib/seo/artworkData";
+import { localizedPath } from "@/lib/site/localizedPath";
+import { paragraphs } from "@/lib/text/paragraphs";
+import { summary } from "@/lib/text/summary";
+import { typeset } from "@/lib/text/typeset";
+
+const { lang, slug } = Astro.params;
+
+if (!isLanguage(lang) || slug === undefined) {
+  return Astro.rewrite("/404");
+}
+
+const language = lang;
+const galleryPath = "/gallery";
+const path = `${galleryPath}/${slug}`;
+
+/** The work the address names; a work not published, or not there, has no page. */
+async function loadWork(): Promise<Work | null> {
+  try {
+    return await getJson(`gallery/works/by-slug/${encodeURIComponent(slug ?? "")}`, workSchema, {
+      language,
+    });
+  } catch (error) {
+    if (isNotFound(error)) return null;
+    throw error;
+  }
+}
+
+const [work, { materials }, { collections }, links] = await Promise.all([
+  loadWork(),
+  getJson("gallery/materials", materialsSchema, { language }),
+  getJson("gallery/collections", collectionsSchema, { language }),
+  loadContactLinks(language),
+]);
+
+if (work === null) {
+  return Astro.rewrite("/404");
+}
+
+/** A text of the artist as the paragraphs of the page, set by the rules of its language. */
+function paragraphsOf(source: string): string[] {
+  return paragraphs(typeset(language, source));
+}
+
+const materialTitles = new Map(materials.map(({ id, title }) => [id, title]));
+const label = workLabel(work, materialTitles, language);
+/** The collection the work was painted for, «Collection “Winter”», or null for a work on its own. */
+const collectionTitle = collections.find(({ id }) => id === work.collectionId)?.title;
+const collection = collectionTitle
+  ? withValues(t(language, "work.collection"), { title: collectionTitle })
+  : null;
+const about = paragraphsOf(work.description);
+const process = paragraphsOf(work.processDescription);
+const pageUrl = new URL(localizedPath(language, path), SITE_URL).href;
+const email = links?.email ?? "";
+
+/**
+ * A letter to the artist about the work `title`, the subject `subjectKey` with its title, the text
+ * the address of its page; null when the artist gives no address.
+ */
+function letter(
+  title: string,
+  subjectKey: "work.askSubject" | "work.askSimilarSubject",
+  textKey: "work.ask" | "work.askSimilar",
+): { href: string; text: string } | null {
+  if (email === "") return null;
+
+  const query = new URLSearchParams({
+    subject: withValues(t(language, subjectKey), { title }),
+    body: pageUrl,
+  })
+    .toString()
+    // A mail program reads «+» as itself, not as a space.
+    .replaceAll("+", "%20");
+
+  return { href: `mailto:${email}?${query}`, text: t(language, textKey) };
+}
+
+// An original for sale with a price goes into the cart; anything else on sale is asked about: an
+// original without a price, and prints and editions, which the site does not sell yet. A sold work
+// leads to a work like it, as galleries do.
+const ask =
+  work.saleStatus === "available" && originalPrice(work) === null
+    ? letter(work.title, "work.askSubject", "work.ask")
+    : null;
+const askSimilar =
+  work.saleStatus === "sold" ? letter(work.title, "work.askSimilarSubject", "work.askSimilar") : null;
+const viewer = {
+  close: t(language, "viewer.close"),
+  error: t(language, "viewer.error"),
+  next: t(language, "viewer.next"),
+  previous: t(language, "viewer.previous"),
+  zoom: t(language, "viewer.zoom"),
+};
+const description = summary(work.description);
+const searchData = jsonLd(
+  artworkData(work, {
+    description,
+    languageTag: languageTag(language),
+    medium: label.medium,
+    place: label.place,
+    url: pageUrl,
+  }),
+);
+---
+
+<BaseLayout
+  {...(description && { description })}
+  hero={false}
+  image={work.photo}
+  language={language}
+  {...(links && { links })}
+  path={path}
+  title={work.title}
+>
+  <script is:inline set:html={searchData} slot="head" type="application/ld+json" />
+  <Container class="work">
+    <TextLink
+      class="back"
+      data-back-to-gallery
+      href={`${localizedPath(language, galleryPath)}#${galleryAnchor}`}
+      label={t(language, "gallery.all")}
+    >
+      <span class="back-arrow" slot="icon"><ChevronIcon /></span>
+    </TextLink>
+    <WorkOverview
+      ask={ask}
+      askSimilar={askSimilar}
+      collection={collection}
+      heading={t(language, "work.details")}
+      label={label}
+      language={language}
+      viewer={viewer}
+      work={work}
+    />
+    {about.length > 0 && <TextSection heading={t(language, "work.about")} id="about" paragraphs={about} />}
+    {
+      (work.processPhotos.length > 0 || process.length > 0) && (
+        <TextSection heading={t(language, "work.process")} id="process" paragraphs={process}>
+          {work.processPhotos.length > 0 && (
+            <PhotoCarousel
+              next={t(language, "carousel.next")}
+              photos={work.processPhotos}
+              previous={t(language, "carousel.previous")}
+              viewer={viewer}
+            />
+          )}
+        </TextSection>
+      )
+    }
+    <BackToTop label={t(language, "page.toTop")} />
+  </Container>
+</BaseLayout>
+
+<script>
+  /*
+   * Back to the list the visitor came from, never to the hero of the gallery. From the gallery,
+   * straight or through works opened under other works, the link steps back in the history to it,
+   * as the button of the browser does: the list comes back where it was, with its filters and its
+   * page, and the work shrinks back into its card. Otherwise it opens the gallery at its works
+   * (its address), with the filters the visitor came with if they came from the gallery in a new
+   * tab.
+   */
+  const back = document.querySelector<HTMLAnchorElement>("[data-back-to-gallery]");
+
+  /** Whether `address` is the gallery this page leads back to, filtered or not. */
+  function isGallery(address: string, link: HTMLAnchorElement): boolean {
+    const url = new URL(address);
+
+    return url.origin === location.origin && url.pathname === link.pathname;
+  }
+
+  /** Whether `address` is the page of a work of that gallery. */
+  function isWork(address: string, link: HTMLAnchorElement): boolean {
+    const url = new URL(address);
+
+    return url.origin === location.origin && url.pathname.startsWith(`${link.pathname}/`);
+  }
+
+  /**
+   * How to step back to the gallery the visitor came from, through the pages of works they opened
+   * after it, or null when they did not come from it in this tab or it is unknown.
+   */
+  function stepBackToGallery(link: HTMLAnchorElement): (() => void) | null {
+    if ("navigation" in window) {
+      const entries = navigation.entries();
+
+      for (let index = (navigation.currentEntry?.index ?? 0) - 1; index >= 0; index -= 1) {
+        const { key, url } = entries[index] ?? {};
+
+        if (key === undefined || !url) return null;
+        if (isGallery(url, link)) return () => void navigation.traverseTo(key);
+        if (!isWork(url, link)) return null;
+      }
+
+      return null;
+    }
+
+    return history.length > 1 && document.referrer !== "" && isGallery(document.referrer, link)
+      ? () => history.back()
+      : null;
+  }
+
+  if (back) {
+    const stepBack = stepBackToGallery(back);
+
+    if (stepBack) {
+      back.addEventListener("click", (event) => {
+        // A click that opens a new tab or window keeps the link.
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+          return;
+        }
+
+        event.preventDefault();
+        stepBack();
+      });
+    } else if (document.referrer !== "" && isGallery(document.referrer, back)) {
+      const from = new URL(document.referrer);
+
+      from.hash = back.hash;
+      back.href = from.href;
+    }
+  }
+</script>
+
+<style>
+  /*
+   * Its parts one under another, as far apart as the sections of the mockup; the text of a section
+   * stands as far under its line (TextSection).
+   */
+  .work {
+    --section-gap: var(--layout-space-16);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+  }
+
+  /* Close over the work it leads away from. */
+  .work :global(.back) {
+    align-self: flex-start;
+    margin-block-end: calc(var(--layout-space-8) - var(--section-gap));
+  }
+
+  /* The forward chevron turned to point back. */
+  .back-arrow {
+    display: flex;
+    scale: -1 1;
+  }
+</style>

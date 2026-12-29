@@ -7,18 +7,20 @@ import {
   maxWorkPalettes,
   maxWorkProcessPhotos,
   maxWorkSections,
+  originalStatuses,
   workFormats,
-  workSaleStatuses,
 } from "@/entities/gallery";
 import { photoFieldsShape, refinePhoto } from "@/shared/lib/photoForm";
 import { photoListRowsSchema } from "@/shared/lib/photoListForm";
 import { yearSchema } from "../../model/yearField";
-import { refineMonth, refinePartCount, refinePrice } from "./workFormRefinements";
+import { refineEdition, refineMonth, refineOriginalPrice } from "./workFormRefinements";
+import { workSaleKinds } from "./workSaleKind";
 import { sideSchema } from "./workSide";
 
 // Mirror the server rules in backend/src/modules/gallery/works/schema.ts.
 export const workMaxLengths = {
   description: 2_000,
+  processDescription: 2_000,
   city: maxWorkCityLength,
   title: 100,
 } as const;
@@ -53,6 +55,14 @@ export const workFormSchema = z
      * `photos` field.
      */
     photos: photoListRowsSchema(maxWorkProcessPhotos),
+    /** How the work was made, in words, under the process photos; may be empty. */
+    processDescription: z
+      .string()
+      .trim()
+      .max(
+        workMaxLengths.processDescription,
+        `Не длиннее ${String(workMaxLengths.processDescription)} символов`,
+      ),
     /** The sections and subsections, by id. */
     sectionIds: z
       .array(z.string())
@@ -78,18 +88,27 @@ export const workFormSchema = z
     /** The id of the collection; empty for a work on its own. */
     collectionId: z.string(),
     format: z.enum(workFormats),
-    /** The count of works of a set, as typed; empty for a new work. */
-    partCount: z.string(),
-    saleStatus: z.enum(workSaleStatuses),
-    /** The price in whole dollars, as typed; empty for a work without a price. */
-    price: z.string(),
-    /** The percent taken off the price, as typed; empty for none. */
-    discountPercent: z.string(),
+    /** Whether the work is sold, as its original or as an edition. */
+    saleKind: z.enum(workSaleKinds),
+    /** How the original is sold; kept, unsaved, while the work is not sold as an original. */
+    originalStatus: z.enum(originalStatuses),
+    /** The price of the original in whole dollars, as typed; empty for one sold on request. */
+    originalPrice: z.string(),
+    /** The percent taken off the price of the original, as typed; empty for none. */
+    originalDiscount: z.string(),
+    /** How many copies the edition has, as typed. */
+    editionCopies: z.string(),
+    /** How many copies of the edition are left, as typed; 0 once sold out. */
+    editionQuantity: z.string(),
+    /** The price of each copy in whole dollars, as typed. */
+    editionPrice: z.string(),
+    /** The percent taken off the price of a copy, as typed; empty for none. */
+    editionDiscount: z.string(),
   })
   // A work is shown by its photo, so it cannot be removed, only replaced.
   .superRefine(refinePhoto)
   .superRefine(refineMonth)
-  .superRefine(refinePartCount)
-  .superRefine(refinePrice);
+  .superRefine(refineOriginalPrice)
+  .superRefine(refineEdition);
 
 export type WorkFormValues = z.infer<typeof workFormSchema>;

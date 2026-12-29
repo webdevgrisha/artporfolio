@@ -6,7 +6,6 @@ import { runTranslation } from "#modules/translations/worker";
 import { server } from "#server";
 import type { TranslationTask } from "#shared/i18n/translation-queue";
 
-const csrfSecret = defineSecret("CSRF_SECRET");
 const deeplApiKey = defineSecret("DEEPL_API_KEY");
 
 export const api = onRequest(
@@ -22,7 +21,7 @@ export const api = onRequest(
     concurrency: 4,
     timeoutSeconds: 120,
     region: "europe-west1",
-    secrets: [csrfSecret, deeplApiKey],
+    secrets: [deeplApiKey],
   },
   server,
 );

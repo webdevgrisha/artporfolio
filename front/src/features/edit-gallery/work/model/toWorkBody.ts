@@ -2,8 +2,8 @@ import type { GalleryWorkBody } from "@/entities/gallery";
 import { toPhotoBody } from "@/shared/lib/photoForm";
 import { toPhotoListItems } from "@/shared/lib/photoListForm";
 import type { WorkFormValues } from "./workFormSchema";
-import { toPartCount, toWorkSize } from "./workFormValues";
-import { toWorkPrice } from "./workPriceInput";
+import { toWorkSize } from "./workFormValues";
+import { toEditionBody, toOriginalBody } from "./workSaleBody";
 
 /** Uploads the newly picked files, then gives the work as the server takes it. */
 export async function toWorkBody(values: WorkFormValues): Promise<GalleryWorkBody> {
@@ -15,6 +15,7 @@ export async function toWorkBody(values: WorkFormValues): Promise<GalleryWorkBod
     month,
     paletteIds,
     photos,
+    processDescription,
     sectionIds,
     title,
     year,
@@ -24,6 +25,7 @@ export async function toWorkBody(values: WorkFormValues): Promise<GalleryWorkBod
     description,
     photo: await toPhotoBody(values),
     processPhotos: await toPhotoListItems(photos),
+    processDescription,
     sectionIds,
     materialIds,
     colorIds,
@@ -31,9 +33,8 @@ export async function toWorkBody(values: WorkFormValues): Promise<GalleryWorkBod
     published: values.published,
     collectionId: collectionId === "" ? null : collectionId,
     format: values.format,
-    partCount: toPartCount(values),
-    saleStatus: values.saleStatus,
-    price: toWorkPrice(values),
+    original: toOriginalBody(values),
+    edition: toEditionBody(values),
     size: toWorkSize(values),
     title,
     year: Number(year),

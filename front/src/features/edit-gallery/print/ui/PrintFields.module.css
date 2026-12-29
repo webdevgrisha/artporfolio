@@ -1,0 +1,65 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-space-8);
+}
+
+/* The work the print is of: its photo beside its title, as in the tables. */
+.work {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.workText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/*
+ * The title of the work leads to its form: in the colour of the text, underlined lightly, more so
+ * under the pointer, as the links of the admin, not in the blue of the browser.
+ */
+.workLink {
+  color: var(--color-text);
+  text-decoration-color: var(--color-text-muted);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+@media (hover: hover) {
+  .workLink:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
+.workDate {
+  color: var(--color-text-muted);
+}
+
+/* Room for a long title of a work and its date, and the chevron. */
+.workChoice {
+  max-inline-size: 32rem;
+}
+
+/* The sizes need the whole width of the form, not the measure of its text fields. */
+.wide {
+  max-inline-size: none;
+}
+
+/* The status of the print above the groups, under a line as they are divided, as the work's. */
+.status {
+  padding-block-end: var(--layout-space-8);
+  border-block-end: 1px solid var(--color-divider);
+}
+
+/* As wide as the frame of a work shown or hidden. */
+.published {
+  max-inline-size: 24rem;
+}
+
+/* The checkbox keeps the end of its row, as the work's. */
+.publishedCheckbox {
+  margin-inline-start: auto;
+}

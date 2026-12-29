@@ -4,6 +4,7 @@ import {
   deleteGallerySection,
   type GallerySection,
   gallerySectionsQueryKey,
+  galleryWorksQueryKey,
 } from "@/entities/gallery";
 
 import { usePendingIds } from "@/shared/lib/usePendingIds";
@@ -13,8 +14,9 @@ import { getDeleteSectionErrorMessage } from "../lib/saveErrorMessages";
 const deleteSectionMutationKey = [...gallerySectionsQueryKey, "delete"] as const;
 
 /**
- * Deletes a section with its subsections, then loads the sections again. The list names the
- * section by its title, so the deletion applies to whatever version is saved.
+ * Deletes a section with its subsections, then loads the sections and the works again: the works
+ * no longer name them. The list names the section by its title, so the deletion applies to
+ * whatever version is saved.
  */
 export function useDeleteSection() {
   const queryClient = useQueryClient();
@@ -27,9 +29,13 @@ export function useDeleteSection() {
         toastId: "gallery-section-delete",
       },
     },
-    mutationFn: ({ id }: GallerySection) => deleteGallerySection(id),
+    mutationFn: ({ id }: Pick<GallerySection, "id">) => deleteGallerySection(id),
     mutationKey: deleteSectionMutationKey,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: gallerySectionsQueryKey }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: gallerySectionsQueryKey }),
+        queryClient.invalidateQueries({ queryKey: galleryWorksQueryKey }),
+      ]),
   });
 }
 

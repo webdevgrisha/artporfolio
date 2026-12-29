@@ -1,0 +1,254 @@
+---
+/**
+ * The bar over the works, on a line as in the mockups: the button of the filters, how many works
+ * are found and on which page, and the order of the list. Under it, each value chosen, which a click
+ * takes off, and a link that takes them all off.
+ *
+ * The button shows and hides the panel of the filters; it needs a script, so without one it is not
+ * shown and the panel always is: the gallery says it has its script by `data-gallery-live`. The orders are links, as the languages are: each is the list in
+ * that order, from its first page.
+ */
+import Dropdown from "@/components/ui/Dropdown.astro";
+import FiltersIcon from "@/components/ui/icons/FiltersIcon.astro";
+import TextLink from "@/components/ui/TextLink.astro";
+import VisuallyHidden from "@/components/ui/VisuallyHidden.astro";
+import type { SortOrder } from "@/lib/gallery/galleryQuery";
+import type { Language } from "@/lib/i18n/languages";
+import { t } from "@/lib/i18n/translate";
+
+interface Props {
+  /** The values chosen, each with the address of the list without it. */
+  chosen: { label: string; href: string }[];
+  /** Such as «Works found: 12 · Page 1 of 3». */
+  found: string;
+  language: Language;
+  /** Whether the panel of the filters is open as the page opens. */
+  open: boolean;
+  /** The id of the panel of the filters. */
+  panelId: string;
+  /** The address of the list without any filter. */
+  resetHref: string;
+  /** Each order of the list with its address. */
+  orders: { order: SortOrder; href: string }[];
+  sort: SortOrder;
+}
+
+const { chosen, found, language, open, orders, panelId, resetHref, sort } = Astro.props;
+---
+
+<div class="bar">
+  <div class="line">
+    <button
+      aria-controls={panelId}
+      aria-expanded={open ? "true" : "false"}
+      class="toggle"
+      data-filters-toggle
+      type="button"
+    >
+      <FiltersIcon />
+      <span class="toggle-label">{t(language, "filter.title")}</span>
+      {chosen.length > 0 && <span class="badge">({chosen.length})</span>}
+    </button>
+    <p class="found" data-gallery-found>{found}</p>
+    <Dropdown
+      align="end"
+      class="sort"
+      id="gallery-sort"
+      label={t(language, `sort.${sort}`)}
+      name={t(language, "sort.title")}
+    >
+      <ul class="orders">
+        {
+          orders.map(({ href, order }) => (
+            <li>
+              <TextLink
+                aria-current={order === sort ? "true" : undefined}
+                class="order"
+                href={href}
+                label={t(language, `sort.${order}`)}
+              />
+            </li>
+          ))
+        }
+      </ul>
+    </Dropdown>
+  </div>
+  {
+    chosen.length > 0 && (
+      <ul class="chosen" data-chosen>
+        {chosen.map(({ href, label }) => (
+          <li>
+            <a class="chip" href={href}>
+              <VisuallyHidden>{t(language, "filter.remove")}</VisuallyHidden>
+              <span dir="auto">{label}</span>
+              <span aria-hidden="true" class="cross" />
+            </a>
+          </li>
+        ))}
+        <li>
+          <TextLink class="reset" href={resetHref} label={t(language, "filter.reset")} />
+        </li>
+      </ul>
+    )
+  }
+</div>
+
+<script>
+  import { moveGallery } from "@/lib/gallery/moveGallery";
+
+  /**
+   * The button of the filters opens and closes their panel: the gallery around it lays out its
+   * columns by `data-filters-open`, and the works move to their new places as the panel fades in or
+   * out (moveGallery). Listened to on the document, as the gallery replaces the bar when the list
+   * changes (liveGallery).
+   */
+  document.addEventListener("click", (event) => {
+    const toggle =
+      event.target instanceof Element
+        ? event.target.closest<HTMLButtonElement>("[data-filters-toggle]")
+        : null;
+
+    if (toggle === null) return;
+
+    const open = toggle.getAttribute("aria-expanded") !== "true";
+
+    const gallery = toggle.closest<HTMLElement>("[data-gallery]");
+
+    if (gallery === null) return;
+
+    moveGallery(gallery, () => {
+      toggle.setAttribute("aria-expanded", String(open));
+      gallery.toggleAttribute("data-filters-open", open);
+    });
+  });
+</script>
+
+<style>
+  .bar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-block-end: var(--space-2);
+    border-block-end: var(--line-width) solid var(--color-line);
+  }
+
+  /* The button at the start, the count and the order at the end, as in the mockups. */
+  .line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    align-items: center;
+  }
+
+  .toggle {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-block-size: var(--min-tap-target-size);
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    transition: opacity var(--motion-duration-slow) var(--motion-easing-standard);
+    /* In a layer of its own all the time: Safari makes one only while the fade runs, and the
+       letters shift by a fraction of a pixel as it starts and ends. */
+    will-change: opacity;
+  }
+
+  /* With the panel open, the sliders of the icon are pushed across (FiltersIcon). */
+  .toggle[aria-expanded="true"] {
+    --filters-open: 1;
+  }
+
+  /* It needs a script: without one the panel is always shown. */
+  :global([data-gallery]:not([data-gallery-live])) .toggle {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .toggle:hover {
+      opacity: 0.6;
+    }
+  }
+
+  .found {
+    margin: 0 0 0 auto;
+    font-size: var(--font-size-small);
+  }
+
+  .orders {
+    padding: 0;
+    margin: 0;
+    font-size: var(--font-size-body);
+    list-style: none;
+  }
+
+  .orders > li {
+    display: flex;
+  }
+
+  @media (pointer: fine) {
+    .orders .order {
+      min-block-size: 2.25em;
+    }
+  }
+
+  /* The values chosen, in frames as the marks of a card, each with a cross that takes it off. */
+  .chosen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    font-size: var(--font-size-small);
+    list-style: none;
+  }
+
+  .chip {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-block-size: 2em;
+    padding: var(--space-1) var(--space-2);
+    color: inherit;
+    text-decoration: none;
+    border: var(--line-width) solid var(--color-line);
+    transition-timing-function: var(--motion-easing-standard);
+    transition-duration: var(--motion-duration-standard);
+    transition-property: color, background-color;
+  }
+
+  @media (hover: hover) {
+    .chip:hover {
+      color: var(--color-surface);
+      background: var(--color-text);
+    }
+  }
+
+  /* A cross of two thin lines, as the plus of the filters turned by 45°. */
+  .cross {
+    position: relative;
+    flex: none;
+    inline-size: 0.8em;
+    block-size: 0.8em;
+  }
+
+  .cross::before,
+  .cross::after {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: 0;
+    content: "";
+    border-block-start: var(--line-width) solid currentColor;
+    rotate: 45deg;
+  }
+
+  .cross::after {
+    rotate: -45deg;
+  }
+</style>

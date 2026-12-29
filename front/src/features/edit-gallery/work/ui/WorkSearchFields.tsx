@@ -1,7 +1,7 @@
 import React from "react";
 import { useController, useFormContext, useFormState } from "react-hook-form";
 
-import { maxWorkColors, maxWorkMaterials, maxWorkPalettes } from "@/entities/gallery";
+import { maxWorkColors, maxWorkPalettes } from "@/entities/gallery";
 import { ColorSwatch } from "@/shared/ui/color-swatch";
 import { MultiSelect } from "@/shared/ui/multi-select";
 
@@ -13,18 +13,15 @@ import { toTitleOptions } from "../model/workReferences";
 interface WorkSearchFieldsProps {
   colors: WorkReferences["colors"];
   isSaving: boolean;
-  materials: WorkReferences["materials"];
   palettes: WorkReferences["palettes"];
 }
 
-/** What a visitor finds the work by: its materials, colors and palettes. */
-export function WorkSearchFields({ colors, isSaving, materials, palettes }: WorkSearchFieldsProps) {
+/** What a visitor finds the work by, besides what it is: its colors and palettes. */
+export function WorkSearchFields({ colors, isSaving, palettes }: WorkSearchFieldsProps) {
   const { control } = useFormContext<WorkFormValues>();
   const { dirtyFields, errors } = useFormState({ control });
-  const { field: materialsField } = useController({ control, name: "materialIds" });
   const { field: colorsField } = useController({ control, name: "colorIds" });
   const { field: palettesField } = useController({ control, name: "paletteIds" });
-  const materialOptions = React.useMemo(() => toTitleOptions(materials), [materials]);
   const colorOptions = React.useMemo(
     () =>
       colors.map(({ hex, id, title }) => ({
@@ -38,19 +35,6 @@ export function WorkSearchFields({ colors, isSaving, materials, palettes }: Work
 
   return (
     <>
-      <MultiSelect
-        label="Материалы"
-        hint={`До ${String(maxWorkMaterials)}`}
-        placeholder="Например: масло"
-        options={materialOptions}
-        value={materialsField.value}
-        disabled={isSaving}
-        error={errors.materialIds?.message}
-        isModified={Boolean(dirtyFields.materialIds)}
-        inputRef={materialsField.ref}
-        onBlur={materialsField.onBlur}
-        onChange={(ids) => materialsField.onChange(toIdSet(ids))}
-      />
       <MultiSelect
         label="Цвета"
         hint={`До ${String(maxWorkColors)}`}

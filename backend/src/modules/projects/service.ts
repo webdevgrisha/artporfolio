@@ -2,7 +2,6 @@ import { type QuerySnapshot, Timestamp } from "firebase-admin/firestore";
 
 import { orderedProjects, projectDocument, readProject } from "#modules/projects/document";
 import type { Project, ProjectBody, StoredProject } from "#modules/projects/schema";
-import { newProjectSlug } from "#modules/projects/slug";
 import { firestore } from "#shared/firebase/firestore";
 import { ConflictError, PreconditionFailedError } from "#shared/http/errors";
 import { assertIfMatch, entityTag, type Tagged } from "#shared/http/etag";
@@ -18,6 +17,7 @@ import { textsById } from "#shared/i18n/translations";
 import { preparePhotoList, toListPhoto } from "#shared/images/photo-list";
 import { saveWithImages } from "#shared/images/saving";
 import { deleteImageFilesOrWarn } from "#shared/images/stored-image";
+import { newSlug } from "#shared/text/slug";
 import { titleKey } from "#shared/text/titles";
 
 /** Every file of the project; deleting the project removes the folder. */
@@ -151,7 +151,7 @@ export function createProject(id: string, body: ProjectBody): Promise<Tagged<Pro
         createdAt: now,
         photos: draft.build([]),
         position,
-        slug: newProjectSlug(body.title, slugs),
+        slug: newSlug(body.title, slugs, "project"),
         updatedAt: now,
       };
 

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  maxEditionCopies,
   maxWorkCityLength,
   maxWorkColors,
   maxWorkDiscount,
@@ -11,13 +12,12 @@ import {
   maxWorkPrice,
   maxWorkProcessPhotos,
   maxWorkSections,
-  maxWorkSetSize,
   maxWorkSide,
+  minEditionCopies,
   minWorkDiscount,
-  minWorkSetSize,
   minWorkYear,
+  originalStatuses,
   workBodySchema,
-  workSaleStatuses,
 } from "#modules/gallery/works/schema";
 
 const work = {
@@ -30,6 +30,7 @@ const work = {
   country: null,
   city: "",
   photo: { alt: "Слон на закате", uploadId: randomUUID() },
+  processDescription: "",
   processPhotos: [],
   sectionIds: [randomUUID()],
   materialIds: [randomUUID()],
@@ -37,11 +38,15 @@ const work = {
   paletteIds: [randomUUID()],
   collectionId: null,
   format: "single",
-  partCount: null,
-  saleStatus: "available",
-  price: null,
+  original: null,
+  edition: null,
 };
 const price = { amount: 500, currency: "USD", discountPercent: null };
+
+/** The work with its original for sale at `originalPrice`. */
+function withPrice(originalPrice: unknown) {
+  return { ...work, original: { price: originalPrice, status: "available" } };
+}
 
 function isValid(body: unknown): boolean {
   return workBodySchema.safeParse(body).success;
@@ -58,6 +63,15 @@ describe("work body", () => {
     expect(isValid({ ...work, title: "  " })).toBe(false);
     expect(isValid({ ...work, title: "a".repeat(100) })).toBe(true);
     expect(isValid({ ...work, title: "a".repeat(101) })).toBe(false);
+  });
+
+  it("allows no process description, trims it and limits it", () => {
+    expect(workBodySchema.parse({ ...work, processDescription: " Набросок. " })).toMatchObject({
+      processDescription: "Набросок.",
+    });
+    expect(isValid({ ...work, processDescription: "a".repeat(2_000) })).toBe(true);
+    expect(isValid({ ...work, processDescription: "a".repeat(2_001) })).toBe(false);
+    expect(isValid({ ...work, processDescription: undefined })).toBe(false);
   });
 
   it("needs a description and limits it", () => {
@@ -203,21 +217,14 @@ describe("work body", () => {
     expect(isValid({ ...work, collectionId: undefined })).toBe(false);
   });
 
-  it("takes a single work, a diptych or a triptych without a count", () => {
+  it("takes a single work, a diptych or a triptych", () => {
     expect(isValid({ ...work, format: "single" })).toBe(true);
     expect(isValid({ ...work, format: "diptych" })).toBe(true);
     expect(isValid({ ...work, format: "triptych" })).toBe(true);
-    expect(isValid({ ...work, format: "diptych", partCount: 2 })).toBe(false);
     expect(isValid({ ...work, format: "polyptych" })).toBe(false);
-  });
-
-  it("needs the count of works of a set, within the limits", () => {
-    expect(isValid({ ...work, format: "set", partCount: null })).toBe(false);
-    expect(isValid({ ...work, format: "set", partCount: minWorkSetSize })).toBe(true);
-    expect(isValid({ ...work, format: "set", partCount: maxWorkSetSize })).toBe(true);
-    expect(isValid({ ...work, format: "set", partCount: minWorkSetSize - 1 })).toBe(false);
-    expect(isValid({ ...work, format: "set", partCount: maxWorkSetSize + 1 })).toBe(false);
-    expect(isValid({ ...work, format: "set", partCount: 2.5 })).toBe(false);
+    // An edition is not a format: how many copies there are, the edition tells.
+    expect(isValid({ ...work, format: "set" })).toBe(false);
+    expect(isValid({ ...work, partCount: 2 })).toBe(false);
   });
 
   it("takes a country by its ISO 3166-1 code, or none", () => {
@@ -244,48 +251,83 @@ describe("work body", () => {
     expect(isValid({ ...work, published: "yes" })).toBe(false);
   });
 
-  it("takes each sale status, whatever the price", () => {
-    for (const saleStatus of workSaleStatuses) {
-      expect(isValid({ ...work, saleStatus })).toBe(true);
-      expect(isValid({ ...work, saleStatus, price })).toBe(true);
+  it("takes an original in each status, whatever the price, and none", () => {
+    for (const status of originalStatuses) {
+      expect(isValid({ ...work, original: { price: null, status } })).toBe(true);
+      expect(isValid({ ...work, original: { price, status } })).toBe(true);
     }
 
-    expect(isValid({ ...work, saleStatus: "lost" })).toBe(false);
-    expect(isValid({ ...work, saleStatus: undefined })).toBe(false);
+    expect(isValid({ ...work, original: null })).toBe(true);
+    expect(isValid({ ...work, original: { price: null, status: "notForSale" } })).toBe(false);
+    expect(isValid({ ...work, original: { price: null } })).toBe(false);
+    expect(isValid({ ...work, original: undefined })).toBe(false);
   });
 
-  it("takes a work without a price", () => {
-    expect(isValid({ ...work, price: null })).toBe(true);
-    expect(isValid({ ...work, price: undefined })).toBe(false);
+  it("takes an edition with its copies, those left and a price, and none", () => {
+    const edition = { copies: 30, quantity: 12, price };
+
+    expect(isValid({ ...work, edition })).toBe(true);
+    expect(isValid({ ...work, edition: { ...edition, quantity: 0 } })).toBe(true);
+    expect(isValid({ ...work, edition: { ...edition, quantity: 30 } })).toBe(true);
+    expect(isValid({ ...work, edition: { ...edition, quantity: 31 } })).toBe(false);
+    expect(isValid({ ...work, edition: { ...edition, quantity: -1 } })).toBe(false);
+    expect(isValid({ ...work, edition: { ...edition, quantity: 1.5 } })).toBe(false);
+    expect(isValid({ ...work, edition: { ...edition, price: null } })).toBe(false);
+    expect(isValid({ ...work, edition: undefined })).toBe(false);
+  });
+
+  it("takes an edition of copies within the limits", () => {
+    const edition = { copies: minEditionCopies, quantity: 0, price };
+
+    expect(isValid({ ...work, edition })).toBe(true);
+    expect(isValid({ ...work, edition: { ...edition, copies: maxEditionCopies } })).toBe(true);
+    expect(isValid({ ...work, edition: { ...edition, copies: minEditionCopies - 1 } })).toBe(false);
+    expect(isValid({ ...work, edition: { ...edition, copies: maxEditionCopies + 1 } })).toBe(false);
+    expect(isValid({ ...work, edition: { ...edition, copies: 30.5 } })).toBe(false);
+  });
+
+  it("sells a work as its original or as an edition, never both", () => {
+    const edition = { copies: 30, quantity: 12, price };
+
+    expect(isValid({ ...work, original: { price, status: "available" }, edition })).toBe(false);
+    expect(isValid({ ...work, original: { price, status: "sold" }, edition })).toBe(false);
+  });
+
+  it("takes no print, which is a resource of its own", () => {
+    expect(isValid({ ...work, print: null })).toBe(false);
+  });
+
+  it("does not take the sale status, which the API computes", () => {
+    expect(isValid({ ...work, saleStatus: "available" })).toBe(false);
   });
 
   it("takes a price in whole dollars, within the limits", () => {
-    expect(isValid({ ...work, price })).toBe(true);
-    expect(isValid({ ...work, price: { ...price, amount: 1 } })).toBe(true);
-    expect(isValid({ ...work, price: { ...price, amount: maxWorkPrice } })).toBe(true);
-    expect(isValid({ ...work, price: { ...price, amount: 0 } })).toBe(false);
-    expect(isValid({ ...work, price: { ...price, amount: maxWorkPrice + 1 } })).toBe(false);
-    expect(isValid({ ...work, price: { ...price, amount: 499.99 } })).toBe(false);
-    expect(isValid({ ...work, price: { ...price, currency: "EUR" } })).toBe(false);
-    expect(isValid({ ...work, price: { ...price, discountPercent: undefined } })).toBe(false);
+    expect(isValid(withPrice(price))).toBe(true);
+    expect(isValid(withPrice({ ...price, amount: 1 }))).toBe(true);
+    expect(isValid(withPrice({ ...price, amount: maxWorkPrice }))).toBe(true);
+    expect(isValid(withPrice({ ...price, amount: 0 }))).toBe(false);
+    expect(isValid(withPrice({ ...price, amount: maxWorkPrice + 1 }))).toBe(false);
+    expect(isValid(withPrice({ ...price, amount: 499.99 }))).toBe(false);
+    expect(isValid(withPrice({ ...price, currency: "EUR" }))).toBe(false);
+    expect(isValid(withPrice({ ...price, discountPercent: undefined }))).toBe(false);
   });
 
   it("takes a discount of a whole percent, within the limits", () => {
-    expect(isValid({ ...work, price: { ...price, discountPercent: minWorkDiscount } })).toBe(true);
-    expect(isValid({ ...work, price: { ...price, discountPercent: maxWorkDiscount } })).toBe(true);
-    expect(isValid({ ...work, price: { ...price, discountPercent: 0 } })).toBe(false);
-    expect(isValid({ ...work, price: { ...price, discountPercent: 100 } })).toBe(false);
-    expect(isValid({ ...work, price: { ...price, discountPercent: 12.5 } })).toBe(false);
+    expect(isValid(withPrice({ ...price, discountPercent: minWorkDiscount }))).toBe(true);
+    expect(isValid(withPrice({ ...price, discountPercent: maxWorkDiscount }))).toBe(true);
+    expect(isValid(withPrice({ ...price, discountPercent: 0 }))).toBe(false);
+    expect(isValid(withPrice({ ...price, discountPercent: 100 }))).toBe(false);
+    expect(isValid(withPrice({ ...price, discountPercent: 12.5 }))).toBe(false);
   });
 
   it("refuses a discount that leaves nothing to pay", () => {
     // 1 × 0.01 rounds to 0, 50 × 0.01 to 1.
-    expect(isValid({ ...work, price: { ...price, amount: 1, discountPercent: 99 } })).toBe(false);
-    expect(isValid({ ...work, price: { ...price, amount: 50, discountPercent: 99 } })).toBe(true);
+    expect(isValid(withPrice({ ...price, amount: 1, discountPercent: 99 }))).toBe(false);
+    expect(isValid(withPrice({ ...price, amount: 50, discountPercent: 99 }))).toBe(true);
   });
 
   it("does not take the price after the discount, which the API computes", () => {
-    expect(isValid({ ...work, price: { ...price, finalAmount: 500 } })).toBe(false);
+    expect(isValid(withPrice({ ...price, finalAmount: 500 }))).toBe(false);
   });
 
   it("rejects unknown fields", () => {

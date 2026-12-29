@@ -1,29 +1,18 @@
 import type { WorkFormat } from "@/entities/gallery";
 
-/** The formats to choose from, a single work first, as it is the usual one. */
-export const workFormatOptions: readonly { label: string; value: WorkFormat }[] = [
-  { label: "Одна работа", value: "single" },
-  { label: "Диптих", value: "diptych" },
-  { label: "Триптих", value: "triptych" },
-  { label: "Несколько работ", value: "set" },
-];
+/** What the admin reads for each format, in the form and in the table. */
+const workFormatLabels: Record<WorkFormat, string> = {
+  single: "Одна работа",
+  diptych: "Диптих",
+  triptych: "Триптих",
+};
 
-/** The format as the admin reads it in the table: «Одна работа», «Диптих», «12 шт.». */
-export function formatWorkFormat({
-  format,
-  partCount,
-}: {
-  format: WorkFormat;
-  partCount: number | null;
-}): string {
-  switch (format) {
-    case "single":
-      return "Одна работа";
-    case "diptych":
-      return "Диптих";
-    case "triptych":
-      return "Триптих";
-    case "set":
-      return `${String(partCount)} шт.`;
-  }
+/** The formats to choose from, a single work first, as it is the usual one. */
+export const workFormatOptions: readonly { label: string; value: WorkFormat }[] = (
+  ["single", "diptych", "triptych"] as const
+).map((value) => ({ label: workFormatLabels[value], value }));
+
+/** The format as the admin reads it in the table: «Одна работа», «Диптих». */
+export function formatWorkFormat(format: WorkFormat): string {
+  return workFormatLabels[format];
 }

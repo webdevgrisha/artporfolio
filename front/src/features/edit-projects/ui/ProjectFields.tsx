@@ -18,7 +18,11 @@ interface ProjectFieldsProps {
   savedPhotos: readonly ListPhoto[];
 }
 
-/** The fields of a project form; they read the form from its context. */
+/**
+ * The fields of a project form; they read the form from its context. What the project is comes
+ * first, its title, description and link, then its photos, a list after the texts (docs/FORMS.md,
+ * rule 5).
+ */
 export function ProjectFields({ className, isSaving, savedPhotos }: ProjectFieldsProps) {
   const { control, register } = useFormContext<ProjectFormValues>();
   const { dirtyFields, errors } = useFormState({ control });
@@ -27,14 +31,6 @@ export function ProjectFields({ className, isSaving, savedPhotos }: ProjectField
 
   return (
     <div className={clsx(styles.root, className)}>
-      <PhotoListField
-        label="Фото проекта"
-        altPlaceholder="Например: разворот книги с иллюстрацией"
-        maxPhotos={maxProjectPhotos}
-        isSaving={isSaving}
-        savedPhotos={savedPhotos}
-      />
-
       <div className={styles.texts}>
         <ClearableInput
           label="Название"
@@ -73,6 +69,14 @@ export function ProjectFields({ className, isSaving, savedPhotos }: ProjectField
           {...register("link")}
         />
       </div>
+
+      <PhotoListField
+        label="Фото проекта"
+        altPlaceholder="Например: разворот книги с иллюстрацией"
+        maxPhotos={maxProjectPhotos}
+        isSaving={isSaving}
+        savedPhotos={savedPhotos}
+      />
     </div>
   );
 }

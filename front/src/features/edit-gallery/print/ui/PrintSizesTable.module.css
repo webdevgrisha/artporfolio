@@ -1,0 +1,334 @@
+/*
+ * The buttons that add a size further from the table than its lines are from each other, so they
+ * do not read as one more line, and closer than the next section, so they read as of the table.
+ */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-space-6);
+}
+
+/* Scrolls the table on its own where the form is narrower than it. */
+.scroll {
+  container-type: inline-size;
+  overflow-x: auto;
+}
+
+/*
+ * Across the whole form, the fields as wide as their columns; never so narrow that a field cannot
+ * hold «29,7» or a price of «99 999» (measured in Chromium, Firefox and WebKit, with a rem more
+ * against the rounding of the text and for the fallback font), the table scrolls instead.
+ */
+.table {
+  inline-size: 100%;
+  min-inline-size: 61rem;
+  table-layout: fixed;
+  /* Lines kept inside the cells: collapsed, the outer ones stick out half their width and scroll. */
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+/* Room for a long title of a paper and the chevron. */
+.paperColumn {
+  inline-size: 24%;
+}
+
+/* Room for a price split into thousands, «99 999», wider than a size or a count. */
+.priceColumn {
+  inline-size: 7.5rem;
+}
+
+/* Room for «1 500 $» in the larger type of the result, after its line. */
+.finalColumn {
+  inline-size: 7rem;
+}
+
+/* Room for two buttons, duplicate the size and take it out, after their line. */
+.actionColumn {
+  inline-size: calc(var(--min-tap-target-size) * 2 + var(--space-4));
+}
+
+/* The names of the columns apart from the lines under them, as in the tables of the admin. */
+.table th {
+  padding: 0 var(--space-3) var(--space-3) 0;
+  font-weight: normal;
+  color: var(--color-text-muted);
+  text-align: start;
+  white-space: nowrap;
+  border-block-end: 1px solid var(--color-divider);
+}
+
+.table td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  vertical-align: top;
+}
+
+/* The width and the height read as one size: «21 × 29,7». */
+.table .widthCell {
+  position: relative;
+  padding-inline-end: var(--space-6);
+}
+
+.widthCell::after {
+  position: absolute;
+  inset-block-start: calc(var(--space-2) + var(--control-size) / 2);
+  inset-inline-end: calc(var(--space-6) / 2);
+  color: var(--color-text-muted);
+  content: "×";
+  translate: 50% -50%;
+}
+
+/*
+ * The first line of a paper starts lower, apart from the names of the columns or from the paper
+ * above under a line, so the sizes of a paper read together.
+ */
+.table .paperStart td {
+  padding-block-start: var(--space-4);
+}
+
+.paperStart:not(:first-child) td {
+  border-block-start: 1px solid var(--color-divider);
+}
+
+.paperStart .widthCell::after {
+  inset-block-start: calc(var(--space-4) + var(--control-size) / 2);
+}
+
+/*
+ * The errors of a line stand under it in one line, close, in the colour of an error; the fields keep
+ * theirs for a screen reader only, so a narrow cell breaks no word, and their red frame shows which.
+ */
+.field > p {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.table .errorLine td {
+  padding-block: 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+  border: none;
+}
+
+/*
+ * The line keeps to the part of the table in view, as the columns that stay while it scrolls: from
+ * its start to the actions, wrapping between its errors, never inside one.
+ */
+.errorText {
+  position: sticky;
+  inset-inline-start: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  max-inline-size: calc(100cqi - (var(--min-tap-target-size) * 2 + var(--space-4)));
+}
+
+.errorItem {
+  white-space: nowrap;
+}
+
+/* The dot ends the error before it, so a wrapped line starts with an error, not a dot. */
+.errorItem:not(:last-child)::after {
+  margin-inline-start: var(--space-2);
+  content: "·";
+}
+
+/* What is sold, how many are left, and what it costs, apart by a light line. */
+.table .groupStart {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--color-divider);
+}
+
+/* On the line of the fields. */
+.finalCell,
+.actionCell {
+  white-space: nowrap;
+}
+
+/*
+ * The actions stay at the end of the table while it scrolls, apart by a line; the cells passing
+ * under them are hidden by their background. A shadow draws the line inside the cell.
+ */
+.table .actionCell {
+  position: sticky;
+  inset-inline-end: 0;
+  padding-inline: var(--space-4) 0;
+  text-align: end;
+  background: var(--color-surface);
+  box-shadow: inset 1px 0 0 var(--color-divider);
+}
+
+.soldOut input {
+  color: var(--color-danger);
+}
+
+/* The icon sizes of the tables of the admin. */
+.actionIcon {
+  inline-size: auto;
+  block-size: 1.625rem;
+}
+
+/* A field in a cell: its label is for a screen reader, the heading of its column names it to the eye. */
+.field label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/*
+ * The paper on its lines after the first: plain text until it is pointed at or focused, as it
+ * repeats the line above; it still moves the size to another paper.
+ */
+.samePaper [role="combobox"]:not(:hover, :focus-visible, [aria-invalid="true"]) {
+  color: var(--color-text-muted);
+  border-color: transparent;
+}
+
+/* Read out but not shown; at the start of its cell, as the cell of the actions ends at the edge. */
+.hidden {
+  position: absolute;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+/*
+ * A phone has no room for the columns: each line is a card of its fields with their labels, the
+ * paper across it with the button that takes the size out, the sides, the count and the price,
+ * then the discount beside what the print comes to.
+ */
+@media (width < 48rem) {
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table colgroup,
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-areas:
+      "paper paper action"
+      "width height height"
+      "quantity price price"
+      "discount final final";
+    grid-template-columns: 1fr 1fr auto;
+    gap: var(--space-4);
+    padding-block: var(--space-6);
+    border-block-start: 1px solid var(--color-divider);
+  }
+
+  .table tr:first-child {
+    padding-block-start: 0;
+    border-block-start: none;
+  }
+
+  .table td,
+  .paperStart:not(:first-child) td {
+    padding: 0;
+    border: none;
+  }
+
+  .table .widthCell,
+  .table .groupStart,
+  .table .actionCell,
+  .table .paperStart td {
+    position: static;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  .table {
+    min-inline-size: 0;
+  }
+
+  .widthCell::after {
+    content: none;
+  }
+
+  .table td:nth-child(1) {
+    grid-area: paper;
+  }
+
+  .table td:nth-child(2) {
+    grid-area: width;
+  }
+
+  .table td:nth-child(3) {
+    grid-area: height;
+  }
+
+  .table td:nth-child(4) {
+    grid-area: quantity;
+  }
+
+  .table td:nth-child(5) {
+    grid-area: price;
+  }
+
+  .table td:nth-child(6) {
+    grid-area: discount;
+  }
+
+  /* On the line of the controls, under their labels. */
+  .finalCell {
+    display: flex;
+    grid-area: final;
+    align-items: flex-end;
+  }
+
+  .table .actionCell {
+    display: flex;
+    grid-area: action;
+    align-items: flex-end;
+  }
+
+  /* A card shows the errors under its fields, so the line under it goes. */
+  .table .errorLine {
+    display: none;
+  }
+
+  .field > p {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    white-space: normal;
+    clip-path: none;
+  }
+
+  .field label {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .samePaper [role="combobox"]:not(:hover, :focus-visible, [aria-invalid="true"]) {
+    color: inherit;
+    border-color: var(--color-border);
+  }
+}

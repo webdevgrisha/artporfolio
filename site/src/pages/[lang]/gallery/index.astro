@@ -1,0 +1,351 @@
+---
+/**
+ * The gallery: the text of the artist, then the works she published, latest first, twelve to a
+ * page, with filters beside them, as in the mockups. What the visitor chose is in the address
+ * (galleryQuery), so the server renders the list the API gives for it (worksQuery): a list can be
+ * shared and kept, and works without a script.
+ */
+import GalleryBar from "@/components/blocks/GalleryBar.astro";
+import GalleryFilters from "@/components/blocks/GalleryFilters.astro";
+import GalleryIntro from "@/components/blocks/GalleryIntro.astro";
+import GalleryWorks from "@/components/blocks/GalleryWorks.astro";
+import Container from "@/components/ui/Container.astro";
+import VisuallyHidden from "@/components/ui/VisuallyHidden.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  colorsSchema,
+  galleryIntroSchema,
+  materialsSchema,
+  palettesSchema,
+  sectionsSchema,
+  type WorkSummary,
+  workFormats,
+  worksSchema,
+} from "@/lib/api/gallery";
+import { getJson } from "@/lib/api/getJson";
+import { type FacetValue, facetOptions } from "@/lib/gallery/facetOptions";
+import { galleryAnchor } from "@/lib/gallery/galleryAnchor";
+import {
+  type FacetKey,
+  facetKeys,
+  type GalleryQuery,
+  galleryQueryString,
+  hasSelection,
+  knownSelection,
+  parseGalleryQuery,
+  type Selection,
+  sortOrders,
+} from "@/lib/gallery/galleryQuery";
+import { facetCounts, worksPerPage, worksQuery } from "@/lib/gallery/worksQuery";
+import { orientations, sizeClasses } from "@/lib/gallery/workTraits";
+import { isLanguage } from "@/lib/i18n/languages";
+import { languageTag } from "@/lib/i18n/languageTag";
+import { t } from "@/lib/i18n/translate";
+import { withValues } from "@/lib/i18n/withValues";
+import { localizedPath } from "@/lib/site/localizedPath";
+import { paragraphs } from "@/lib/text/paragraphs";
+import { summary } from "@/lib/text/summary";
+import { typeset } from "@/lib/text/typeset";
+
+const { lang } = Astro.params;
+
+if (!isLanguage(lang)) {
+  return Astro.rewrite("/404");
+}
+
+const language = lang;
+const parsed = parseGalleryQuery(Astro.url.searchParams);
+
+if (parsed === null) {
+  return Astro.rewrite("/404");
+}
+
+const [intro, { sections }, { materials }, { colors }, { palettes }] = await Promise.all([
+  getJson("gallery/intro", galleryIntroSchema, { language }),
+  getJson("gallery/sections", sectionsSchema, { language }),
+  getJson("gallery/materials", materialsSchema, { language }),
+  getJson("gallery/colors", colorsSchema, { language }),
+  getJson("gallery/palettes", palettesSchema, { language }),
+]);
+
+const idsOf = (items: readonly { id: string }[]) => new Set(items.map(({ id }) => id));
+// The lists come first: an id that is not in them, as of a material deleted since, is not asked for.
+const query: GalleryQuery = {
+  ...parsed,
+  selection: knownSelection(parsed.selection, {
+    color: idsOf(colors),
+    genre: idsOf(sections.flatMap((section) => [section, ...section.subsections])),
+    medium: idsOf(materials),
+    palette: idsOf(palettes),
+  }),
+};
+const { facets, total, works } = await getJson("gallery/works", worksSchema, {
+  language,
+  query: worksQuery(query),
+});
+const pageCount = Math.max(1, Math.ceil(total / worksPerPage));
+
+// A page past the last, such as of a list that has since lost works, has no address.
+if (query.page > pageCount) {
+  return Astro.rewrite("/404");
+}
+
+const tag = languageTag(language);
+const collator = new Intl.Collator(tag);
+const byLabel = (first: FacetValue, second: FacetValue) =>
+  collator.compare(first.label, second.label);
+const centimetres = new Intl.NumberFormat(tag, { style: "unit", unit: "centimeter" });
+/** The title of each material by its id, for the cards to name what their works are made of. */
+const materialTitles = new Map(materials.map(({ id, title }) => [id, title]));
+
+/** Each value a filter can have, named in the language of the page, in the order it lists them. */
+const values: Record<FacetKey, FacetValue[]> = {
+  availability: [{ label: t(language, "filter.available"), value: "available" }],
+  // The sections by title, each followed by its subsections.
+  genre: sections
+    .map(({ id, subsections, title }) => ({
+      label: title,
+      subsections: subsections
+        .map((subsection) => ({ depth: 1 as const, label: subsection.title, value: subsection.id }))
+        .toSorted(byLabel),
+      value: id,
+    }))
+    .toSorted(byLabel)
+    .flatMap(({ subsections, ...section }) => [section, ...subsections]),
+  medium: materials.map(({ id, title }) => ({ label: title, value: id })).toSorted(byLabel),
+  format: workFormats.map((format) => ({
+    label: t(language, `filter.${format}`),
+    value: format,
+  })),
+  // Each size class with the longer side the API gives its works, such as «50–100 cm».
+  size: sizeClasses.flatMap((sizeClass) => {
+    const facet = facets.size.find(({ value }) => value === sizeClass);
+
+    if (facet === undefined) {
+      return [];
+    }
+
+    const { max, min } = facet.longerSide;
+
+    return [
+      {
+        label: withValues(t(language, `size.${sizeClass}`), {
+          ...(max !== null && { max: centimetres.format(max) }),
+          ...(min !== null && { min: centimetres.format(min) }),
+        }),
+        value: sizeClass,
+      },
+    ];
+  }),
+  orientation: orientations.map((orientation) => ({
+    label: t(language, `filter.${orientation}`),
+    value: orientation,
+  })),
+  color: colors
+    .map(({ hex, id, title }) => ({ label: title, swatch: hex, value: id }))
+    .toSorted(byLabel),
+  palette: palettes.map(({ id, title }) => ({ label: title, value: id })).toSorted(byLabel),
+};
+
+const noSelection = Object.fromEntries(facetKeys.map((key) => [key, []])) as unknown as Selection;
+const filters = facetOptions(values, facetCounts(facets), query.selection);
+
+const path = "/gallery";
+// After a choice the page opens at the list, not the hero.
+const anchor = galleryAnchor;
+const galleryPath = localizedPath(language, path);
+
+/** The address of the gallery as `changes` ask, at the list. */
+function hrefOf(changes: Partial<GalleryQuery>): string {
+  return `${galleryPath}${galleryQueryString({ ...query, ...changes })}#${anchor}`;
+}
+
+const chosen = filters.flatMap(({ key, options }) =>
+  options
+    .filter(({ checked }) => checked)
+    .map(({ label, value }) => ({
+      href: hrefOf({
+        page: 1,
+        selection: { ...query.selection, [key]: query.selection[key].filter((v) => v !== value) },
+      }),
+      label,
+    })),
+);
+
+const foundText = [
+  withValues(t(language, "gallery.found"), { count: total }),
+  ...(pageCount > 1
+    ? [withValues(t(language, "gallery.page"), { count: pageCount, page: query.page })]
+    : []),
+].join(" · ");
+
+const introParagraphs = paragraphs(typeset(language, intro.text));
+const description = summary(intro.text);
+const isFiltered = hasSelection(query.selection);
+// A gallery without a work yet has nothing to filter or sort: it shows only that works will come.
+// With a filter chosen, finding nothing shows the way back to every work instead.
+const hasWorks = total > 0 || isFiltered;
+const panelId = "gallery-filters";
+const workPath = (work: WorkSummary) => localizedPath(language, `${path}/${work.slug}`);
+---
+
+<BaseLayout
+  {...(description && { description })}
+  indexed={!isFiltered && query.sort === "newest"}
+  language={lang}
+  path={path}
+  search={galleryQueryString(query)}
+  title={t(lang, "menu.gallery")}
+>
+  <Container class="page">
+    {introParagraphs.length > 0 && <GalleryIntro paragraphs={introParagraphs} />}
+    <section
+      class="gallery"
+      data-gallery
+      data-filters-open={isFiltered ? "" : undefined}
+      id={anchor}
+      tabindex="-1"
+    >
+      {
+        /* Before the gallery is drawn: with a script the panel shows only when opened, the columns
+           are set at once, without a jump, and the gallery follows the visitor (liveGallery). If
+           that script never starts, as when it fails to load, the gallery is as without one by the
+           time the page has loaded: the button of the panel applies the filters as a form. */
+      }
+      <script is:inline>
+        {
+          const gallery = document.currentScript.parentElement;
+
+          gallery.setAttribute("data-gallery-live", "");
+          addEventListener("load", () => {
+            if (!gallery.hasAttribute("data-gallery-started")) {
+              gallery.removeAttribute("data-gallery-live");
+            }
+          });
+        }
+      </script>
+      {
+        hasWorks && (
+          <>
+          <div class="bar">
+            <GalleryBar
+              chosen={chosen}
+              found={foundText}
+              language={language}
+              open={isFiltered}
+              orders={sortOrders.map((order) => ({
+                href: hrefOf({ page: 1, sort: order }),
+                order,
+              }))}
+              panelId={panelId}
+              resetHref={hrefOf({ page: 1, selection: noSelection })}
+              sort={query.sort}
+            />
+          </div>
+          <div class="panel">
+            <GalleryFilters
+              action={`${galleryPath}#${anchor}`}
+              facets={filters}
+              id={panelId}
+              language={language}
+              sort={query.sort}
+            />
+          </div>
+          </>
+        )
+      }
+      <div class="list">
+        <GalleryWorks
+          hrefOf={workPath}
+          language={language}
+          materialTitles={materialTitles}
+          next={query.page < pageCount ? hrefOf({ page: query.page + 1 }) : null}
+          previous={query.page > 1 ? hrefOf({ page: query.page - 1 }) : null}
+          resetHref={isFiltered ? hrefOf({ page: 1, selection: noSelection }) : null}
+          works={works}
+        />
+      </div>
+    </section>
+    {/* What a new list found, said by a screen reader as the gallery changes without a new page. */}
+    <VisuallyHidden aria-live="polite" data-gallery-status role="status" />
+  </Container>
+</BaseLayout>
+
+<script>
+  import { startLiveGallery } from "@/lib/gallery/liveGallery";
+
+  const gallery = document.querySelector<HTMLElement>("[data-gallery]");
+  const status = document.querySelector<HTMLElement>("[data-gallery-status]");
+
+  if (gallery && status) startLiveGallery(gallery, status);
+</script>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-space-16);
+  }
+
+  /*
+   * The bar across, then the filters beside the works: a quarter of a laptop, nearly half of a
+   * tablet, as in the mockups; on a phone the filters above the works. With a script the panel
+   * shows only when opened, and the works then take the whole width.
+   */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    gap: var(--layout-space-8) var(--grid-gap);
+    align-items: start;
+  }
+
+  /* Given the focus by a script after another page of the list, as the start of what changed. */
+  .gallery:focus {
+    outline: none;
+  }
+
+  .bar,
+  .panel,
+  .list {
+    grid-column: 1 / -1;
+  }
+
+  /*
+   * While the list changes (liveGallery), the bar and the filters each move as a whole, as the
+   * cards do (GalleryWorks): when the values chosen push the filters down, they slide there rather
+   * than show twice, the old place fading over the new one.
+   */
+  .gallery[data-gallery-moving] .bar {
+    view-transition-name: gallery-bar;
+    view-transition-class: gallery;
+  }
+
+  .gallery[data-gallery-moving] .panel {
+    view-transition-name: gallery-filters;
+    view-transition-class: gallery;
+  }
+
+  .gallery[data-gallery-live]:not([data-filters-open]) .panel {
+    display: none;
+  }
+
+  @media (width >= 40rem) {
+    .gallery:is(:not([data-gallery-live]), [data-filters-open]) .panel {
+      grid-column: 1 / span 5;
+    }
+
+    .gallery:is(:not([data-gallery-live]), [data-filters-open]) .list {
+      grid-column: 6 / -1;
+    }
+  }
+
+  @media (width >= 75rem) {
+    .gallery:is(:not([data-gallery-live]), [data-filters-open]) .panel {
+      grid-column: 1 / span 3;
+    }
+
+    .gallery:is(:not([data-gallery-live]), [data-filters-open]) .list {
+      grid-column: 4 / -1;
+    }
+  }
+</style>

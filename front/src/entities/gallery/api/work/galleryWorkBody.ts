@@ -1,6 +1,9 @@
 import type { ListPhotoItem, PhotoBody } from "@/shared/api/photo";
 
-import type { WorkFormat, WorkPrice, WorkSaleStatus, WorkSize } from "../../model/galleryWork";
+import type { OriginalStatus, WorkFormat, WorkPrice, WorkSize } from "../../model/galleryWork";
+
+/** A price as the admin sets it; the server computes the amount after the discount. */
+type WorkPriceBody = Omit<WorkPrice, "finalAmount">;
 
 /** A work as the admin saves it: every field at once. */
 export interface GalleryWorkBody {
@@ -19,6 +22,8 @@ export interface GalleryWorkBody {
   photo: PhotoBody;
   /** In the order the site shows them; a saved photo left out is deleted. */
   processPhotos: readonly ListPhotoItem[];
+  /** How the work was made, in words; an empty string for none. */
+  processDescription: string;
   /** The sections and subsections the work is shown in, at least one. */
   sectionIds: readonly string[];
   /** The materials the work is made of, at least one. */
@@ -30,9 +35,8 @@ export interface GalleryWorkBody {
   /** The collection the work was painted for, or null for a work on its own. */
   collectionId: string | null;
   format: WorkFormat;
-  /** How many works the set has; null for any other format. */
-  partCount: number | null;
-  saleStatus: WorkSaleStatus;
-  /** Null for a work without a price; the server computes the amount after the discount. */
-  price: Omit<WorkPrice, "finalAmount"> | null;
+  /** The original as it is sold, or null when it is not for sale. */
+  original: { status: OriginalStatus; price: WorkPriceBody | null } | null;
+  /** The edition the work is, or null; never with an original. */
+  edition: { copies: number; quantity: number; price: WorkPriceBody } | null;
 }

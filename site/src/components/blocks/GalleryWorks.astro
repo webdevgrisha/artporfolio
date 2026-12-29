@@ -1,0 +1,221 @@
+---
+/**
+ * The works of one page of the gallery in rows, as Google Photos lays them out, and the links to
+ * the pages before and after it, as in the mockups. Each work is whole in its own shape, all the
+ * photos of a row as high as one another, each card as wide as its work. The rows take their
+ * height from the width of the list, not the screen's, so they follow the filters opening beside
+ * it; on a phone a work takes a row alone. A script chooses where the rows break (fitGalleryRows);
+ * without it the list takes the works that fit, row after row.
+ *
+ * Nothing found by the filters shows what to do instead: take them off. A gallery without a work
+ * yet says that works will come.
+ */
+import FramedButton from "@/components/ui/FramedButton.astro";
+import type { WorkSummary } from "@/lib/api/gallery";
+import type { Language } from "@/lib/i18n/languages";
+import { t } from "@/lib/i18n/translate";
+
+import WorkCard from "./WorkCard.astro";
+import WorkPhotoTransition from "./WorkPhotoTransition.astro";
+
+interface Props {
+  /** The address of the page of each work, by its slug. */
+  hrefOf: (work: WorkSummary) => string;
+  language: Language;
+  /** The title of each material by its id, for the cards to name what their works are made of. */
+  materialTitles: ReadonlyMap<string, string>;
+  /** The address of the page before, or null on the first. */
+  previous: string | null;
+  /** The address of the page after, or null on the last. */
+  next: string | null;
+  /** The address of the gallery without filters, or null when none is chosen. */
+  resetHref: string | null;
+  works: WorkSummary[];
+}
+
+const { hrefOf, language, materialTitles, next, previous, resetHref, works } = Astro.props;
+---
+
+<div class="works">
+  <WorkPhotoTransition />
+  {
+    works.length > 0 ? (
+      <ul class="grid" data-gallery-grid>
+        {works.map((work) => (
+          <li style={`--ratio: ${work.photo.width / work.photo.height}`}>
+            <WorkCard
+              href={hrefOf(work)}
+              language={language}
+              materialTitles={materialTitles}
+              sizes="(min-width: 64rem) 40vw, (min-width: 34rem) 60vw, 100vw"
+              work={work}
+            />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="empty">
+        <p>{t(language, resetHref ? "gallery.empty" : "gallery.none")}</p>
+        {resetHref && (
+          <FramedButton as="a" href={resetHref}>
+            {t(language, "filter.reset")}
+          </FramedButton>
+        )}
+      </div>
+    )
+  }
+  {
+    (previous || next) && (
+      <nav aria-label={t(language, "gallery.pages")} class="pages" data-gallery-pages>
+        {previous && (
+          <FramedButton as="a" class="page previous" href={previous} rel="prev">
+            {t(language, "gallery.previous")}
+          </FramedButton>
+        )}
+        {next && (
+          <FramedButton as="a" class="page next" href={next} rel="next">
+            {t(language, "gallery.next")}
+          </FramedButton>
+        )}
+      </nav>
+    )
+  }
+</div>
+
+<script>
+  import { fitGalleryRows } from "@/lib/gallery/fitGalleryRows";
+
+  fitGalleryRows();
+</script>
+
+<style>
+  /* Lengths, so the script reads them in pixels (fitGalleryRows). */
+  @property --row-target {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+  }
+
+  @property --card-min-width {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+  }
+
+  .works {
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-space-8);
+    container-type: inline-size;
+  }
+
+  /*
+   * Rows of photos as high as the row height, stretched to fill the width. The list keeps the
+   * layers of its cards to itself: a card risen under the pointer covers its neighbours, never
+   * the header.
+   */
+  .grid {
+    --row-target: clamp(16rem, 28cqi, 26rem);
+    /* Room enough beside the arrow for a title of a few words, without breaking them. */
+    --card-min-width: 18rem;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--grid-gap);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    isolation: isolate;
+  }
+
+  @container (34rem <= width < 64rem) {
+    .grid {
+      --row-target: 40cqi;
+    }
+  }
+
+  /* The last row keeps the size of its cards rather than stretching them across the list. */
+  .grid::after {
+    flex-grow: 999;
+    content: "";
+  }
+
+  /* On a phone a work takes a row alone, as wide as the screen. */
+  .grid > li {
+    display: flex;
+    flex: 1 1 100%;
+  }
+
+  @container (width >= 34rem) {
+    /*
+     * The padding and the frame of a card added to the width its photo takes, so the photos, not
+     * the cards, share a row by their shapes: all of them then as high as one another. A work alone
+     * in its row, too wide to share it, grows no more than half again; a card never gets so narrow
+     * that its title breaks in its words.
+     */
+    .grid > li {
+      --frame: calc(2 * (var(--layout-space-6) + var(--line-width)));
+
+      flex: var(--ratio) var(--ratio) calc(var(--ratio) * var(--row-target) + var(--frame));
+      min-inline-size: min(var(--card-min-width), 100%);
+      max-inline-size: calc(var(--ratio) * var(--row-target) * 1.5 + var(--frame));
+    }
+
+    /*
+     * Each card as wide as its photo at the height of its row, which the script chose, minding the
+     * least width of a card itself: the cards of a row then fill it to the pixel. A little
+     * narrower, so the rounding of the browser never sends the last of them to the next row;
+     * growing, they take back what is left.
+     */
+    .grid[data-justified] > li {
+      flex-basis: calc(var(--ratio) * var(--row-height) + var(--frame) - 0.5px);
+      min-inline-size: 0;
+      max-inline-size: none;
+    }
+  }
+
+  /* Each card as high as the highest of its row, as the frames of the mockups. */
+  .grid > li > :global(*) {
+    flex: 1;
+  }
+
+  /*
+   * While the list changes without a new page (liveGallery), each card is named by its work: the
+   * browser moves a work that stays in the list to its new place, and fades out the works that
+   * leave it and in those that come. Named only then: on the way to the page of a work, only its
+   * photo is named, and grows into the page (WorkPhotoTransition); the rest fades as a whole.
+   */
+  :global([data-gallery-moving]) .grid > li > :global(*) {
+    view-transition-name: var(--work-transition-name);
+    view-transition-class: gallery;
+  }
+
+  /* The parts of the gallery move as the cards do (see also the page of the gallery). */
+  :global(::view-transition-group(*.gallery)) {
+    animation-duration: var(--motion-duration-panel);
+    animation-timing-function: var(--motion-easing-standard);
+  }
+
+  .empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    align-items: flex-start;
+    font-size: var(--font-size-1);
+  }
+
+  .empty p {
+    margin: 0;
+  }
+
+  /* PREV at the start and NEXT at the end, in the large capitals of the mockups. */
+  .pages {
+    display: flex;
+    gap: var(--grid-gap);
+    font-size: var(--font-size-2);
+  }
+
+  .next {
+    margin-inline-start: auto;
+  }
+</style>

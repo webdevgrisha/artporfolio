@@ -1,0 +1,46 @@
+---
+/**
+ * The square at the end of a long page that leads back to its top, as the mockup of a phone draws
+ * it: on a phone only, where the way back up is a long swipe. A link to the start of the content,
+ * so it works without a script, and scrolls softly as the page does (base.css).
+ */
+import ChevronIcon from "@/components/ui/icons/ChevronIcon.astro";
+
+import FramedButton from "./FramedButton.astro";
+
+interface Props {
+  /** What it does, for screen readers: the square shows only its arrow. */
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<FramedButton aria-label={label} as="a" class="back-to-top" href="#content">
+  <span class="arrow"><ChevronIcon /></span>
+</FramedButton>
+
+<style>
+  .back-to-top {
+    align-self: flex-end;
+    inline-size: var(--min-tap-target-size);
+    padding: 0;
+    font-size: var(--font-size-1);
+  }
+
+  /* The forward chevron turned to point up, whatever the direction of the language. */
+  .arrow {
+    display: flex;
+    rotate: -90deg;
+  }
+
+  .arrow:dir(rtl) {
+    rotate: 90deg;
+  }
+
+  @media (width >= 40rem) {
+    .back-to-top {
+      display: none;
+    }
+  }
+</style>

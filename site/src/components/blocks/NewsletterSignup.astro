@@ -186,6 +186,13 @@ const outcome = result && subscribeOutcome(result.error);
     letter-spacing: var(--letter-spacing-caps);
   }
 
+  /* Firefox has no `text-box`: the same room is cut by the margins. */
+  @supports not (text-box: trim-both cap alphabetic) {
+    .heading {
+      margin-block: calc(-1 * var(--text-trim));
+    }
+  }
+
   /* As wide as an address needs, or as the footer says (`--form-max-size`). */
   .form {
     max-inline-size: var(--form-max-size, 27rem);
@@ -352,6 +359,13 @@ const outcome = result && subscribeOutcome(result.error);
     margin-block-start: var(--space-3);
     font-size: var(--font-size-body);
     text-box: trim-both cap alphabetic;
+  }
+
+  /* Firefox has no `text-box`: the same room is cut by the margins. */
+  @supports not (text-box: trim-both cap alphabetic) {
+    .status {
+      margin-block: calc(var(--space-3) - var(--text-trim)) calc(-1 * var(--text-trim));
+    }
   }
 
   .hint {

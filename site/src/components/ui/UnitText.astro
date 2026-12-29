@@ -1,0 +1,24 @@
+---
+/**
+ * A text written in each unit of size, such as the size of a work, of which the page shows the one
+ * of the visitor: both are in the page, and CSS hides the other by the unit the head of the page
+ * sets before the first paint (BaseLayout), so the text never changes under the eyes and the list
+ * keeps its rows. A hidden one is hidden from screen readers too. Without a script, centimetres.
+ */
+import type { SizeUnit } from "@/lib/text/formatSize";
+
+interface Props {
+  text: Record<SizeUnit, string>;
+}
+
+const { text } = Astro.props;
+---
+
+<span data-unit="centimeter">{text.centimeter}</span><span data-unit="inch">{text.inch}</span>
+
+<style>
+  :global(:root:not([data-size-unit="inch"])) [data-unit="inch"],
+  :global(:root[data-size-unit="inch"]) [data-unit="centimeter"] {
+    display: none;
+  }
+</style>

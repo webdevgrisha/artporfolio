@@ -1,0 +1,19 @@
+/* At the end of the status row of the form, by the line of its switch. */
+.root {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.root:any-link {
+  color: var(--color-text);
+}
+
+.icon {
+  flex: none;
+  inline-size: 0.75rem;
+  block-size: auto;
+}

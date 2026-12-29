@@ -3,7 +3,9 @@ import { toPhotoFormValues } from "@/shared/lib/photoForm";
 import { toPhotoListRows } from "@/shared/lib/photoListForm";
 
 import { toIdSet } from "../../model/idSet";
+import { toPriceText } from "./priceText";
 import type { WorkFormValues } from "./workFormSchema";
+import { toWorkSaleKind } from "./workSaleKind";
 import { parseSide } from "./workSide";
 import { formatSide } from "./workSize";
 
@@ -19,6 +21,7 @@ export const emptyWorkFormValues: WorkFormValues = {
   city: "",
   ...toPhotoFormValues(null),
   photos: [],
+  processDescription: "",
   sectionIds: [],
   materialIds: [],
   colorIds: [],
@@ -27,10 +30,14 @@ export const emptyWorkFormValues: WorkFormValues = {
   published: true,
   collectionId: "",
   format: "single",
-  partCount: "",
-  saleStatus: "available",
-  price: "",
-  discountPercent: "",
+  saleKind: "original",
+  originalStatus: "available",
+  originalPrice: "",
+  originalDiscount: "",
+  editionCopies: "",
+  editionQuantity: "",
+  editionPrice: "",
+  editionDiscount: "",
 };
 
 /** The values of a work as stored on the server. */
@@ -40,21 +47,24 @@ export function toWorkFormValues({
   colorIds,
   country,
   description,
+  edition,
   format,
   materialIds,
   month,
   paletteIds,
-  partCount,
+  original,
   photo,
-  price,
+  processDescription,
   processPhotos,
   published,
-  saleStatus,
   sectionIds,
   size,
   title,
   year,
 }: GalleryWork): WorkFormValues {
+  const originalPrice = toPriceText(original?.price ?? null);
+  const editionPrice = toPriceText(edition?.price ?? null);
+
   return {
     description,
     height: formatSide(size.height),
@@ -66,24 +76,23 @@ export function toWorkFormValues({
     city,
     ...toPhotoFormValues(photo),
     photos: toPhotoListRows(processPhotos),
+    processDescription,
     sectionIds: toIdSet(sectionIds),
-    materialIds: toIdSet(materialIds),
+    materialIds,
     colorIds: toIdSet(colorIds),
     paletteIds: toIdSet(paletteIds),
     published,
     collectionId: collectionId ?? "",
     format,
-    partCount: partCount === null ? "" : String(partCount),
-    saleStatus,
-    price: price === null ? "" : String(price.amount),
-    discountPercent:
-      price === null || price.discountPercent === null ? "" : String(price.discountPercent),
+    saleKind: toWorkSaleKind({ edition, original }),
+    originalStatus: original?.status ?? "available",
+    originalPrice: originalPrice.amount,
+    originalDiscount: originalPrice.discount,
+    editionCopies: edition === null ? "" : String(edition.copies),
+    editionQuantity: edition === null ? "" : String(edition.quantity),
+    editionPrice: editionPrice.amount,
+    editionDiscount: editionPrice.discount,
   };
-}
-
-/** The count of works of a set the form holds, once it has been checked; null for another format. */
-export function toPartCount({ format, partCount }: WorkFormValues): number | null {
-  return format === "set" ? Number(partCount.trim()) : null;
 }
 
 /** The size the form holds, once it has been checked. */

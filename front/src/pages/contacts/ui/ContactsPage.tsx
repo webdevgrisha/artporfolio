@@ -6,7 +6,7 @@ import { TabNav } from "@/shared/ui/tab-nav";
 import styles from "./ContactsPage.module.css";
 
 const sections = [
-  { label: "Соц. сети", to: routes.contactLinks },
+  { label: "Ссылки", to: routes.contactLinks },
   { label: "Фото", to: routes.contactSlideshow },
 ] as const;
 

@@ -1,8 +1,7 @@
-import React from "react";
 import { useController, useFormContext, useFormState } from "react-hook-form";
 
 import { Combobox } from "@/shared/ui/combobox";
-import { Input } from "@/shared/ui/input";
+import { SuggestInput } from "@/shared/ui/suggest-input";
 
 import { countryOptions, useWorkCities } from "../model/workCities";
 import type { WorkFormValues } from "../model/workFormSchema";
@@ -14,13 +13,12 @@ interface WorkPlaceFieldsProps {
 
 /** Where the work was made: the country, then the city, as an address reads. */
 export function WorkPlaceFields({ isSaving }: WorkPlaceFieldsProps) {
-  const { control, register } = useFormContext<WorkFormValues>();
+  const { control } = useFormContext<WorkFormValues>();
   const { dirtyFields, errors } = useFormState({ control });
-  // A combobox keeps its value through a controller, as the selects do.
+  // The comboboxes keep their values through controllers, as the selects do.
   const { field: countryField } = useController({ control, name: "country" });
-  const cityField = register("city");
+  const { field: cityField } = useController({ control, name: "city" });
   const cities = useWorkCities(countryField.value);
-  const citiesId = React.useId();
 
   return (
     <div className={styles.place}>
@@ -39,23 +37,20 @@ export function WorkPlaceFields({ isSaving }: WorkPlaceFieldsProps) {
         onChange={countryField.onChange}
       />
       {/* Suggests the cities of the other works, so one city is not typed two ways. */}
-      <Input
+      <SuggestInput
         className={styles.city}
         label="Город"
         hint="Необязательно"
         placeholder="Например: Варшава"
-        autoComplete="off"
-        list={citiesId}
+        suggestions={cities}
         disabled={isSaving}
         error={errors.city?.message}
         isModified={Boolean(dirtyFields.city)}
-        {...cityField}
+        inputRef={cityField.ref}
+        value={cityField.value}
+        onBlur={cityField.onBlur}
+        onChange={cityField.onChange}
       />
-      <datalist id={citiesId}>
-        {cities.map((city) => (
-          <option key={city} value={city} />
-        ))}
-      </datalist>
     </div>
   );
 }

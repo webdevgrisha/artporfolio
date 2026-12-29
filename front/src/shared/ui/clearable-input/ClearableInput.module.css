@@ -5,7 +5,13 @@
   block-size: 100%;
 }
 
+/* As the cross of a search field. */
 .clearIcon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.removeIcon {
   inline-size: 1.6875rem;
   block-size: 1.9375rem;
 }

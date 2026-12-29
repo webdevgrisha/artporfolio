@@ -1,82 +1,113 @@
-import React from "react";
 import { useController, useFormContext, useFormState, useWatch } from "react-hook-form";
 
+import { maxEditionCopies, minEditionCopies } from "@/entities/gallery";
 import { Input } from "@/shared/ui/input";
 import { RadioGroup } from "@/shared/ui/radio-group";
 
 import type { WorkReferences } from "../model/useWorkReferences";
 import type { WorkFormValues } from "../model/workFormSchema";
-import { workSaleStatusOptions } from "../model/workSaleStatus";
-import { FinalPrice } from "./FinalPrice";
-import { WorkCurrencyPrices } from "./WorkCurrencyPrices";
+import { originalStatusOptions } from "../model/workOriginalStatus";
+import { workSaleKindOptions } from "../model/workSaleKind";
 import styles from "./WorkFields.module.css";
+import { WorkPriceFields } from "./WorkPriceFields";
 
 interface WorkSaleFieldsProps {
   isSaving: boolean;
   rates: WorkReferences["rates"];
 }
 
-/** Whether a visitor can buy the work, and for how much. */
+/**
+ * What a visitor can buy of the work itself: its original, by its status and price, or an edition,
+ * by its copies, those left and the price of each. Fields that do not apply are hidden, keeping what
+ * was typed in them. The print of the work is edited in its own tab, «Принты».
+ */
 export function WorkSaleFields({ isSaving, rates }: WorkSaleFieldsProps) {
   const { control, register } = useFormContext<WorkFormValues>();
   const { dirtyFields, errors } = useFormState({ control });
-  // Radio buttons, as for the format.
-  const { field: saleStatusField } = useController({ control, name: "saleStatus" });
-  // A discount needs a price, so typing the price checks the discount again.
-  const priceField = register("price", { deps: ["discountPercent"] });
-  const discountField = register("discountPercent");
-  const price = useWatch({ control, name: "price" });
-  const discountPercent = useWatch({ control, name: "discountPercent" });
-  const priceId = React.useId();
-  const discountId = React.useId();
+  // Radio buttons always hold a value, so they need no ref, as the format. The choice checks again
+  // the fields it shows or hides.
+  const { field: saleKindField } = useController({
+    control,
+    name: "saleKind",
+    rules: {
+      deps: [
+        "originalPrice",
+        "originalDiscount",
+        "editionCopies",
+        "editionQuantity",
+        "editionPrice",
+        "editionDiscount",
+      ],
+    },
+  });
+  const { field: originalStatusField } = useController({ control, name: "originalStatus" });
+  // The copies left are checked against the copies, so typing the copies checks them again.
+  const editionCopiesField = register("editionCopies", { deps: ["editionQuantity"] });
+  const editionQuantityField = register("editionQuantity");
+  const saleKind = useWatch({ control, name: "saleKind" });
 
   return (
     <>
       <RadioGroup
-        label="Статус"
-        name={saleStatusField.name}
-        options={workSaleStatusOptions}
-        value={saleStatusField.value}
+        label="Что продаётся"
+        name={saleKindField.name}
+        options={workSaleKindOptions}
+        value={saleKindField.value}
         disabled={isSaving}
-        isModified={Boolean(dirtyFields.saleStatus)}
-        onChange={saleStatusField.onChange}
+        isModified={Boolean(dirtyFields.saleKind)}
+        onChange={saleKindField.onChange}
       />
-      <div className={styles.priceBox}>
-        <div className={styles.price}>
+      {saleKind === "original" && (
+        <>
+          <RadioGroup
+            label="Оригинал"
+            name={originalStatusField.name}
+            options={originalStatusOptions}
+            value={originalStatusField.value}
+            disabled={isSaving}
+            isModified={Boolean(dirtyFields.originalStatus)}
+            onChange={originalStatusField.onChange}
+          />
+          <WorkPriceFields
+            isSaving={isSaving}
+            names={{ price: "originalPrice", discount: "originalDiscount" }}
+            priceHint="Необязательно: без цены — продажа по запросу"
+            rates={rates}
+          />
+        </>
+      )}
+      {saleKind === "edition" && (
+        <>
           <Input
-            id={priceId}
-            className={styles.amount}
-            label="Цена, $"
-            hint="Необязательно"
+            className={styles.count}
+            label="Тираж"
+            hint={`Сколько оттисков напечатано, от ${String(minEditionCopies)} до ${maxEditionCopies.toLocaleString("ru")}`}
             inputMode="numeric"
             autoComplete="off"
-            placeholder="1 500"
             disabled={isSaving}
-            error={errors.price?.message}
-            isModified={Boolean(dirtyFields.price)}
-            {...priceField}
+            error={errors.editionCopies?.message}
+            isModified={Boolean(dirtyFields.editionCopies)}
+            {...editionCopiesField}
           />
           <Input
-            id={discountId}
-            className={styles.discount}
-            label="Скидка, %"
-            hint="Необязательно"
+            className={styles.count}
+            label="Осталось оттисков"
+            hint="Не больше тиража; 0 — все проданы"
             inputMode="numeric"
             autoComplete="off"
-            placeholder="10"
             disabled={isSaving}
-            error={errors.discountPercent?.message}
-            isModified={Boolean(dirtyFields.discountPercent)}
-            {...discountField}
+            error={errors.editionQuantity?.message}
+            isModified={Boolean(dirtyFields.editionQuantity)}
+            {...editionQuantityField}
           />
-        </div>
-        <FinalPrice
-          price={price}
-          discountPercent={discountPercent}
-          sourceIds={`${priceId} ${discountId}`}
-        />
-        <WorkCurrencyPrices price={price} discountPercent={discountPercent} rates={rates} />
-      </div>
+          <WorkPriceFields
+            isSaving={isSaving}
+            names={{ price: "editionPrice", discount: "editionDiscount" }}
+            priceHint="За один оттиск"
+            rates={rates}
+          />
+        </>
+      )}
     </>
   );
 }

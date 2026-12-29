@@ -6,7 +6,6 @@ import { formatWorkFormat } from "@/features/edit-gallery/work/model/workFormat"
 import { workFormSchema } from "@/features/edit-gallery/work/model/workFormSchema";
 import {
   emptyWorkFormValues,
-  toPartCount,
   toWorkFormValues,
   toWorkSize,
 } from "@/features/edit-gallery/work/model/workFormValues";
@@ -15,6 +14,7 @@ import {
   discountedPriceIn,
 } from "@/features/edit-gallery/work/model/workPriceAmount";
 import { toWorkPrice } from "@/features/edit-gallery/work/model/workPriceInput";
+import { toEditionBody, toOriginalBody } from "@/features/edit-gallery/work/model/workSaleBody";
 import { formatWorkSize } from "@/features/edit-gallery/work/model/workSize";
 
 import { fieldErrors } from "../../../../support/schema";
@@ -47,11 +47,12 @@ const savedWork = {
   materialIds: [],
   colorIds: [],
   paletteIds: [],
-  format: "set",
-  partCount: 12,
+  format: "diptych",
   saleStatus: "reserved",
   published: false,
-  price: null,
+  original: { status: "reserved", price: null },
+  edition: null,
+  print: null,
   size: { height: 27.9, width: 21.6 },
   title: "Стрекоза",
   year: 2025,
@@ -86,6 +87,10 @@ describe("workFormSchema", () => {
   it("needs sides above zero and within the limit", () => {
     expect(fieldErrors(workFormSchema, { ...work, width: "0", height: "10001" })).toEqual({
       height: [`Не больше ${(10_000).toLocaleString("ru")}`],
+      width: ["Размер больше нуля"],
+    });
+    expect(fieldErrors(workFormSchema, { ...work, width: "-21", height: "-29,7" })).toEqual({
+      height: ["Размер больше нуля"],
       width: ["Размер больше нуля"],
     });
   });
@@ -185,37 +190,10 @@ describe("the palettes in the form", () => {
 });
 
 describe("the format in the form", () => {
-  it("needs the count of works of a set, a whole number from 2 to 100", () => {
-    const set = { ...work, format: "set" as const };
-
-    expect(fieldErrors(workFormSchema, { ...set, partCount: " 12 " })).toEqual({});
-    expect(fieldErrors(workFormSchema, { ...set, partCount: "" })).toEqual({
-      partCount: ["Введите количество"],
-    });
-    expect(fieldErrors(workFormSchema, { ...set, partCount: "2,5" })).toEqual({
-      partCount: ["Введите целое число"],
-    });
-    expect(fieldErrors(workFormSchema, { ...set, partCount: "1" })).toEqual({
-      partCount: ["От 2 до 100"],
-    });
-    expect(fieldErrors(workFormSchema, { ...set, partCount: "101" })).toEqual({
-      partCount: ["От 2 до 100"],
-    });
-  });
-
-  it("ignores a count left from a set once another format is chosen", () => {
-    const diptych = { ...work, format: "diptych" as const, partCount: "abc" };
-
-    expect(fieldErrors(workFormSchema, diptych)).toEqual({});
-    expect(toPartCount(diptych)).toBeNull();
-    expect(toPartCount({ ...work, format: "set", partCount: " 12 " })).toBe(12);
-  });
-
-  it("shows the format in the table, the number of parts for several works", () => {
-    expect(formatWorkFormat({ format: "single", partCount: null })).toBe("Одна работа");
-    expect(formatWorkFormat({ format: "diptych", partCount: null })).toBe("Диптих");
-    expect(formatWorkFormat({ format: "triptych", partCount: null })).toBe("Триптих");
-    expect(formatWorkFormat({ format: "set", partCount: 12 })).toBe("12 шт.");
+  it("shows the format in the table", () => {
+    expect(formatWorkFormat("single")).toBe("Одна работа");
+    expect(formatWorkFormat("diptych")).toBe("Диптих");
+    expect(formatWorkFormat("triptych")).toBe("Триптих");
   });
 });
 
@@ -233,8 +211,15 @@ describe("the place in the form", () => {
     expect(toWorkFormValues(savedWork).published).toBe(false);
   });
 
-  it("shows the saved sale status", () => {
-    expect(toWorkFormValues(savedWork).saleStatus).toBe("reserved");
+  it("shows the saved original, and none as not for sale", () => {
+    expect(toWorkFormValues(savedWork)).toMatchObject({
+      saleKind: "original",
+      originalStatus: "reserved",
+    });
+    expect(toWorkFormValues({ ...savedWork, original: null })).toMatchObject({
+      saleKind: "notForSale",
+      originalStatus: "available",
+    });
   });
 
   it("shows the saved country and city, and no country as none chosen", () => {
@@ -245,14 +230,16 @@ describe("the place in the form", () => {
 
 describe("the price in the form", () => {
   it("takes a work without a price or a discount", () => {
-    expect(fieldErrors(workFormSchema, { ...work, price: "", discountPercent: "" })).toEqual({});
+    expect(
+      fieldErrors(workFormSchema, { ...work, originalPrice: "", originalDiscount: "" }),
+    ).toEqual({});
     expect(toWorkPrice({ price: " ", discountPercent: "" })).toBeNull();
   });
 
   it("takes a price in whole dollars, split into thousands or not", () => {
-    expect(fieldErrors(workFormSchema, { ...work, price: "1500" })).toEqual({});
-    expect(fieldErrors(workFormSchema, { ...work, price: "1 500" })).toEqual({});
-    expect(fieldErrors(workFormSchema, { ...work, price: "1\u00a0500" })).toEqual({});
+    expect(fieldErrors(workFormSchema, { ...work, originalPrice: "1500" })).toEqual({});
+    expect(fieldErrors(workFormSchema, { ...work, originalPrice: "1 500" })).toEqual({});
+    expect(fieldErrors(workFormSchema, { ...work, originalPrice: "1\u00a0500" })).toEqual({});
     expect(toWorkPrice({ price: "1 500", discountPercent: "" })).toEqual({
       amount: 1500,
       currency: "USD",
@@ -261,61 +248,74 @@ describe("the price in the form", () => {
   });
 
   it("needs a whole price above zero and within the limit", () => {
-    expect(fieldErrors(workFormSchema, { ...work, price: "499,99" })).toEqual({
-      price: ["Введите целое число, например 1 500"],
+    expect(fieldErrors(workFormSchema, { ...work, originalPrice: "499,99" })).toEqual({
+      originalPrice: ["Введите целое число, например 1 500"],
     });
-    expect(fieldErrors(workFormSchema, { ...work, price: "0" })).toEqual({
-      price: ["Цена больше нуля"],
+    expect(fieldErrors(workFormSchema, { ...work, originalPrice: "0" })).toEqual({
+      originalPrice: ["Цена больше нуля"],
     });
-    expect(fieldErrors(workFormSchema, { ...work, price: "100000001" })).toEqual({
-      price: [`Не больше ${(100_000_000).toLocaleString("ru")}`],
+    expect(fieldErrors(workFormSchema, { ...work, originalPrice: "-50" })).toEqual({
+      originalPrice: ["Цена больше нуля"],
+    });
+    expect(fieldErrors(workFormSchema, { ...work, originalPrice: "100000001" })).toEqual({
+      originalPrice: [`Не больше ${(100_000_000).toLocaleString("ru")}`],
     });
   });
 
   it("takes a discount of a whole percent from 1 to 99, only with a price", () => {
-    const priced = { ...work, price: "500" };
+    const priced = { ...work, originalPrice: "500" };
 
-    expect(fieldErrors(workFormSchema, { ...priced, discountPercent: "10" })).toEqual({});
-    expect(fieldErrors(workFormSchema, { ...priced, discountPercent: "0" })).toEqual({
-      discountPercent: ["От 1 до 99"],
+    expect(fieldErrors(workFormSchema, { ...priced, originalDiscount: "10" })).toEqual({});
+    expect(fieldErrors(workFormSchema, { ...priced, originalDiscount: "0" })).toEqual({
+      originalDiscount: ["От 1 до 99"],
     });
-    expect(fieldErrors(workFormSchema, { ...priced, discountPercent: "100" })).toEqual({
-      discountPercent: ["От 1 до 99"],
+    expect(fieldErrors(workFormSchema, { ...priced, originalDiscount: "100" })).toEqual({
+      originalDiscount: ["От 1 до 99"],
     });
-    expect(fieldErrors(workFormSchema, { ...priced, discountPercent: "12,5" })).toEqual({
-      discountPercent: ["Введите целое число"],
+    expect(fieldErrors(workFormSchema, { ...priced, originalDiscount: "-10" })).toEqual({
+      originalDiscount: ["От 1 до 99"],
     });
-    expect(fieldErrors(workFormSchema, { ...work, discountPercent: "10" })).toEqual({
-      discountPercent: ["Сначала укажите цену"],
+    expect(fieldErrors(workFormSchema, { ...priced, originalDiscount: "12,5" })).toEqual({
+      originalDiscount: ["Введите целое число"],
+    });
+    expect(fieldErrors(workFormSchema, { ...work, originalDiscount: "10" })).toEqual({
+      originalDiscount: ["Сначала укажите цену"],
     });
   });
 
   it("refuses a discount that leaves nothing to pay", () => {
-    expect(fieldErrors(workFormSchema, { ...work, price: "1", discountPercent: "99" })).toEqual({
-      discountPercent: ["Итоговая цена получается 0 $, уменьшите скидку"],
+    expect(
+      fieldErrors(workFormSchema, { ...work, originalPrice: "1", originalDiscount: "99" }),
+    ).toEqual({
+      originalDiscount: ["Итоговая цена получается 0 $, уменьшите скидку"],
     });
-    expect(fieldErrors(workFormSchema, { ...work, price: "50", discountPercent: "99" })).toEqual(
-      {},
-    );
+    expect(
+      fieldErrors(workFormSchema, { ...work, originalPrice: "50", originalDiscount: "99" }),
+    ).toEqual({});
   });
 
   it("shows a saved price and discount and reads them back", () => {
     const values = toWorkFormValues({
       ...savedWork,
-      price: {
-        amount: 1500,
-        currency: "USD",
-        discountPercent: 10,
-        finalAmount: 1350,
+      original: {
+        status: "available",
+        price: { amount: 1500, currency: "USD", discountPercent: 10, finalAmount: 1350 },
       },
     });
 
-    expect(values).toMatchObject({ discountPercent: "10", price: "1500" });
-    expect(toWorkPrice(values)).toEqual({
-      amount: 1500,
-      currency: "USD",
-      discountPercent: 10,
+    // Split into thousands, as the field shows it once left; Intl puts a no-break space.
+    expect(values).toMatchObject({ originalDiscount: "10", originalPrice: "1\u00a0500" });
+    expect(toOriginalBody(values)).toEqual({
+      status: "available",
+      price: { amount: 1500, currency: "USD", discountPercent: 10 },
     });
+  });
+
+  it("does not check the price of an original not for sale, and saves none", () => {
+    const kept = { ...work, saleKind: "notForSale" as const, originalPrice: "abc" };
+
+    expect(fieldErrors(workFormSchema, kept)).toEqual({});
+    expect(toOriginalBody(kept)).toBeNull();
   });
 
   it("computes the price after the discount as the server does, in whole dollars", () => {
@@ -346,9 +346,8 @@ describe("the size in the form", () => {
     const values = toWorkFormValues(savedWork);
 
     expect(values).toMatchObject({
-      format: "set",
+      format: "diptych",
       height: "27,9",
-      partCount: "12",
       width: "21,6",
       year: "2025",
     });
@@ -367,5 +366,83 @@ describe("the date of a work", () => {
     expect(monthOptions[0]).toEqual({ label: "Январь", value: "1" });
     expect(monthOptions[11]).toEqual({ label: "Декабрь", value: "12" });
     expect(formatWorkDate({ month: 3, year: 2024 })).toBe("март 2024");
+  });
+});
+
+describe("the edition in the form", () => {
+  const edition = {
+    ...work,
+    saleKind: "edition" as const,
+    editionCopies: "30",
+    editionQuantity: "12",
+    editionPrice: "180",
+  };
+
+  it("saves the copies, those left and the price of each, and no original", () => {
+    expect(fieldErrors(workFormSchema, edition)).toEqual({});
+    expect(toEditionBody({ ...edition, editionDiscount: "10", editionQuantity: " 0 " })).toEqual({
+      copies: 30,
+      quantity: 0,
+      price: { amount: 180, currency: "USD", discountPercent: 10 },
+    });
+    expect(toOriginalBody(edition)).toBeNull();
+  });
+
+  it("needs copies within the limits, no more left than printed, and a price", () => {
+    expect(
+      fieldErrors(workFormSchema, {
+        ...edition,
+        editionCopies: "",
+        editionQuantity: "",
+        editionPrice: "",
+      }),
+    ).toEqual({
+      editionCopies: ["Введите количество"],
+      editionQuantity: ["Введите количество"],
+      editionPrice: ["Введите цену"],
+    });
+    expect(fieldErrors(workFormSchema, { ...edition, editionCopies: "1" })).toEqual({
+      editionCopies: ["Не меньше 2"],
+    });
+    expect(fieldErrors(workFormSchema, { ...edition, editionQuantity: "-3" })).toEqual({
+      editionQuantity: ["Не меньше 0"],
+    });
+    expect(fieldErrors(workFormSchema, { ...edition, editionCopies: "1001" })).toEqual({
+      editionCopies: [`Не больше ${(1_000).toLocaleString("ru")}`],
+    });
+    expect(fieldErrors(workFormSchema, { ...edition, editionQuantity: "31" })).toEqual({
+      editionQuantity: ["Не больше 30"],
+    });
+  });
+
+  it("checks and saves nothing of an edition for another choice", () => {
+    const original = { ...edition, saleKind: "original" as const, editionCopies: "abc" };
+
+    expect(fieldErrors(workFormSchema, original)).toEqual({});
+    expect(toEditionBody(original)).toBeNull();
+  });
+
+  it("shows a saved edition and reads it back", () => {
+    const values = toWorkFormValues({
+      ...savedWork,
+      original: null,
+      edition: {
+        copies: 30,
+        quantity: 12,
+        price: { amount: 180, currency: "USD", discountPercent: null, finalAmount: 180 },
+      },
+    });
+
+    expect(values).toMatchObject({
+      saleKind: "edition",
+      editionCopies: "30",
+      editionQuantity: "12",
+      editionPrice: "180",
+    });
+    expect(toEditionBody(values)).toEqual({
+      copies: 30,
+      quantity: 12,
+      price: { amount: 180, currency: "USD", discountPercent: null },
+    });
   });
 });

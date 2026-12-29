@@ -1,0 +1,567 @@
+---
+/**
+ * The top of the page of a work, as in the mockups: the work, and beside it on a laptop, under it
+ * below, its details: the collection it was painted for, small over its title,
+ * its title, the only large text beside the work, then as
+ * the label beside a work in a museum, small and quiet, its year, what it is made of and its size,
+ * then its price and the way to buy it. The work speaks; its words stay out of its way, as on the
+ * pages of the galleries that sell such works.
+ *
+ * The work shows whole, in its own shape, as high as the screen at most; it opens on the whole
+ * screen, where it can be zoomed to its brushstrokes. Without a script it opens as a file.
+ *
+ * A work whose original is on sale with a price goes into the cart by its button, as in the
+ * mockups; any other on sale, its original without a price or its prints or edition, which the site
+ * does not sell yet, is asked about by a letter to the artist, its title in the subject and its
+ * address in the text. A work that cannot be
+ * bought says so in the place of that button, as in the mockups, on a plate filled as the button
+ * is under the pointer, yet not a button: a sold work then leads to a letter about a work like it,
+ * a reserved one to a window that asks where to write once it is free again (NotifyDialog).
+ *
+ * A text of the artist takes its own direction (`dir="auto"`): one not yet translated, in English
+ * or Russian, reads from the left on an Arabic page.
+ */
+import NotifyDialog from "@/components/blocks/NotifyDialog.astro";
+import WallView from "@/components/blocks/WallView.astro";
+import AddToCartButton from "@/components/controls/AddToCartButton.astro";
+import FramedButton from "@/components/ui/FramedButton.astro";
+import WallIcon from "@/components/ui/icons/WallIcon.astro";
+import Mark from "@/components/ui/Mark.astro";
+import Picture from "@/components/ui/Picture.astro";
+import Price from "@/components/ui/Price.astro";
+import UnitText from "@/components/ui/UnitText.astro";
+import type { Work } from "@/lib/api/gallery";
+import { originalPrice } from "@/lib/gallery/originalPrice";
+import type { WorkLabel } from "@/lib/gallery/workLabel";
+import type { Language } from "@/lib/i18n/languages";
+import { t } from "@/lib/i18n/translate";
+import { srcset } from "@/lib/images/srcset";
+import type { ViewerLabels } from "@/lib/site/photoViewer";
+
+interface Props {
+  /**
+   * A letter to the artist about a work on sale that cannot go into the cart, or null when the
+   * artist gives no address, or the original goes into the cart.
+   */
+  ask: { href: string; text: string } | null;
+  /** For a sold work, a letter to the artist about a work like it, or null. */
+  askSimilar: { href: string; text: string } | null;
+  /** The collection the work was painted for, «Collection “Winter”», or null for none. */
+  collection: string | null;
+  /** The name of the details, small over their line. */
+  heading: string;
+  label: WorkLabel;
+  language: Language;
+  viewer: ViewerLabels;
+  work: Work;
+}
+
+const { ask, askSimilar, collection, heading, label, language, viewer, work } = Astro.props;
+const { photo, title } = work;
+const { isOnSale, marks, medium, size, status, year } = label;
+const price = originalPrice(work);
+// The discount stands by the price and the status in the place of the button, as in the mockups;
+// how many works it is, as a mark over the title.
+const formatMarks = marks.filter(({ kind }) => kind === "format");
+const wallViewId = "wall-view";
+const notifyId = "notify";
+const isReserved = work.saleStatus === "reserved";
+---
+
+<section class="overview" aria-labelledby="work-title">
+  <div class="stage" data-work-photo data-viewer={JSON.stringify(viewer)}>
+    <a
+      class="open"
+      data-pswp-height={photo.height}
+      data-pswp-srcset={srcset(photo.sources.webp)}
+      data-pswp-width={photo.width}
+      href={photo.sources.webp.at(-1)?.url}
+      style={`--photo-ratio: ${photo.width / photo.height}`}
+    >
+      <Picture
+        alt={photo.alt}
+        class="photo"
+        data-page-photo
+        image={photo}
+        priority
+        sizes="(min-width: 75rem) 66vw, 100vw"
+      />
+    </a>
+  </div>
+  <div class="details">
+    <p class="heading">{heading}</p>
+    {
+      formatMarks.length > 0 && (
+        <ul class="marks">
+          {formatMarks.map(({ text }) => (
+            <Mark as="li">{text}</Mark>
+          ))}
+        </ul>
+      )
+    }
+    <div class="summary">
+      {collection && <p class="collection" dir="auto">{collection}</p>}
+      <h1 class="title" dir="auto" id="work-title">{title}</h1>
+      <div class="label">
+        <p class="number"><time datetime={String(work.year)}>{year}</time></p>
+        {medium && <p dir="auto">{medium}</p>}
+        <p class="number"><UnitText text={size} /></p>
+      </div>
+      <button
+        class="wall-open"
+        command="show-modal"
+        commandfor={wallViewId}
+        type="button"
+      >
+        <WallIcon />
+        <span class="wall-open-text">{t(language, "wall.open")}</span>
+      </button>
+    </div>
+    {
+      isOnSale && (price || ask) && (
+        <div class="purchase">
+          {ask && (
+            <FramedButton as="a" class="buy" href={ask.href}>
+              {ask.text}
+              <span aria-hidden="true" class="plate">
+                <Picture alt="" class="plate-photo" image={photo} sizes="10vw" />
+                <span class="plate-text">{ask.text}</span>
+              </span>
+            </FramedButton>
+          )}
+          {price && (
+            <>
+              <Price class="price" language={language} price={price} showPercent />
+              <AddToCartButton
+                class="buy"
+                language={language}
+                offer="original"
+                slug={work.slug}
+                workId={work.id}
+              >
+                <span aria-hidden="true" class="plate">
+                  <Picture alt="" class="plate-photo" image={photo} sizes="10vw" />
+                  <span class="plate-text">
+                    <span class="cart-add">{t(language, "cart.add")}</span>
+                    <span class="cart-in">{t(language, "cart.in")}</span>
+                  </span>
+                </span>
+              </AddToCartButton>
+            </>
+          )}
+        </div>
+      )
+    }
+    {
+      status && (
+        <div class="closed">
+          <p class:list={["status", { sold: work.saleStatus === "sold" }]}>{status}</p>
+          {askSimilar && (
+            <a class="closed-link" href={askSimilar.href}>
+              <span class="closed-link-text">{askSimilar.text}</span>
+            </a>
+          )}
+          {isReserved && (
+            <button class="closed-link" command="show-modal" commandfor={notifyId} type="button">
+              <span class="closed-link-text">{t(language, "work.notify")}</span>
+            </button>
+          )}
+        </div>
+      )
+    }
+  </div>
+  <WallView id={wallViewId} language={language} size={size} work={work} />
+  {status && isReserved && <NotifyDialog heading={status} id={notifyId} language={language} />}
+</section>
+
+<script>
+  import { setUpPhotoViewer, type ViewerLabels } from "@/lib/site/photoViewer";
+
+  for (const stage of document.querySelectorAll<HTMLElement>("[data-work-photo]")) {
+    // One photo: nothing to follow when the viewer closes.
+    setUpPhotoViewer(
+      stage,
+      ".open",
+      JSON.parse(stage.dataset.viewer ?? "{}") as ViewerLabels,
+      () => {},
+    );
+  }
+</script>
+
+<style>
+  /* One under the other; side by side on a laptop, the work on two thirds, as in the mockups. */
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    gap: var(--layout-space-10) var(--grid-gap);
+  }
+
+  .stage,
+  .details {
+    grid-column: 1 / -1;
+  }
+
+  @media (width >= 75rem) {
+    .stage {
+      grid-column: 1 / 9;
+    }
+
+    .details {
+      grid-column: 9 / -1;
+    }
+  }
+
+  /*
+   * The work whole, as wide as its place, yet never higher than most of the screen, so it is seen
+   * at once with the header over it: narrower then, by its shape, and in the middle of its place,
+   * as a work on a wall.
+   */
+  .open {
+    display: block;
+    inline-size: min(100%, calc(80svh * var(--photo-ratio)));
+    aspect-ratio: var(--photo-ratio);
+    margin-inline: auto;
+    cursor: zoom-in;
+  }
+
+  .open:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-1);
+  }
+
+  /* The work the gallery opened grows from its card into its place (galleryToWork). */
+  .open :global(.photo) {
+    block-size: 100%;
+    view-transition-name: work-photo;
+  }
+
+  :global(::view-transition-group(work-photo)) {
+    animation-duration: var(--motion-duration-panel);
+    animation-timing-function: var(--motion-easing-standard);
+  }
+
+  /*
+   * Its parts down the column in two groups: what the work is at the top, level with the top of
+   * the work, and how to get it at the foot, level with the foot of the work, the price over the
+   * button, read as one step. The wall between them is room, as between a label and the work.
+   */
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-space-6);
+  }
+
+  /*
+   * As the name of a section of the page (TextSection): small, over its line. Its box ends at the
+   * top of its capitals, so they stand level with the top of the work, as in the mockups.
+   */
+  .heading {
+    padding-block-end: var(--space-3);
+    margin: 0;
+    text-box: trim-both cap alphabetic;
+    border-block-end: var(--line-width) solid var(--color-line);
+  }
+
+  /* Firefox has no `text-box`: the same room is cut by the margin and the padding. */
+  @supports not (text-box: trim-both cap alphabetic) {
+    .heading {
+      padding-block-end: calc(var(--space-3) - var(--text-trim));
+      margin-block-start: calc(-1 * var(--text-trim));
+    }
+  }
+
+  /* The title, then its label close under it. */
+  .summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* The series over the title, small in capitals, as a museum names it over a work. */
+  .collection {
+    margin: 0;
+    margin-block-end: calc(-1 * var(--space-2));
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  .title {
+    margin: 0;
+    font-size: var(--font-size-3);
+    font-weight: inherit;
+    line-height: var(--line-height-heading);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+
+  /*
+   * The label of a museum: quiet, a line for each fact, close together, read as one; a step over
+   * the text of the page, so it holds its column beside a work that fills two thirds of the screen.
+   */
+  .label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    font-size: var(--font-size-1);
+    color: var(--color-text-muted);
+  }
+
+  .label p {
+    margin: 0;
+  }
+
+  .number {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * Under the size it shows, as quiet as a link: the work on a wall beside a person (WallView).
+   * The box a finger can hit reaches past the text, so the text keeps the line of the label.
+   */
+  .wall-open {
+    display: inline-flex;
+    gap: 0.75em;
+    align-items: center;
+    align-self: flex-start;
+    min-block-size: var(--min-tap-target-size);
+    padding: 0;
+    margin-block: calc((var(--min-tap-target-size) - 1lh) / -2);
+    font: inherit;
+    color: var(--color-text);
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .wall-open-text {
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--line-width);
+    text-decoration-color: transparent;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+
+  .wall-open:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-1);
+  }
+
+  @media (hover: hover) {
+    .wall-open:hover .wall-open-text {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* The price and the button close together, as one thing. */
+  .purchase {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* A step larger than the label, the price before the discount small under it. */
+  .details :global(.price) {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: var(--font-size-2);
+  }
+
+  .marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  /*
+   * Where the work would be bought, why it cannot be, as in the mockups: the plate across the column
+   * on a phone and a laptop, as wide as its words on a tablet, as the button; the way on in small
+   * quiet words in the middle under it.
+   */
+  .closed {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: center;
+  }
+
+  /*
+   * As large as the button it stands for, filled as the button is under the pointer, so it reads
+   * at once; nothing to press, so no pointer and no change under it.
+   */
+  .status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: stretch;
+    min-block-size: var(--min-tap-target-size);
+    padding: var(--space-1) var(--space-4);
+    margin: 0;
+    color: var(--color-surface);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+    background: var(--color-text);
+    border: var(--line-width) solid var(--color-text);
+  }
+
+  /*
+   * A sold work wears the red dot a gallery sticks on the label of a sold work at a show, before
+   * the word: a sign known to everyone who buys art. It only adorns: the word says it.
+   */
+  .status.sold::before {
+    flex-shrink: 0;
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    margin-inline-end: 0.6em;
+    content: "";
+    background: var(--color-sale);
+    border-radius: 50%;
+  }
+
+  /*
+   * As quiet as the link to the wall. Its words end at their baseline, on the line of the foot of
+   * the work, as in the mockup; the room a finger needs reaches up from there, over the gap under
+   * the plate, so the words stand as close under it as the gap says.
+   */
+  .closed-link {
+    display: inline-flex;
+    align-items: flex-end;
+    min-block-size: var(--min-tap-target-size);
+    padding: 0;
+    margin-block-start: calc(1cap - var(--min-tap-target-size));
+    font: inherit;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+    text-align: center;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .closed-link-text {
+    text-box: trim-both cap alphabetic;
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--line-width);
+    text-decoration-color: transparent;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+
+  /* Firefox has no `text-box`: the same room is cut by the margins. */
+  @supports not (text-box: trim-both cap alphabetic) {
+    .closed-link-text {
+      margin-block: calc(-1 * var(--text-trim));
+    }
+  }
+
+  .closed-link:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-1);
+  }
+
+  @media (hover: hover) {
+    .closed-link:hover .closed-link-text {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* Across the column on a phone and a laptop, as wide as its words on a tablet. */
+  @media (width >= 40rem) {
+    .buy,
+    .closed {
+      align-self: flex-start;
+    }
+  }
+
+  /*
+   * Under the pointer, or the focus of the keyboard, the button fills with the work itself,
+   * blurred and darkened, its words in white over it, as in the mockup of the buttons: the same
+   * stroke of a brush from the start of the words to their end as the pages of the menu
+   * (MenuPanel), and back. Each work colors its own button. The blur hides the detail, so the
+   * smallest file is enough; without a pointer, on a phone, the plate is hidden and never loaded.
+   */
+  .plate {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .buy {
+      position: relative;
+    }
+
+    .plate {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: inherit;
+      container-type: size;
+      overflow: hidden;
+      color: var(--color-on-photo);
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path var(--motion-duration-panel) var(--motion-easing-standard);
+      /* The stroke clips a cached plate rather than repainting its photo and text each frame. */
+      will-change: clip-path;
+    }
+
+    .plate:dir(rtl) {
+      clip-path: inset(0 0 0 100%);
+    }
+
+    .buy:is(:hover, :focus-visible) .plate {
+      clip-path: inset(0);
+    }
+
+    /*
+     * The stroke is the sign of the pointer here: the colors of the button do not change places
+     * under it (FramedButton), or a white button would flash ahead of the stroke as it fills.
+     */
+    .purchase .buy:is(:hover, :focus-visible) {
+      color: var(--color-text);
+      background: var(--color-surface);
+    }
+
+    /* Blurred once, on a layer of its own, then only cut; a little larger, so no edge shows. */
+    .plate :global(.plate-photo) {
+      position: absolute;
+      inset: 0;
+      max-inline-size: none;
+      will-change: transform;
+    }
+
+    /*
+     * Darker than the plates of the menu: these words are smaller, and white must read over the
+     * lightest work, a drawing on white paper, at 4.5:1.
+     */
+    .plate :global(.plate-photo img) {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      filter: blur(1.5cqmax) brightness(0.5);
+      scale: 1.1;
+    }
+
+    .plate-text {
+      position: relative;
+    }
+  }
+
+  @media (width >= 75rem) {
+    .purchase,
+    .closed {
+      margin-block-start: auto;
+    }
+
+    .buy,
+    .closed {
+      align-self: stretch;
+    }
+  }
+</style>

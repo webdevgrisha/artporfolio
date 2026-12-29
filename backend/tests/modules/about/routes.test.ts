@@ -76,7 +76,7 @@ describe("about routes", () => {
   it("changes the texts only at their own resource", async () => {
     const response = await fetch(`${server.baseUrl}/api/about`, {
       body: JSON.stringify(text),
-      headers: { ...(await adminHeaders(server.baseUrl)), "Content-Type": "application/json" },
+      headers: { ...adminHeaders(), "Content-Type": "application/json" },
       method: "PUT",
     });
 

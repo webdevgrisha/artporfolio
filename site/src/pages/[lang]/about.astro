@@ -1,7 +1,7 @@
 ---
 import AboutIntro from "@/components/blocks/AboutIntro.astro";
-import AboutSection from "@/components/blocks/AboutSection.astro";
 import ProcessGallery from "@/components/blocks/ProcessGallery.astro";
+import TextSection from "@/components/blocks/TextSection.astro";
 import Container from "@/components/ui/Container.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { aboutSchema } from "@/lib/api/about";
@@ -43,7 +43,7 @@ const sections = [
 >
   <Container class="about">
     {(photo || intro.length > 0) && <AboutIntro paragraphs={intro} photo={photo} />}
-    {sections.map((section) => <AboutSection {...section} />)}
+    {sections.map((section) => <TextSection {...section} />)}
     {
       processPhotos.length > 0 && (
         <ProcessGallery
@@ -66,10 +66,15 @@ const sections = [
 </BaseLayout>
 
 <style>
-  /* Its parts one under another, as far apart as the sections of the mockup. */
+  /*
+   * Its parts one under another, as far apart as the sections of the mockup; the text of a section
+   * stands as far under its line (TextSection).
+   */
   .about {
+    --section-gap: var(--layout-space-24);
+
     display: flex;
     flex-direction: column;
-    gap: var(--layout-space-24);
+    gap: var(--section-gap);
   }
 </style>

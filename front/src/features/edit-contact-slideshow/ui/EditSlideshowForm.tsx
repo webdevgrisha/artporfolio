@@ -74,6 +74,7 @@ export function EditSlideshowForm({ className, slideshow }: EditSlideshowFormPro
         </div>
         <PhotoListField
           label="Фото"
+          isOptional
           altPlaceholder="Например: Анастасия в мастерской"
           maxPhotos={maxSlideshowPhotos}
           disabled={fromGallery.value}

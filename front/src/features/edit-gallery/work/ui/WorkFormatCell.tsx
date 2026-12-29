@@ -11,7 +11,7 @@ interface WorkFormatCellProps {
 export function WorkFormatCell({ work }: WorkFormatCellProps) {
   return (
     <span className={work.format === "single" ? styles.muted : undefined}>
-      {formatWorkFormat(work)}
+      {formatWorkFormat(work.format)}
     </span>
   );
 }

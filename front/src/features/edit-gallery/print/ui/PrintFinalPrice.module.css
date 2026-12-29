@@ -1,0 +1,18 @@
+/*
+ * On the line of the fields beside it, a step larger than their text, so the price a line comes to
+ * reads as its result, not as one more of its fields; the admin has one weight, so the size marks it.
+ */
+.final {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-block-size: var(--control-size);
+  font-size: var(--font-size-lg);
+  white-space: nowrap;
+}
+
+/* The price before the discount, small and grey under the result, struck out. */
+.before {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}

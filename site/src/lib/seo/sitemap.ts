@@ -6,7 +6,8 @@ import { alternateLinks } from "./alternateLinks";
 /**
  * The sitemap of the given pages in every language. Each URL names its versions in the other
  * languages, as Google asks for a sitemap with hreflang. Paths and URLs need no escaping: they
- * are built from the codes of languages and the fixed paths of pages.
+ * are built from the codes of languages, the fixed paths of pages and slugs, which are only
+ * Latin letters, digits and hyphens.
  */
 export function buildSitemap(paths: readonly string[], siteUrl: string): string {
   const entries = paths.flatMap((path) => {

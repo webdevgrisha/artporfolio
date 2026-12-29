@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { adminHeaders, adminSessionCookie } from "../../support/adminSession.js";
+import { adminHeaders, crossSiteHeaders } from "../../support/adminSession.js";
 import { routeApp } from "../../support/routeApp.js";
 import { startTestServer, type TestServer } from "../../support/testServer.js";
 
@@ -54,7 +54,7 @@ afterAll(() => server.close());
 
 describe("upload routes", () => {
   it("keeps the photo and returns the id to use it by", async () => {
-    const response = await sendUpload(await adminHeaders(server.baseUrl), uploadForm());
+    const response = await sendUpload(adminHeaders(), uploadForm());
 
     expect(response.status).toBe(201);
     await expect(response.json()).resolves.toEqual({ id: uploadId });
@@ -66,10 +66,7 @@ describe("upload routes", () => {
   });
 
   it("rejects other form fields", async () => {
-    const response = await sendUpload(
-      await adminHeaders(server.baseUrl),
-      uploadForm({ alt: "Sketch" }),
-    );
+    const response = await sendUpload(adminHeaders(), uploadForm({ alt: "Sketch" }));
 
     expect(response.status).toBe(400);
     expect(uploads.saveUpload).not.toHaveBeenCalled();
@@ -77,7 +74,7 @@ describe("upload routes", () => {
 
   it("requires a multipart body", async () => {
     const response = await sendUpload(
-      { ...(await adminHeaders(server.baseUrl)), "Content-Type": "application/json" },
+      { ...adminHeaders(), "Content-Type": "application/json" },
       "{}",
     );
 
@@ -85,7 +82,7 @@ describe("upload routes", () => {
   });
 
   it("rejects an upload without a session", async () => {
-    const headers = await adminHeaders(server.baseUrl);
+    const headers = adminHeaders();
     auth.verifySession.mockRejectedValue(new UnauthorizedError());
 
     const response = await sendUpload(headers, uploadForm());
@@ -94,8 +91,8 @@ describe("upload routes", () => {
     expect(uploads.saveUpload).not.toHaveBeenCalled();
   });
 
-  it("rejects an upload without a CSRF token", async () => {
-    const response = await sendUpload({ Cookie: adminSessionCookie }, uploadForm());
+  it("rejects an upload from another site", async () => {
+    const response = await sendUpload({ ...crossSiteHeaders() }, uploadForm());
 
     expect(response.status).toBe(403);
     expect(uploads.saveUpload).not.toHaveBeenCalled();

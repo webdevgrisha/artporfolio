@@ -1,0 +1,148 @@
+---
+/**
+ * The page of the cart, as in the mockups: its heading with how many works it holds, the lines,
+ * and the summary of the order with the button that orders by a letter to the artist; an empty
+ * cart says so and leads to the gallery.
+ *
+ * The cart lives in the browser of the visitor, so the page comes without it, and its script asks
+ * the server of the site to draw it (CartContents). Without a script the page says the cart needs
+ * one. It is the visitor's own, so search engines do not list it.
+ */
+// The server draws the lines later (CartContents), so their styles come with the page: Astro
+// bundles the styles of every component a page imports.
+import "@/components/blocks/CartContents.astro";
+import Container from "@/components/ui/Container.astro";
+import FramedButton from "@/components/ui/FramedButton.astro";
+import VisuallyHidden from "@/components/ui/VisuallyHidden.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { isLanguage } from "@/lib/i18n/languages";
+import { t } from "@/lib/i18n/translate";
+import { localizedPath } from "@/lib/site/localizedPath";
+
+const { lang } = Astro.params;
+
+if (!isLanguage(lang)) {
+  return Astro.rewrite("/404");
+}
+
+const language = lang;
+---
+
+<BaseLayout
+  hero={false}
+  indexed={false}
+  language={language}
+  path="/cart"
+  title={t(language, "cart.title")}
+>
+  <Container
+    class="cart-page"
+    data-cart-page
+    data-endpoint={`${localizedPath(language, "/cart/contents")}?view=page`}
+  >
+    <h1 class="heading" data-cart-focus tabindex="-1">
+      {t(language, "cart.title")}{" "}
+      <span data-cart-count="({count})"></span>
+    </h1>
+    <div class="cart">
+      <div data-cart-body></div>
+      <div class="empty" data-cart-empty hidden>
+        <p class="empty-text">{t(language, "cart.empty")}</p>
+        <FramedButton as="a" class="empty-link" href={localizedPath(language, "/gallery")}>
+          {t(language, "cart.addWorks")}
+        </FramedButton>
+      </div>
+      <div class="error" data-cart-error hidden>
+        <p class="error-text">{t(language, "cart.error")}</p>
+        <FramedButton as="button" data-cart-retry type="button">
+          {t(language, "cart.retry")}
+        </FramedButton>
+      </div>
+      <VisuallyHidden data-cart-status role="status" />
+      <noscript>
+        <p class="error-text">{t(language, "cart.needsScript")}</p>
+      </noscript>
+    </div>
+  </Container>
+</BaseLayout>
+
+<script>
+  import { cartView } from "@/lib/cart/cartView";
+
+  const host = document.querySelector<HTMLElement>("[data-cart-page]");
+
+  if (host) void cartView(host).refresh();
+</script>
+
+<style>
+  .cart-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-space-8);
+    padding-block-end: var(--layout-space-16);
+  }
+
+  .heading {
+    margin: 0;
+    font-size: var(--font-size-1);
+    font-weight: inherit;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  /*
+   * The cart comes a moment after the page, from the server: room is kept for it, so the footer
+   * stays below the screen instead of jumping down as the works come in; an empty cart keeps the
+   * open room around its words, as in its mockup.
+   */
+  .cart {
+    min-block-size: 60svh;
+  }
+
+  /* Only where the focus comes back to as a line goes, not a control: it shows no ring. */
+  .heading:focus {
+    outline: none;
+  }
+
+  /*
+   * While the lines are drawn again, they stay; faded only when the server is slow to answer, so a
+   * quick change does not blink. They come back at once.
+   */
+  .cart-page[aria-busy] [data-cart-body] {
+    opacity: 0.6;
+    transition: opacity var(--motion-duration-standard) var(--motion-easing-standard)
+      var(--motion-duration-slow);
+  }
+
+  /* An empty cart: the words and the way to the gallery in the middle, as in the mockup. */
+  .empty,
+  .error {
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-space-8);
+    align-items: center;
+    padding-block: var(--layout-space-16);
+    text-align: center;
+  }
+
+  .empty[hidden],
+  .error[hidden] {
+    display: none;
+  }
+
+  .empty-text {
+    margin: 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  .empty-link {
+    min-inline-size: min(100%, 16rem);
+  }
+
+  .error-text {
+    margin: 0;
+  }
+</style>

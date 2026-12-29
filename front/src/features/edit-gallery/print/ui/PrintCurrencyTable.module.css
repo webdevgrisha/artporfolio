@@ -1,0 +1,66 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-space-6);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.link {
+  color: inherit;
+}
+
+/* As wide as the sizes need, scrolled on its own where the form is narrower. */
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  font-size: var(--font-size-sm);
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-4);
+  text-align: end;
+  white-space: nowrap;
+  border-block-end: 1px solid var(--color-divider);
+}
+
+.table th {
+  font-weight: normal;
+  color: var(--color-text-muted);
+}
+
+/*
+ * The currencies stay at the start while the sizes scroll under them, on a background of their
+ * own and with a line at their end, so a price far along its row is still read by its currency.
+ */
+.table tbody th,
+.table thead td {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  padding-inline-start: 0;
+  text-align: start;
+  background: var(--color-surface);
+  box-shadow: inset -1px 0 0 var(--color-divider);
+}
+
+/* A size reads under its paper, as one heading of its column. */
+.paper,
+.size {
+  display: block;
+}
+
+.paper {
+  color: var(--color-text);
+}
+
+.samePaper {
+  color: var(--color-text-muted);
+}

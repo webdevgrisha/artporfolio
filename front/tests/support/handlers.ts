@@ -1,11 +1,5 @@
 import { HttpResponse, http as mswHttp } from "msw/http";
 
-/** The token the CSRF handler returns. */
-export const csrfToken = "csrf-token";
-
-/** Returns the CSRF token that the HTTP client asks for before its first change. */
-export const csrfHandler = mswHttp.get("/api/auth/csrf", () => HttpResponse.json({ csrfToken }));
-
 /** The id the uploads handler returns. */
 export const uploadId = "upload-1";
 

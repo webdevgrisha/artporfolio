@@ -15,7 +15,8 @@
   border-radius: 0;
   transition:
     color var(--motion-duration-standard) var(--motion-easing-standard),
-    background-color var(--motion-duration-standard) var(--motion-easing-standard);
+    background-color var(--motion-duration-standard) var(--motion-easing-standard),
+    border-color var(--motion-duration-standard) var(--motion-easing-standard);
 }
 
 @media (hover: hover) {
@@ -34,6 +35,29 @@
 .root:active:not(:disabled) {
   color: var(--color-text-emphasis);
   background: var(--color-surface-emphasis);
+}
+
+/*
+ * The main action: filled with the colour of the text, so it reads first among the outlined ones,
+ * black in the light theme and light in the dark one. Not the soft gray of a press, made for a
+ * flash: a fill always on screen in gray reads as disabled.
+ */
+.filled {
+  color: var(--color-text-inverse);
+  background: var(--color-surface-inverse);
+  border-color: var(--color-surface-inverse);
+}
+
+/*
+ * Under the pointer the button and the page change places, as the buttons of the site do: the
+ * colour of the page with the colour of the text and its frame, clear in either theme.
+ */
+@media (hover: hover) {
+  .filled:hover:not(:disabled) {
+    color: var(--color-text);
+    background: var(--color-surface);
+    border-color: var(--color-text);
+  }
 }
 
 .text {
@@ -69,4 +93,10 @@
 
 .text:disabled {
   border-color: transparent;
+}
+
+/* Disabled only while it runs, its spinner inside: it keeps its look, so it does not blink. */
+.filled:disabled {
+  color: var(--color-text-inverse);
+  border-color: var(--color-surface-inverse);
 }

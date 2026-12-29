@@ -23,7 +23,7 @@ export function useDeleteProject() {
         toastId: "project-delete",
       },
     },
-    mutationFn: ({ id }: Project) => deleteProject(id),
+    mutationFn: ({ id }: Pick<Project, "id">) => deleteProject(id),
     mutationKey: deleteProjectMutationKey,
     onSettled: () => queryClient.invalidateQueries({ queryKey: projectsQueryKey }),
   });

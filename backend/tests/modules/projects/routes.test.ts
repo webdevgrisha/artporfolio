@@ -11,7 +11,13 @@ const auth = vi.hoisted(() => ({
 }));
 
 const intro = vi.hoisted(() => ({
-  getProjectsIntro: vi.fn(),
+  projectsIntro: {
+    document: vi.fn(),
+    get: vi.fn(),
+    isTranslated: true,
+    read: vi.fn(),
+    replace: vi.fn(),
+  },
 }));
 
 const service = vi.hoisted(() => ({
@@ -27,7 +33,7 @@ const service = vi.hoisted(() => ({
 vi.mock("#modules/auth/service", () => auth);
 vi.mock("#modules/projects/service", () => service);
 vi.mock("#modules/projects/order", () => service);
-vi.mock("#modules/projects/intro/service", () => intro);
+vi.mock("#modules/projects/intro/resource", () => intro);
 
 import { projectsRouter } from "#modules/projects/routes";
 import {
@@ -72,7 +78,7 @@ function send(method: string, path: string, headers: Record<string, string> = {}
 
 async function changeHeaders(): Promise<Record<string, string>> {
   return {
-    ...(await adminHeaders(server.baseUrl)),
+    ...adminHeaders(),
     "Content-Type": "application/json",
     "If-Match": etag,
   };
@@ -86,7 +92,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   auth.verifySession.mockResolvedValue(admin);
   service.listProjects.mockResolvedValue({ data: [project], etag });
-  intro.getProjectsIntro.mockResolvedValue({ data: { text: "Intro" }, etag });
+  intro.projectsIntro.get.mockResolvedValue({ data: { text: "Intro" }, etag });
   service.getProject.mockResolvedValue({ data: project, etag, id });
   service.createProject.mockResolvedValue({ data: project, etag: savedEtag, id });
   service.replaceProject.mockResolvedValue({ data: project, etag: savedEtag, id });
@@ -127,7 +133,7 @@ describe("reading the projects", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("ETag")).toBe(etag);
     await expect(response.json()).resolves.toEqual({ text: "Intro" });
-    expect(intro.getProjectsIntro).toHaveBeenCalledWith("de");
+    expect(intro.projectsIntro.get).toHaveBeenCalledWith("de");
   });
 
   it("returns one project with its ETag", async () => {
@@ -191,14 +197,18 @@ describe("creating a project", () => {
     expect(service.createProject).not.toHaveBeenCalled();
   });
 
-  it("rejects creating without a session or a CSRF token", async () => {
-    const { "X-CSRF-Token": _, ...withoutCsrfHeaders } = await createHeaders();
-    const withoutCsrf = await send("PUT", `/${id}`, withoutCsrfHeaders, body);
+  it("rejects creating without a session or from another site", async () => {
+    const fromAnotherSite = await send(
+      "PUT",
+      `/${id}`,
+      { ...(await createHeaders()), "Sec-Fetch-Site": "cross-site" },
+      body,
+    );
     const headers = await createHeaders();
     auth.verifySession.mockRejectedValue(new UnauthorizedError());
     const withoutSession = await send("PUT", `/${id}`, headers, body);
 
-    expect(withoutCsrf.status).toBe(403);
+    expect(fromAnotherSite.status).toBe(403);
     expect(withoutSession.status).toBe(401);
     expect(service.createProject).not.toHaveBeenCalled();
   });
@@ -260,7 +270,7 @@ describe("deleting a project", () => {
   });
 
   it("returns 428 without If-Match", async () => {
-    const response = await send("DELETE", `/${id}`, await adminHeaders(server.baseUrl));
+    const response = await send("DELETE", `/${id}`, adminHeaders());
 
     expect(response.status).toBe(428);
     expect(service.deleteProject).not.toHaveBeenCalled();

@@ -1,0 +1,90 @@
+---
+/**
+ * How many of a work a line of the cart holds, in a frame between the buttons that take one
+ * away and add one, as in the mockups: «− 1 +». The cart (cartView) changes the number by them;
+ * neither goes below one nor past `max`, what is left.
+ *
+ * Each button names its work in `data-focus-key`, so the focus stays on it when the cart is drawn
+ * again with the new number.
+ */
+import type { Language } from "@/lib/i18n/languages";
+import { t } from "@/lib/i18n/translate";
+import { withValues } from "@/lib/i18n/withValues";
+
+interface Props {
+  /** What the focus finds the buttons by: the work and what of it. */
+  focusKey: string;
+  language: Language;
+  /** The most that can be bought. */
+  max: number;
+  quantity: number;
+  /** The title of the work, which names the group for a screen reader. */
+  title: string;
+}
+
+const { focusKey, language, max, quantity, title } = Astro.props;
+---
+
+<fieldset aria-label={withValues(t(language, "cart.quantity"), { title })} class="stepper">
+  <button
+    aria-label={t(language, "cart.fewer")}
+    class="step"
+    data-cart-step="-1"
+    data-focus-key={`${focusKey}/fewer`}
+    disabled={quantity <= 1}
+    type="button"
+  >
+    −
+  </button>
+  <output class="value" data-cart-quantity>{quantity}</output>
+  <button
+    aria-label={t(language, "cart.more")}
+    class="step"
+    data-cart-step="1"
+    data-focus-key={`${focusKey}/more`}
+    disabled={quantity >= max}
+    type="button"
+  >
+    +
+  </button>
+</fieldset>
+
+<style>
+  .stepper {
+    display: inline-grid;
+    grid-template-columns: var(--min-tap-target-size) minmax(2ch, auto) var(--min-tap-target-size);
+    align-items: center;
+    justify-self: start;
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    border: var(--line-width) solid var(--color-line);
+  }
+
+  .step {
+    display: grid;
+    place-items: center;
+    block-size: var(--min-tap-target-size);
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .step:disabled {
+    color: var(--color-text-muted);
+    cursor: default;
+  }
+
+  .step:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: calc(-1 * var(--space-1));
+  }
+
+  .value {
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+</style>

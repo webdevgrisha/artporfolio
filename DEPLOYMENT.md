@@ -46,21 +46,14 @@ itself.
 
 ## Firebase secret
 
-`CSRF_SECRET` is a Firebase Functions secret and must contain at least 32 characters. Configure it
-once for the production project:
-
-```sh
-pnpm exec firebase functions:secrets:set CSRF_SECRET --project artportfolio-b2ef4
-```
-
 `DEEPL_API_KEY` is the key of the DeepL API, which translates the texts of the site when they are
-saved, in the background through a Cloud Tasks queue. Configure it the same way:
+saved, in the background through a Cloud Tasks queue. Configure it once for the production project:
 
 ```sh
 pnpm exec firebase functions:secrets:set DEEPL_API_KEY --project artportfolio-b2ef4
 ```
 
-The deployed `api` function declares both secrets in its runtime configuration. For the emulators,
+The deployed `api` function declares the secret in its runtime configuration. For the emulators,
 add `DEEPL_API_KEY` to `backend/.secret.local`; without it a save goes through untranslated.
 
 ## Translation queue

@@ -13,13 +13,16 @@ import {
   listSections,
   replaceSection,
 } from "#modules/gallery/sections/service";
+import type { LanguageQuery } from "#shared/i18n/language-query";
 import { ifMatchHeader, isCreateOnly } from "#shared/middleware/preconditions";
 
-export const readSections: RequestHandler<object, SectionsResponse> = async (
-  _request,
-  response,
-) => {
-  const { data, etag } = await listSections();
+export const readSections: RequestHandler<
+  object,
+  SectionsResponse,
+  unknown,
+  LanguageQuery
+> = async (request, response) => {
+  const { data, etag } = await listSections(request.query.lang);
 
   response.status(200).set("ETag", etag).json({ sections: data });
 };

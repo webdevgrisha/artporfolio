@@ -44,7 +44,7 @@ function read(path: string, headers: Record<string, string> = {}) {
 async function patch(path: string, body: unknown) {
   return fetch(`${server.baseUrl}/api/translations${path}`, {
     body: JSON.stringify(body),
-    headers: { ...(await adminHeaders(server.baseUrl)), "Content-Type": "application/json" },
+    headers: { ...adminHeaders(), "Content-Type": "application/json" },
     method: "PATCH",
   });
 }

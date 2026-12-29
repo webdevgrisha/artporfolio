@@ -23,6 +23,8 @@ interface SortableMediaListProps {
   error?: string;
   /** Highlights the list when items were added, removed or moved. An error takes precedence. */
   isModified?: boolean;
+  /** Says «Необязательно» first in the hint, for a list that may stay empty (docs/FORMS.md, rule 14). */
+  isOptional?: boolean;
   /** The current items, in order. */
   items: readonly SortableMediaItem[];
   label: string;
@@ -54,6 +56,7 @@ export function SortableMediaList({
   disabled = false,
   error,
   isModified = false,
+  isOptional = false,
   items,
   label,
   maxItems,
@@ -129,7 +132,7 @@ export function SortableMediaList({
         className={className}
         frameClassName={styles.frame}
         label={label}
-        hint={`${rules.acceptLabel}, до ${formatFileSize(rules.maxFileSize)}. Фото: ${String(items.length)} из ${String(maxItems)}`}
+        hint={`${isOptional ? "Необязательно. " : ""}${rules.acceptLabel}, до ${formatFileSize(rules.maxFileSize)}. Фото: ${String(items.length)} из ${String(maxItems)}`}
         error={error}
         disabled={disabled}
         isModified={isModified}

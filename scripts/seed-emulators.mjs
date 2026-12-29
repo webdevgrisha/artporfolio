@@ -19,7 +19,8 @@ const [email = "admin@example.com", password = "admin123"] = process.argv.slice(
 
 const { projects: firebaseProjects } = JSON.parse(readFileSync(".firebaserc", "utf8"));
 const { emulators } = JSON.parse(readFileSync("firebase.json", "utf8"));
-const projectId = firebaseProjects.default;
+// emulators:exec names the project it runs, such as the demo project of CI.
+const projectId = process.env.GCLOUD_PROJECT ?? firebaseProjects.default;
 const apiUrl = `http://127.0.0.1:${emulators.functions.port}/${projectId}/europe-west1/api/api`;
 const authUrl = `http://127.0.0.1:${emulators.auth.port}/identitytoolkit.googleapis.com/v1`;
 const firestoreDocumentsUrl = `http://127.0.0.1:${emulators.firestore.port}/emulator/v1/projects/${projectId}/databases/(default)/documents`;
@@ -324,6 +325,9 @@ const currencyRates = {
 
 const galleryMaterials = ["Акварель", "Гуашь", "Карандаш", "Масло", "Тушь", "Холст", "Бумага"];
 
+/** The papers prints are made on: their own list, not materials of the works. */
+const galleryPapers = ["Хлопковая бумага", "Рисовая бумага", "Акварельная бумага"];
+
 /** The materials of the seeded works by title: a painting gets one of the pairs. */
 const workPaintingMaterials = [
   ["Масло", "Холст"],
@@ -403,7 +407,29 @@ const galleryWorks = [
     price: 1500,
     discountPercent: 20,
   },
-  { title: "Стрекоза", palette: "dragonfly", size: [21.6, 27.9], year: 2025, collection: "У воды" },
+  // A sketch sold as prints on two papers as well, in two sizes on one, at a discount on the other.
+  {
+    title: "Стрекоза",
+    palette: "dragonfly",
+    size: [21.6, 27.9],
+    year: 2025,
+    collection: "У воды",
+    print: {
+      papers: [
+        {
+          paper: "Хлопковая бумага",
+          sizes: [
+            { size: [21, 29.7], quantity: 20, price: 60 },
+            { size: [29.7, 42], quantity: 8, price: 90 },
+          ],
+        },
+        {
+          paper: "Рисовая бумага",
+          sizes: [{ size: [21, 29.7], quantity: 3, price: 80, discountPercent: 10 }],
+        },
+      ],
+    },
+  },
   {
     title: "Лев",
     palette: "lion",
@@ -412,6 +438,13 @@ const galleryWorks = [
     collection: "Саванна",
     price: 800,
     saleStatus: "sold",
+    // The original is sold, prints are left on one paper, sold out on the other.
+    print: {
+      papers: [
+        { paper: "Хлопковая бумага", sizes: [{ size: [30, 40], quantity: 10, price: 90 }] },
+        { paper: "Акварельная бумага", sizes: [{ size: [30, 40], quantity: 0, price: 50 }] },
+      ],
+    },
   },
   {
     title: "Лягушка на листе",
@@ -426,10 +459,14 @@ const galleryWorks = [
     size: [30, 40],
     year: 2024,
     collection: "Ночные птицы",
-    // An etching printed from one plate, priced for the whole set.
-    format: "set",
-    partCount: 30,
-    price: 1800,
+    // An etching printed once from one plate in 30 copies, each sold on its own, and printed on
+    // cotton as well, a print being no copy of the edition.
+    edition: { copies: 30, quantity: 12, price: 180 },
+    print: {
+      papers: [
+        { paper: "Хлопковая бумага", sizes: [{ size: [21, 29.7], quantity: 15, price: 45 }] },
+      ],
+    },
   },
   { title: "Слонёнок", palette: "elephant", size: [30.5, 40.6], year: 2023 },
   {
@@ -458,6 +495,10 @@ const galleryWorks = [
     year: 2021,
     format: "triptych",
     saleStatus: "notForSale",
+    // The artist keeps the original and sells prints.
+    print: {
+      papers: [{ paper: "Хлопковая бумага", sizes: [{ size: [40, 50], quantity: 5, price: 120 }] }],
+    },
   },
   {
     title: "Ночная сова",
@@ -466,6 +507,71 @@ const galleryWorks = [
     year: 2020,
     collection: "Ночные птицы",
   },
+  // Enough works for the gallery to have pages: horizontal, vertical and square, on sale or not.
+  { title: "Водопой", palette: "elephant", size: [90, 60], year: 2025, price: 2100 },
+  {
+    title: "Тигрица",
+    palette: "tiger",
+    size: [45, 60],
+    year: 2025,
+    price: 1350,
+    discountPercent: 10,
+  },
+  { title: "Кувшинки", palette: "dragonfly", size: [50, 50], year: 2025, collection: "У воды" },
+  {
+    title: "Прайд",
+    palette: "lion",
+    size: [120, 80],
+    year: 2024,
+    collection: "Саванна",
+    price: 3200,
+  },
+  { title: "Дождь", palette: "frog", size: [30, 40], year: 2024, price: 450, saleStatus: "sold" },
+  { title: "Филин", palette: "owl", size: [40, 60], year: 2024, collection: "Ночные птицы" },
+  { title: "Стадо", palette: "elephant", size: [150, 50], year: 2023, price: 2800 },
+  {
+    title: "След",
+    palette: "tiger",
+    size: [29.7, 42],
+    year: 2023,
+    price: 600,
+    discountPercent: 25,
+  },
+  { title: "Камыш", palette: "dragonfly", size: [40, 60], year: 2023, price: 700 },
+  { title: "Львёнок", palette: "lion", size: [30, 30], year: 2022, saleStatus: "notForSale" },
+  { title: "Головастики", palette: "frog", size: [60, 40], year: 2022, price: 520 },
+  {
+    title: "Полнолуние",
+    palette: "owl",
+    size: [50, 70],
+    year: 2022,
+    price: 990,
+    saleStatus: "reserved",
+  },
+  { title: "Бивни", palette: "elephant", size: [40, 50], year: 2021, price: 880 },
+  {
+    title: "Джунгли",
+    palette: "tiger",
+    size: [100, 100],
+    year: 2021,
+    format: "diptych",
+    price: 3600,
+  },
+  // Prints sold out, and the print put aside: hidden from the site while its work is shown.
+  {
+    title: "Роса",
+    palette: "dragonfly",
+    size: [21, 29.7],
+    year: 2020,
+    price: 300,
+    print: {
+      published: false,
+      papers: [
+        { paper: "Акварельная бумага", sizes: [{ size: [21, 29.7], quantity: 0, price: 40 }] },
+      ],
+    },
+  },
+  { title: "Закат над саванной", palette: "lion", size: [80, 50], year: 2020, price: 1700 },
   // A draft the site does not show yet.
   { title: "Болото", palette: "frog", size: [80, 60], year: 2019, price: 950, published: false },
 ];
@@ -544,7 +650,6 @@ const projects = [
 
 class Api {
   #cookie = "";
-  #csrfToken = "";
 
   /** Signs in as the admin, the way the admin panel does: an ID token for a session cookie. */
   async signIn() {
@@ -566,9 +671,6 @@ class Api {
       .getSetCookie()
       .map((cookie) => cookie.split(";")[0])
       .join("; ");
-
-    const { csrfToken } = await (await this.#send("GET", "/auth/csrf")).json();
-    this.#csrfToken = csrfToken;
   }
 
   /** A change that replaces whatever is saved: the seed does not edit, it starts over. */
@@ -594,7 +696,6 @@ class Api {
     const headers = {};
 
     if (this.#cookie) headers.Cookie = this.#cookie;
-    if (method !== "GET" && this.#csrfToken) headers["X-CSRF-Token"] = this.#csrfToken;
     if (ifMatch) headers["If-Match"] = ifMatch;
     if (ifNoneMatch) headers["If-None-Match"] = ifNoneMatch;
     if (json) headers["Content-Type"] = "application/json";
@@ -748,6 +849,11 @@ async function seedGallery(api) {
   const materialIds = new Map(materials.map(({ id, title }) => [title, id]));
 
   await api.put("/gallery/materials", { materials });
+  const papers = galleryPapers.map((title) => ({ id: randomUUID(), title }));
+  // The ids of the papers by title, for the prints to be on.
+  const paperIds = new Map(papers.map(({ id, title }) => [title, id]));
+
+  await api.put("/gallery/papers", { papers });
   const colors = galleryColors.map((color) => ({ id: randomUUID(), ...color }));
   // The ids of the colors by title, for the works to refer to.
   const colorIds = new Map(colors.map(({ id, title }) => [title, id]));
@@ -814,7 +920,9 @@ async function seedGallery(api) {
       }
     }
 
-    await api.create(`/gallery/works/${randomUUID()}`, {
+    const workId = randomUUID();
+
+    await api.create(`/gallery/works/${workId}`, {
       title: work.title,
       description: `${work.title}. Работа из серии о животных.`,
       size: { width, height },
@@ -823,6 +931,12 @@ async function seedGallery(api) {
       month: (index % 12) + 1,
       photo: { alt: work.title, uploadId },
       processPhotos,
+      // Told in words beside its photos.
+      processDescription:
+        processPhotos.length === 0
+          ? ""
+          : "Сначала наброски карандашом: поза, свет, место на листе.\n\nПотом цветовые " +
+            "пробы на отдельных листах, пока палитра не сложится, и только тогда — работа.",
       // A work is in a subsection, or a section without them; some are in a second one too.
       sectionIds: [
         workSections[index % workSections.length],
@@ -842,20 +956,53 @@ async function seedGallery(api) {
       ).map((title) => paletteIds.get(title)),
       collectionId: work.collection === undefined ? null : collectionIds.get(work.collection),
       format: work.format ?? "single",
-      partCount: work.partCount ?? null,
       country: work.country ?? null,
       city: work.city ?? "",
       published: work.published ?? true,
-      saleStatus: work.saleStatus ?? "available",
-      price:
-        work.price === undefined
+      // The copies of an edition are its originals: such a work has no other.
+      original:
+        work.saleStatus === "notForSale" || work.edition !== undefined
           ? null
-          : { amount: work.price, currency: "USD", discountPercent: work.discountPercent ?? null },
+          : {
+              status: work.saleStatus ?? "available",
+              price:
+                work.price === undefined
+                  ? null
+                  : {
+                      amount: work.price,
+                      currency: "USD",
+                      discountPercent: work.discountPercent ?? null,
+                    },
+            },
+      edition:
+        work.edition === undefined
+          ? null
+          : {
+              copies: work.edition.copies,
+              quantity: work.edition.quantity,
+              price: { amount: work.edition.price, currency: "USD", discountPercent: null },
+            },
     });
+
+    // The print of a work is its own resource, named by the work.
+    if (work.print !== undefined) {
+      await api.create(`/gallery/prints/${workId}`, {
+        published: work.print.published ?? true,
+        papers: work.print.papers.map(({ paper, sizes }) => ({
+          paperId: paperIds.get(paper),
+          sizes: sizes.map(({ discountPercent, price, quantity, size: [width, height] }) => ({
+            id: randomUUID(),
+            size: { width, height },
+            quantity,
+            price: { amount: price, currency: "USD", discountPercent: discountPercent ?? null },
+          })),
+        })),
+      });
+    }
   }
 
   console.log(
-    `  gallery: text, ${String(gallerySections.length)} sections, ${String(galleryMaterials.length)} materials, ${String(galleryColors.length)} colors, ${String(galleryPalettes.length)} palettes, ${String(galleryCollections.length)} collections, ${String(galleryWorks.length)} works`,
+    `  gallery: text, ${String(gallerySections.length)} sections, ${String(galleryMaterials.length)} materials, ${String(galleryPapers.length)} papers, ${String(galleryColors.length)} colors, ${String(galleryPalettes.length)} palettes, ${String(galleryCollections.length)} collections, ${String(galleryWorks.length)} works`,
   );
 }
 

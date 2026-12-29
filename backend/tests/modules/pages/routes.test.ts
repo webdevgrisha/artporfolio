@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { adminHeaders, adminSessionCookie } from "../../support/adminSession.js";
+import { adminHeaders, crossSiteHeaders } from "../../support/adminSession.js";
 import { apiImage } from "../../support/images.js";
 import { routeApp } from "../../support/routeApp.js";
 import { startTestServer, type TestServer } from "../../support/testServer.js";
@@ -52,7 +52,7 @@ async function jsonHeaders(): Promise<Record<string, string>> {
 
 /** The headers of a signed-in admin with the ETag of the hero they read. */
 async function ifMatchHeaders(): Promise<Record<string, string>> {
-  return { ...(await adminHeaders(server.baseUrl)), "If-Match": etag };
+  return { ...adminHeaders(), "If-Match": etag };
 }
 
 beforeAll(async () => {
@@ -96,7 +96,7 @@ describe("page routes", () => {
     const response = await sendHero(
       "PUT",
       "about",
-      { ...(await adminHeaders(server.baseUrl)), "Content-Type": "application/json" },
+      { ...adminHeaders(), "Content-Type": "application/json" },
       { uploadId },
     );
 
@@ -156,11 +156,11 @@ describe("page routes", () => {
     expect(pageService.savePageHero).not.toHaveBeenCalled();
   });
 
-  it("rejects a change without a CSRF token", async () => {
+  it("rejects a change from another site", async () => {
     const response = await sendHero(
       "PUT",
       "about",
-      { Cookie: adminSessionCookie, "Content-Type": "application/json" },
+      { ...crossSiteHeaders(), "Content-Type": "application/json" },
       { uploadId },
     );
 

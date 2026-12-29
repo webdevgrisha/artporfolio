@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { FormProvider, useFieldArray, useForm, useWatch } from "react-hook-form";
 
-import type { WorkUsages } from "@/entities/gallery";
+import { galleryWorksQueryKey, type WorkUsages } from "@/entities/gallery";
 import { type LanguageFormSlot, translationsQuery } from "@/entities/translation";
 import type { Tagged } from "@/shared/api/http";
 import { useReplaceResource } from "@/shared/api/useReplaceResource";
@@ -57,7 +57,8 @@ export function EditTitleListForm({
   const saveList = useReplaceResource({
     feedback: { getErrorMessage: list.getSaveErrorMessage, toastId: list.toastId },
     mutationFn: list.replace,
-    outdates: [translationsQuery(list.translationResource).queryKey],
+    // A row taken off is no longer in the works, nor in how many name each row.
+    outdates: [translationsQuery(list.translationResource).queryKey, galleryWorksQueryKey],
     queryKey: list.query.queryKey,
   });
   const { editForm, saved } = useSavedForm({

@@ -1,7 +1,8 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { z } from "zod";
-
 import { discountedAmount } from "#modules/currencies/discounted-amount";
+import type { WorkPrint } from "#modules/gallery/prints/schema";
+import type { WorkFacets } from "#modules/gallery/works/facets";
 import { latestToday } from "#shared/dates/latest-today";
 import { countryCodes } from "#shared/geo/countries";
 import { type Photo, photoBodySchema, storedPhotoSchema } from "#shared/images/photo";
@@ -29,25 +30,35 @@ export const maxWorkPalettes = 5;
 /** The most process photos one work may have; raise it when the artist needs more. */
 export const maxWorkProcessPhotos = 20;
 
-/** How many works a set may have: a set of one is a single work, two or three a diptych or triptych. */
-export const minWorkSetSize = 2;
-export const maxWorkSetSize = 100;
-
 /**
- * What the work is made up of: one work, a diptych or triptych (one work of two or three panels), or
- * a set of separate works, most often prints of an original, which says how many it has.
+ * What the work is made up of: one work, or a diptych or triptych, one work of two or three panels.
+ * How many copies of it there are is not its format: an edition tells that.
  */
-export const workFormats = ["single", "diptych", "triptych", "set"] as const;
+export const workFormats = ["single", "diptych", "triptych"] as const;
 
 /** The longest name of the city a work was made in. */
 export const maxWorkCityLength = 100;
 
 /**
- * Whether a visitor can buy the work: it is for sale, reserved for a buyer who has not paid yet,
- * sold, or not for sale at all, such as one the artist keeps. Apart from the price: a sold work
- * keeps the price it was sold for, and a work for sale without a price is sold on request.
+ * Whether a visitor can buy anything of the work, as the gallery filters it: something is for sale,
+ * the original is reserved for a buyer who has not paid yet, all is sold, or nothing is for sale,
+ * such as a work the artist keeps without prints. Not stored: it follows from the original, the
+ * edition and the print of the work (saleStatusOf).
  */
 export const workSaleStatuses = ["available", "reserved", "sold", "notForSale"] as const;
+
+/**
+ * How the original of a work is sold: it is for sale, reserved for a buyer who has not paid yet, or
+ * sold. An original that is not for sale, such as one the artist keeps, is none.
+ */
+export const originalStatuses = ["available", "reserved", "sold"] as const;
+
+/**
+ * How many copies an edition may have: two at least, else it is the original, and at most well
+ * above any linocut or lithograph, low enough to catch a typo.
+ */
+export const minEditionCopies = 2;
+export const maxEditionCopies = 1_000;
 
 /** The only currency a price is set in for now; the site will show other currencies converted. */
 export const workCurrencies = ["USD"] as const;
@@ -69,11 +80,16 @@ export const workParamsSchema = z.object({
   id: workIdSchema,
 });
 
-/** A side of a work in centimetres, with at most two decimals, such as 29.7. */
+/** The path parameters of a request about the work with a slug, as the site names it. */
+export const workSlugParamsSchema = z.object({
+  slug: z.string().min(1).max(100),
+});
+
+/** A side of a work or a print in centimetres, with at most two decimals, such as 29.7. */
 const workSideSchema = z.number().positive().max(maxWorkSide).multipleOf(0.01);
 
 /** The size of a work in centimetres, the only unit stored; the API adds the size in inches. */
-const workSizeSchema = z.strictObject({
+export const workSizeSchema = z.strictObject({
   width: workSideSchema,
   height: workSideSchema,
 });
@@ -83,7 +99,7 @@ const workSizeSchema = z.strictObject({
  * taken off it, if any. The price after the discount is not sent: the API computes it, and it is
  * never 0, which would make the work free.
  */
-const workPriceBodySchema = z
+export const workPriceBodySchema = z
   .strictObject({
     amount: z.number().int().min(1).max(maxWorkPrice),
     currency: z.enum(workCurrencies),
@@ -92,6 +108,31 @@ const workPriceBodySchema = z
   .refine(({ amount, discountPercent }) => discountedAmount(amount, discountPercent) >= 1, {
     message: "The price after the discount is 0",
     path: ["discountPercent"],
+  });
+
+/**
+ * The original as it is sold. A sold original keeps the price it was sold for; one for sale without
+ * a price is sold on request.
+ */
+const workOriginalBodySchema = z.strictObject({
+  status: z.enum(originalStatuses),
+  price: workPriceBodySchema.nullable(),
+});
+
+/**
+ * The edition the work is: a linocut, a lithograph or the like, printed once in `copies` copies and
+ * never again, each of them an original. How many are left, 0 once sold out, which never exceeds
+ * the copies; and the price of each.
+ */
+const workEditionBodySchema = z
+  .strictObject({
+    copies: z.number().int().min(minEditionCopies).max(maxEditionCopies),
+    quantity: z.number().int().min(0),
+    price: workPriceBodySchema,
+  })
+  .refine(({ copies, quantity }) => quantity <= copies, {
+    message: "More copies are left than the edition has",
+    path: ["quantity"],
   });
 
 /** Ids of the items of a gallery list a work refers to, at least one, each named once. */
@@ -135,11 +176,19 @@ export const workBodySchema = z
     /** How the work was made, in the order the site shows them; a saved photo left out is deleted. */
     processPhotos: photoListBodySchema(maxWorkProcessPhotos),
     /**
+     * How the work was made, which the visitor reads under the process photos; an empty string for
+     * none. Plain text, its paragraphs separated by a blank line, as the description.
+     */
+    processDescription: z.string().trim().max(2_000),
+    /**
      * The sections and subsections the work is shown in, by id; at least one, so a visitor finds
      * it. A subsection is named alone: the site shows its works in its section too.
      */
     sectionIds: referenceIdsSchema(maxWorkSections),
-    /** What the work is made of, by the ids of the gallery materials; at least one. */
+    /**
+     * What the work is made of, by the ids of the gallery materials, in the order its label names
+     * them, «Холст, масло»; at least one.
+     */
     materialIds: referenceIdsSchema(maxWorkMaterials),
     /**
      * The colors a visitor finds the work by, by the ids of the gallery colors; at least one. A
@@ -151,20 +200,29 @@ export const workBodySchema = z
     /** The collection the work was painted for, or null for a work on its own. */
     collectionId: z.uuid().nullable(),
     format: z.enum(workFormats),
-    /** How many works the set has; null for any other format, which tells its count itself. */
-    partCount: z.number().int().min(minWorkSetSize).max(maxWorkSetSize).nullable(),
-    saleStatus: z.enum(workSaleStatuses),
-    /** Null for a work without a price. The price of a set is for all its works together. */
-    price: workPriceBodySchema.nullable(),
+    /** The original as it is sold, or null when it is not for sale. */
+    original: workOriginalBodySchema.nullable(),
+    /**
+     * The edition the work is, or null for a work of one original. A work is sold as its original
+     * or as an edition, never both: the copies of an edition are its originals.
+     */
+    edition: workEditionBodySchema.nullable(),
   })
   .refine(({ month, year }) => !isFutureMonth(year, month), {
     message: "The month cannot be in the future",
     path: ["month"],
   })
-  .refine(({ format, partCount }) => (format === "set") === (partCount !== null), {
-    message: "A set needs its count of works, and any other format none",
-    path: ["partCount"],
+  .refine(({ edition, original }) => edition === null || original === null, {
+    message: "A work is sold as its original or as an edition, not both",
+    path: ["edition"],
   });
+
+/** A price as stored: what the admin entered, nothing computed. */
+export const storedPriceSchema = z.object({
+  amount: z.number(),
+  currency: z.enum(workCurrencies),
+  discountPercent: z.number().nullable(),
+});
 
 /**
  * A work as stored in Firestore, in its own document of the `galleryWorks` collection. Only the
@@ -172,6 +230,8 @@ export const workBodySchema = z
  * makes a saved work unreadable.
  */
 export const storedWorkSchema = z.object({
+  /** Its name in a link to its page on the site, made from the title when the work is created. */
+  slug: z.string(),
   published: z.boolean(),
   title: z.string(),
   description: z.string(),
@@ -182,6 +242,7 @@ export const storedWorkSchema = z.object({
   city: z.string(),
   photo: storedPhotoSchema,
   processPhotos: z.array(storedListPhotoSchema),
+  processDescription: z.string(),
   /** May name a section deleted since; the API leaves such ids out. */
   sectionIds: z.array(z.string()),
   /** May name a material deleted since; the API leaves such ids out. */
@@ -193,13 +254,17 @@ export const storedWorkSchema = z.object({
   /** Always a saved collection: deleting a collection takes its works out of it. */
   collectionId: z.string().nullable(),
   format: z.enum(workFormats),
-  partCount: z.number().nullable(),
-  saleStatus: z.enum(workSaleStatuses),
-  price: z
+  original: z
     .object({
-      amount: z.number(),
-      currency: z.enum(workCurrencies),
-      discountPercent: z.number().nullable(),
+      status: z.enum(originalStatuses),
+      price: storedPriceSchema.nullable(),
+    })
+    .nullable(),
+  edition: z
+    .object({
+      copies: z.number(),
+      quantity: z.number(),
+      price: storedPriceSchema,
     })
     .nullable(),
   /** Set by the server when the work is created. */
@@ -209,8 +274,11 @@ export const storedWorkSchema = z.object({
 });
 
 export type WorkParams = z.infer<typeof workParamsSchema>;
+export type WorkSlugParams = z.infer<typeof workSlugParamsSchema>;
 export type WorkBody = z.infer<typeof workBodySchema>;
 export type StoredWork = z.infer<typeof storedWorkSchema>;
+export type StoredPrice = z.infer<typeof storedPriceSchema>;
+export type WorkSaleStatus = (typeof workSaleStatuses)[number];
 
 /** The price of a work in a currency other than the one it is set in. */
 export interface CurrencyPrice {
@@ -232,9 +300,31 @@ export interface WorkPrice {
   prices: Record<string, CurrencyPrice>;
 }
 
+/** The original of a work as the API returns it. */
+export interface WorkOriginal {
+  status: (typeof originalStatuses)[number];
+  /** Null for one sold on request, and for a visitor, for one that cannot be bought now. */
+  price: WorkPrice | null;
+}
+
+/** The edition of a work as the API returns it. */
+export interface WorkEdition {
+  /** How many copies were printed, once. */
+  copies: number;
+  /** How many are left; 0 once sold out. */
+  quantity: number;
+  /** The price of each; null for a visitor once they are sold out. */
+  price: WorkPrice | null;
+}
+
 /** A work as the API returns it. */
 export interface Work {
   id: string;
+  /**
+   * Its name in a link to its page on the site, such as `/en/gallery/strekoza`: made from the title
+   * when the work is created, the same in every language; it never changes.
+   */
+  slug: string;
   /** Whether the site shows the work. */
   published: boolean;
   title: string;
@@ -253,6 +343,8 @@ export interface Work {
   photo: Photo;
   /** In the order the site shows them. */
   processPhotos: ListPhoto[];
+  /** How the work was made, in words; an empty string for none. */
+  processDescription: string;
   /** The sections and subsections the work is shown in; a deleted one is left out. */
   sectionIds: string[];
   /** The materials the work is made of; a deleted one is left out. */
@@ -264,11 +356,17 @@ export interface Work {
   /** Null for a work on its own. */
   collectionId: string | null;
   format: (typeof workFormats)[number];
-  /** How many works the set has; null for any other format. */
-  partCount: number | null;
-  saleStatus: (typeof workSaleStatuses)[number];
-  /** Null for a work without a price. */
-  price: WorkPrice | null;
+  /** Computed from the original, the edition and the print; not stored. */
+  saleStatus: WorkSaleStatus;
+  /** Null when the original is not for sale. */
+  original: WorkOriginal | null;
+  /** Null for a work of one original. */
+  edition: WorkEdition | null;
+  /**
+   * The print of the work, a resource of its own (/gallery/prints) the work shows; null for a work
+   * without one.
+   */
+  print: WorkPrint | null;
   /** ISO 8601. */
   createdAt: string;
   /** ISO 8601. */
@@ -276,14 +374,19 @@ export interface Work {
 }
 
 /**
- * A work in the list of works: everything but its description and its process photos, the heavy
- * parts that only the page of one work needs. A list of many works stays light.
+ * A work in the list of works: everything but its description and its process, the heavy parts that
+ * only the page of one work needs. A list of many works stays light.
  */
-export type WorkSummary = Omit<Work, "description" | "processPhotos">;
+export type WorkSummary = Omit<Work, "description" | "processDescription" | "processPhotos">;
 
+/** A page of the list of works: the works that pass the filters asked for, in the order asked for. */
 export interface WorksResponse {
-  /** In the order the site shows them: the latest first. */
+  /** Without a sort, in the order the site shows them: the latest first. */
   works: WorkSummary[];
+  /** The works that pass the filters, on every page. */
+  total: number;
+  /** The values of each filter, counted over every work the reader sees. */
+  facets: WorkFacets;
 }
 
 /** How the works use one item of a gallery list, such as a material or a section. */
@@ -300,4 +403,6 @@ export interface WorkUsage {
   materials: Record<string, ItemUsage>;
   colors: Record<string, ItemUsage>;
   palettes: Record<string, ItemUsage>;
+  /** The papers the prints of the works are on. */
+  papers: Record<string, ItemUsage>;
 }

@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 import { type TranslationState, translationsQuery } from "@/entities/translation";
 import { TranslationBanner } from "@/widgets/admin-layout/ui/TranslationBanner";
 
-import { csrfHandler } from "../../support/handlers";
 import { recordRequests, server } from "../../support/server";
 
 function Providers({ children }: { children: ReactNode }) {
@@ -18,7 +17,6 @@ function Providers({ children }: { children: ReactNode }) {
 
 function setUp(state: TranslationState) {
   server.use(
-    csrfHandler,
     mswHttp.get("/api/translations/status", () => HttpResponse.json(state)),
     mswHttp.post("/api/translations/retry", () => new HttpResponse(null, { status: 202 })),
   );
@@ -69,7 +67,6 @@ describe("TranslationBanner", () => {
     const requests = recordRequests();
 
     server.use(
-      csrfHandler,
       mswHttp.get("/api/translations/status", () =>
         HttpResponse.json({ halted: "limit", usage: null }),
       ),

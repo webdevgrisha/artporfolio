@@ -12,8 +12,18 @@ interface ContactField {
   type: HTMLInputTypeAttribute;
 }
 
-/** The form fields in display order. */
+/**
+ * The form fields in display order: the email first, the one required, then the networks, one
+ * under another (docs/FORMS.md, rules 2 and 12).
+ */
 export const contactFields: readonly ContactField[] = [
+  {
+    autoComplete: "email",
+    label: "Email",
+    name: "email",
+    placeholder: "Адрес почты",
+    type: "email",
+  },
   {
     autoComplete: "off",
     hint: "Необязательно",
@@ -21,13 +31,6 @@ export const contactFields: readonly ContactField[] = [
     name: "instagram",
     placeholder: "Ссылка Instagram",
     type: "url",
-  },
-  {
-    autoComplete: "email",
-    label: "Email",
-    name: "email",
-    placeholder: "Адрес почты",
-    type: "email",
   },
   {
     autoComplete: "off",

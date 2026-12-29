@@ -41,7 +41,6 @@ export function WorkDateFields({ isSaving }: WorkDateFieldsProps) {
         inputMode="numeric"
         autoComplete="off"
         maxLength={4}
-        placeholder={String(new Date().getFullYear())}
         disabled={isSaving}
         error={errors.year?.message}
         isModified={Boolean(dirtyFields.year)}

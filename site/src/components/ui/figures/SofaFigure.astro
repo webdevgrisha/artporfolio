@@ -1,0 +1,45 @@
+---
+/**
+ * A sofa for three, seen from the front: 200 by 85 units, a unit for a centimetre. A flat shape in
+ * the color of the text (`currentColor`), its back, cushions and arms parted by thin lines of
+ * `--figure-gap`, the color behind it. It only shows a size, so screen readers skip it. Drawn for
+ * the site.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg
+  aria-hidden="true"
+  class:list={["sofa", className]}
+  fill="currentColor"
+  focusable="false"
+  preserveAspectRatio="none"
+  viewBox="0 0 200 85"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <rect height="40" rx="6" width="172" x="14" y="18" />
+  <rect height="24" rx="4" width="54" x="19" y="46" />
+  <rect height="24" rx="4" width="54" x="73" y="46" />
+  <rect height="24" rx="4" width="54" x="127" y="46" />
+  <rect height="40" rx="6" width="22" x="0" y="34" />
+  <rect height="40" rx="6" width="22" x="178" y="34" />
+  <rect height="8" rx="2" width="192" x="4" y="70" />
+  <rect height="7" width="4" x="14" y="78" />
+  <rect height="7" width="4" x="182" y="78" />
+</svg>
+
+<style>
+  /* The parts stand apart by a line that keeps its width at any size of the drawing. */
+  .sofa {
+    stroke: var(--figure-gap, transparent);
+    stroke-width: 1.5px;
+  }
+
+  .sofa rect {
+    vector-effect: non-scaling-stroke;
+  }
+</style>

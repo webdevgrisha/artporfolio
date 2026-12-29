@@ -1,5 +1,6 @@
 import type { LoaderFunctionArgs } from "react-router";
 
+import { currencyRatesQuery } from "@/entities/currency";
 import {
   galleryCollectionQuery,
   galleryCollectionsQuery,
@@ -7,6 +8,9 @@ import {
   galleryIntroQuery,
   galleryMaterialsQuery,
   galleryPalettesQuery,
+  galleryPapersQuery,
+  galleryPrintQuery,
+  galleryPrintsQuery,
   gallerySectionQuery,
   gallerySectionsQuery,
   galleryWorkQuery,
@@ -19,13 +23,16 @@ import { revalidateUnlessOnlySearch } from "@/shared/lib/revalidateUnlessOnlySea
 
 import {
   editCollectionHandle,
+  editPrintHandle,
   editSectionHandle,
   editWorkHandle,
   newCollectionHandle,
+  newPrintHandle,
   newSectionHandle,
   newWorkHandle,
 } from "./model/galleryHandles";
 import { EditCollectionPage } from "./ui/EditCollectionPage";
+import { EditPrintPage } from "./ui/EditPrintPage";
 import { EditSectionPage } from "./ui/EditSectionPage";
 import { EditWorkPage } from "./ui/EditWorkPage";
 import { GalleryCollectionsSection } from "./ui/GalleryCollectionsSection";
@@ -34,9 +41,12 @@ import { GalleryIntroSection } from "./ui/GalleryIntroSection";
 import { GalleryMaterialsSection } from "./ui/GalleryMaterialsSection";
 import { GalleryPage } from "./ui/GalleryPage";
 import { GalleryPalettesSection } from "./ui/GalleryPalettesSection";
+import { GalleryPapersSection } from "./ui/GalleryPapersSection";
+import { GalleryPrintsSection } from "./ui/GalleryPrintsSection";
 import { GallerySectionsSection } from "./ui/GallerySectionsSection";
 import { GalleryWorksSection } from "./ui/GalleryWorksSection";
 import { NewCollectionPage } from "./ui/NewCollectionPage";
+import { NewPrintPage } from "./ui/NewPrintPage";
 import { NewSectionPage } from "./ui/NewSectionPage";
 import { NewWorkPage } from "./ui/NewWorkPage";
 
@@ -62,6 +72,13 @@ export const galleryWorksRoute = {
   shouldRevalidate: revalidateUnlessOnlySearch,
 };
 
+// A print is shown with its work and names its papers.
+export const galleryPrintsRoute = {
+  Component: GalleryPrintsSection,
+  loader: () => loadCached(galleryPrintsQuery, galleryWorksQuery, galleryPapersQuery),
+  shouldRevalidate: revalidateUnlessOnlySearch,
+};
+
 export const galleryCollectionsRoute = {
   Component: GalleryCollectionsSection,
   loader: () => loadCached(galleryCollectionsQuery),
@@ -80,6 +97,12 @@ export const gallerySectionsRoute = {
 export const galleryMaterialsRoute = {
   Component: GalleryMaterialsSection,
   loader: () => loadFresh(galleryMaterialsQuery, galleryWorkUsageQuery),
+  shouldRevalidate: revalidateUnlessOnlySearch,
+};
+
+export const galleryPapersRoute = {
+  Component: GalleryPapersSection,
+  loader: () => loadFresh(galleryPapersQuery, galleryWorkUsageQuery),
   shouldRevalidate: revalidateUnlessOnlySearch,
 };
 
@@ -106,6 +129,29 @@ export const editWorkRoute = {
   handle: editWorkHandle,
   loader: ({ params }: LoaderFunctionArgs) =>
     loadFresh(galleryWorkQuery(params.id ?? ""), ...workReferenceQueries),
+  shouldRevalidate: revalidateUnlessOnlySearch,
+};
+
+// A new print chooses a work without one; a print is made on papers at prices in dollars, shown in
+// the other currencies too.
+
+export const newPrintRoute = {
+  Component: NewPrintPage,
+  handle: newPrintHandle,
+  loader: () =>
+    loadFresh(galleryWorksQuery, galleryPrintsQuery, galleryPapersQuery, currencyRatesQuery),
+};
+
+export const editPrintRoute = {
+  Component: EditPrintPage,
+  handle: editPrintHandle,
+  loader: ({ params }: LoaderFunctionArgs) =>
+    loadFresh(
+      galleryPrintQuery(params.workId ?? ""),
+      galleryWorkQuery(params.workId ?? ""),
+      galleryPapersQuery,
+      currencyRatesQuery,
+    ),
   shouldRevalidate: revalidateUnlessOnlySearch,
 };
 

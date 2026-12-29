@@ -4,9 +4,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { HttpError } from "@/shared/api/httpError";
 import { photoSlot, saveSlotPhoto } from "@/shared/api/photoSlot";
 
-import { csrfHandler, csrfToken, problem, uploadId } from "../../support/handlers";
+import { problem, uploadId } from "../../support/handlers";
 import { apiPhoto } from "../../support/images";
-import { recordRequests, server } from "../../support/server";
+import { server } from "../../support/server";
 
 /** The ETag of the photo the form was made from, and of the photo each change saves. */
 const etag = '"read"';
@@ -14,14 +14,13 @@ const savedEtag = '"saved"';
 const slot = photoSlot("/about/photo", ["about", "photo"]);
 const altBody = { alt: "Автопортрет" };
 
-/** The body, CSRF token and If-Match of each change the API received, by `METHOD /path`. */
-let received: Record<string, { body: unknown; ifMatch: string | null; token: string | null }>;
+/** The body and If-Match of each change the API received, by `METHOD /path`. */
+let received: Record<string, { body: unknown; ifMatch: string | null }>;
 
 function receive(request: Request, body: unknown) {
   received[`${request.method} ${new URL(request.url).pathname}`] = {
     body,
     ifMatch: request.headers.get("If-Match"),
-    token: request.headers.get("X-CSRF-Token"),
   };
 }
 
@@ -32,7 +31,6 @@ function tagged(body: object | null) {
 beforeEach(() => {
   received = {};
   server.use(
-    csrfHandler,
     mswHttp.get("/api/about/photo", () => tagged(null)),
     mswHttp.put("/api/about/photo", async ({ request }) => {
       const body = (await request.json()) as { alt: string };
@@ -61,7 +59,6 @@ describe("saveSlotPhoto", () => {
       "PUT /api/about/photo": {
         body: { alt: "Портрет", uploadId },
         ifMatch: etag,
-        token: csrfToken,
       },
     });
     expect(saved).toEqual({ data: apiPhoto("Портрет"), etag: savedEtag });
@@ -74,13 +71,5 @@ describe("saveSlotPhoto", () => {
       status: 412,
     });
     await expect(saveSlotPhoto(slot, { body: altBody, etag })).rejects.toBeInstanceOf(HttpError);
-  });
-
-  it("sends nothing when the CSRF token was not received", async () => {
-    server.use(mswHttp.get("/api/auth/csrf", () => HttpResponse.error()));
-    const requests = recordRequests();
-
-    await expect(saveSlotPhoto(slot, { body: altBody, etag })).rejects.toThrow();
-    expect(requests).toEqual(["GET /api/auth/csrf"]);
   });
 });

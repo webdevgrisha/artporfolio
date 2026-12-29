@@ -9,16 +9,21 @@ import { apiUrl } from "./apiUrl";
 const timeoutMilliseconds = 5_000;
 
 /**
- * Reads a resource of the API in the language of the page, such as `about` for `/api/about`,
- * and checks it against the schema the page relies on. Rejects with ApiError when no usable data
+ * Reads a resource of the API in the language of the page, such as `about` for `/api/about`, with
+ * the parameters of `query`, and checks it against the schema the page relies on. Rejects with ApiError when no usable data
  * came: an error status, no answer in time, or an answer of another shape.
  */
 export async function getJson<Schema extends z.ZodType>(
   path: string,
   schema: Schema,
-  { language }: { language: Language },
+  { language, query }: { language: Language; query?: URLSearchParams },
 ): Promise<z.output<Schema>> {
   const url = apiUrl(path);
+
+  for (const [name, value] of query ?? []) {
+    url.searchParams.append(name, value);
+  }
+
   url.searchParams.set("lang", language);
 
   let response: Response;

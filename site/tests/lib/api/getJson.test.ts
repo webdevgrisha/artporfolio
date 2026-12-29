@@ -28,6 +28,21 @@ describe("getJson", () => {
     expect(url.searchParams.get("lang")).toBe("pl");
   });
 
+  it("sends the parameters of the query, a repeated one as many", async () => {
+    const fetchMock = answer({ title: "Galeria" });
+
+    await getJson("gallery/works", schema, {
+      language: "pl",
+      query: new URLSearchParams([
+        ["color", "a"],
+        ["color", "b"],
+      ]),
+    });
+    const url = new URL(String(fetchMock.mock.calls[0]?.at(0)));
+    expect(url.searchParams.getAll("color")).toEqual(["a", "b"]);
+    expect(url.searchParams.get("lang")).toBe("pl");
+  });
+
   it("tells a missing resource apart, so the page becomes a 404", async () => {
     answer({ title: "Not Found" }, 404);
 

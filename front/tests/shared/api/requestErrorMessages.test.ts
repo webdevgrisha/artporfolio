@@ -11,12 +11,14 @@ import {
 } from "@/shared/api/requestErrorMessages";
 
 describe("isSessionExpiredError", () => {
-  it.each([401, 403])("is true for %d", (status) => {
-    expect(isSessionExpiredError(new HttpError(status))).toBe(true);
+  it("is true for 401", () => {
+    expect(isSessionExpiredError(new HttpError(401))).toBe(true);
   });
 
   it.each([
     ["400", new HttpError(400)],
+    // A change refused as sent from another site, which the admin never sends.
+    ["403", new HttpError(403)],
     ["500", new HttpError(500)],
     ["a network error", new NetworkError(new TypeError("Failed to fetch"))],
   ])("is false for %s", (_name, error) => {
@@ -49,12 +51,9 @@ describe("getRequestErrorMessage", () => {
 describe("getSaveErrorMessage", () => {
   const messages = { byStatus: { 400: "rejected", 401: "unused" }, fallback: "fallback" };
 
-  it.each([401, 403])(
-    "says the session expired for %d, before the messages by status",
-    (status) => {
-      expect(getSaveErrorMessage(new HttpError(status), messages)).toBe(sessionExpiredMessage);
-    },
-  );
+  it("says the session expired for 401, before the messages by status", () => {
+    expect(getSaveErrorMessage(new HttpError(401), messages)).toBe(sessionExpiredMessage);
+  });
 
   it("returns the message for the status", () => {
     expect(getSaveErrorMessage(new HttpError(400), messages)).toBe("rejected");

@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { pageHeroQuery } from "@/entities/site-page";
 import { useUploadPageHero } from "@/features/edit-page-heroes/model/pageHeroMutations";
 
-import { csrfHandler, problem, uploadsHandler } from "../../../support/handlers";
+import { problem, uploadsHandler } from "../../../support/handlers";
 import { apiImage, imageFile } from "../../../support/images";
 import { recordRequests, server } from "../../../support/server";
 
@@ -45,7 +45,6 @@ function recordIfMatch(): (string | null)[] {
 
 beforeEach(() => {
   server.use(
-    csrfHandler,
     uploadsHandler,
     mswHttp.get("/api/pages/home/hero", () =>
       HttpResponse.json(null, { headers: { ETag: savedEtag } }),
@@ -64,11 +63,7 @@ describe("useUploadPageHero", () => {
 
     await uploadHero.mutateAsync({ etag, file: imageFile() });
 
-    expect(requests).toEqual([
-      "GET /api/auth/csrf",
-      "POST /api/uploads",
-      "PUT /api/pages/home/hero",
-    ]);
+    expect(requests).toEqual(["POST /api/uploads", "PUT /api/pages/home/hero"]);
     expect(ifMatch).toEqual([etag]);
     expect(queryClient.getQueryData(queryKey)).toEqual({
       data: apiImage("new.jpg"),

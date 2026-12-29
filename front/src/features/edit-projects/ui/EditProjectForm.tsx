@@ -11,6 +11,7 @@ import {
   toProjectFormValues,
 } from "../model/projectFormSchema";
 import { saveProjectToastId, useSaveProject } from "../model/useSaveProject";
+import { DeleteProjectPanel } from "./DeleteProjectPanel";
 import { ProjectFields } from "./ProjectFields";
 
 /** The texts of a project a person can edit in every language. */
@@ -54,6 +55,7 @@ export function EditProjectForm({
           <ProjectFields isSaving={editForm.isSaving} savedPhotos={saved.data.photos} />
         </EditForm>
       </FormProvider>
+      <DeleteProjectPanel project={saved.data} />
     </LanguageForm>
   );
 }

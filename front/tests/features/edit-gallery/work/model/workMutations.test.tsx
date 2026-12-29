@@ -15,13 +15,13 @@ import { useSaveWork } from "@/features/edit-gallery/work/model/useSaveWork";
 import { emptyWorkFormValues } from "@/features/edit-gallery/work/model/workFormValues";
 import { savedImage } from "@/shared/lib/imageFieldValue";
 
-import { csrfHandler, problem, uploadId, uploadsHandler } from "../../../../support/handlers";
+import { problem, uploadId, uploadsHandler } from "../../../../support/handlers";
 import { recordRequests, server } from "../../../../support/server";
 
 const id = "11111111-1111-4111-8111-111111111111";
 const path = `/api/gallery/works/${id}`;
 const sectionId = "22222222-2222-4222-8222-222222222222";
-const materialId = "33333333-3333-4333-8333-333333333333";
+const paperId = "33333333-3333-4333-8333-333333333333";
 const colorId = "55555555-5555-4555-8555-555555555555";
 const paletteId = "66666666-6666-4666-8666-666666666666";
 /** The values of the form, with a new file each time: a file once uploaded is not sent again. */
@@ -35,7 +35,7 @@ const values = () => ({
   year: "2025",
   month: "4",
   sectionIds: [sectionId],
-  materialIds: [materialId],
+  materialIds: [paperId],
   colorIds: [colorId],
   paletteIds: [paletteId],
 });
@@ -59,18 +59,21 @@ function apiWork(title: string): GalleryWork {
       version: "version",
       width: 960,
     },
+    processDescription: "",
     processPhotos: [],
     sectionIds: [sectionId],
-    materialIds: [materialId],
+    materialIds: [paperId],
     colorIds: [colorId],
     paletteIds: [paletteId],
     published: true,
     collectionId: null,
     format: "single",
-    partCount: null,
     saleStatus: "available",
-    price: null,
+    original: { status: "available", price: null },
+    edition: null,
+    print: null,
     size: { height: 27.9, width: 21.6 },
+    slug: "strekoza",
     title,
     updatedAt: "2026-01-15T10:00:00.000Z",
     year: 2025,
@@ -110,7 +113,7 @@ function handlePuts(respond: (put: RecordedPut) => Response) {
 }
 
 beforeEach(() => {
-  server.use(csrfHandler, uploadsHandler);
+  server.use(uploadsHandler);
 });
 
 describe("useCreateWork", () => {
@@ -129,16 +132,16 @@ describe("useCreateWork", () => {
           description: "",
           photo: { alt: "Стрекоза", uploadId },
           processPhotos: [],
+          processDescription: "",
           sectionIds: [sectionId],
-          materialIds: [materialId],
+          materialIds: [paperId],
           colorIds: [colorId],
           paletteIds: [paletteId],
           published: true,
           collectionId: null,
           format: "single",
-          partCount: null,
-          saleStatus: "available",
-          price: null,
+          original: { status: "available", price: null },
+          edition: null,
           size: { height: 27.9, width: 21.6 },
           title: "Стрекоза",
           year: 2025,
@@ -179,7 +182,7 @@ describe("useSaveWork", () => {
     ]);
   });
 
-  it("sends a set with its count of works as a number", async () => {
+  it("sends an edition with its counts as numbers, and no original", async () => {
     const puts = handlePuts(() =>
       HttpResponse.json(apiWork("Стрекоза"), { headers: { ETag: savedEtag } }),
     );
@@ -187,12 +190,25 @@ describe("useSaveWork", () => {
 
     await saveWork.mutateAsync({
       etag: '"read"',
-      values: { ...values(), format: "set", partCount: "12" },
+      values: {
+        ...values(),
+        saleKind: "edition",
+        editionCopies: "30",
+        editionQuantity: " 12 ",
+        editionPrice: "180",
+      },
     });
 
     expect(puts).toEqual([
       expect.objectContaining({
-        body: expect.objectContaining({ format: "set", partCount: 12 }),
+        body: expect.objectContaining({
+          original: null,
+          edition: {
+            copies: 30,
+            quantity: 12,
+            price: { amount: 180, currency: "USD", discountPercent: null },
+          },
+        }),
       }),
     ]);
   });
@@ -215,7 +231,7 @@ describe("useSaveWork", () => {
     ]);
   });
 
-  it("sends the sale status, the price in dollars and the discount as numbers", async () => {
+  it("sends the original, its price in dollars and the discount as numbers, and no print", async () => {
     const puts = handlePuts(() =>
       HttpResponse.json(apiWork("Стрекоза"), { headers: { ETag: savedEtag } }),
     );
@@ -223,17 +239,25 @@ describe("useSaveWork", () => {
 
     await saveWork.mutateAsync({
       etag: '"read"',
-      values: { ...values(), saleStatus: "sold", price: "1 500", discountPercent: " 10 " },
+      values: {
+        ...values(),
+        originalStatus: "sold",
+        originalPrice: "1 500",
+        originalDiscount: " 10 ",
+      },
     });
 
     expect(puts).toEqual([
       expect.objectContaining({
         body: expect.objectContaining({
-          saleStatus: "sold",
-          price: { amount: 1500, currency: "USD", discountPercent: 10 },
+          original: {
+            status: "sold",
+            price: { amount: 1500, currency: "USD", discountPercent: 10 },
+          },
         }),
       }),
     ]);
+    expect(puts[0]?.body).not.toHaveProperty("print");
   });
 
   it("keeps the saved work fresh and marks the lists it changes outdated", async () => {

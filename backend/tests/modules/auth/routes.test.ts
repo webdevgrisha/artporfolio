@@ -1,6 +1,7 @@
 import cookieParser from "cookie-parser";
 import express from "express";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { adminHeaders, crossSiteHeaders } from "../../support/adminSession.js";
 import { startTestServer, type TestServer } from "../../support/testServer.js";
 
 const auth = vi.hoisted(() => ({
@@ -20,15 +21,6 @@ const admin = { email: "admin@example.com", uid: "admin-uid" };
 let server: TestServer;
 
 const jsonHeaders = { "Content-Type": "application/json" };
-
-async function getCsrfToken(sessionCookie: string) {
-  const response = await fetch(`${server.baseUrl}/api/auth/csrf`, {
-    headers: { Cookie: `__session=${sessionCookie}` },
-  });
-  const { csrfToken } = (await response.json()) as { csrfToken: string };
-
-  return csrfToken;
-}
 
 function logout(headers: Record<string, string>) {
   return fetch(`${server.baseUrl}/api/auth/logout`, { headers, method: "POST" });
@@ -55,33 +47,6 @@ beforeEach(() => {
 afterAll(() => server.close());
 
 describe("auth routes", () => {
-  it("issues a CSRF token of the session that is not cached", async () => {
-    const response = await fetch(`${server.baseUrl}/api/auth/csrf`, {
-      headers: { Cookie: "__session=firebase-session" },
-    });
-    const { csrfToken } = (await response.json()) as { csrfToken: string };
-
-    expect(response.status).toBe(200);
-    expect(csrfToken.length).toBeGreaterThan(32);
-    expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(response.headers.get("set-cookie")).toBeNull();
-  });
-
-  it("issues the same CSRF token to every tab of a session and another to a new session", async () => {
-    const firstTab = await getCsrfToken("firebase-session");
-    const secondTab = await getCsrfToken("firebase-session");
-    const newSession = await getCsrfToken("new-firebase-session");
-
-    expect(secondTab).toBe(firstTab);
-    expect(newSession).not.toBe(firstTab);
-  });
-
-  it("issues no CSRF token without a session", async () => {
-    const response = await fetch(`${server.baseUrl}/api/auth/csrf`);
-
-    expect(response.status).toBe(401);
-  });
-
   it("exchanges an ID token for an httpOnly session cookie", async () => {
     const response = await fetch(`${server.baseUrl}/api/auth/login`, {
       body: JSON.stringify({ idToken: "firebase-id-token" }),
@@ -174,25 +139,15 @@ describe("auth routes", () => {
   });
 
   it("revokes the session and clears its cookie", async () => {
-    const response = await logout({
-      Cookie: "__session=firebase-session",
-      "X-CSRF-Token": await getCsrfToken("firebase-session"),
-    });
+    const response = await logout(adminHeaders());
 
     expect(response.status).toBe(204);
     expect(auth.revokeSession).toHaveBeenCalledWith("firebase-session");
     expect(response.headers.get("set-cookie")).toContain("__session=;");
   });
 
-  it.each([
-    ["no CSRF token", async () => undefined],
-    ["the CSRF token of another session", () => getCsrfToken("old-firebase-session")],
-  ])("rejects a logout with %s", async (_case, csrfToken) => {
-    const token = await csrfToken();
-    const response = await logout({
-      Cookie: "__session=firebase-session",
-      ...(token ? { "X-CSRF-Token": token } : {}),
-    });
+  it("rejects a logout from another site", async () => {
+    const response = await logout(crossSiteHeaders());
 
     expect(response.status).toBe(403);
     expect(auth.revokeSession).not.toHaveBeenCalled();

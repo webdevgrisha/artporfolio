@@ -1,11 +1,13 @@
 ---
 import { Font } from "astro:assets";
 
+import CartPanel from "@/components/blocks/CartPanel.astro";
 import MenuPanel from "@/components/blocks/MenuPanel.astro";
 import PageHero from "@/components/blocks/PageHero.astro";
 import SiteFooter from "@/components/blocks/SiteFooter.astro";
 import SiteHeader from "@/components/blocks/SiteHeader.astro";
 import SkipLink from "@/components/ui/SkipLink.astro";
+import VisuallyHidden from "@/components/ui/VisuallyHidden.astro";
 import { availableCurrencies } from "@/lib/api/availableCurrencies";
 import { loadContactLinks } from "@/lib/api/contactLinks";
 import type { ContactLinks } from "@/lib/api/contacts";
@@ -18,6 +20,7 @@ import { t } from "@/lib/i18n/translate";
 import { artistName } from "@/lib/site/artistName";
 import { menu } from "@/lib/site/menu";
 import { siteName } from "@/lib/site/siteName";
+import { inchRegions, sizeUnitStorageKey } from "@/lib/site/sizeUnit";
 import { themeColors, themeStorageKey } from "@/lib/site/theme";
 
 import PageMeta from "./PageMeta.astro";
@@ -35,6 +38,16 @@ interface Props {
    * the page in the admin, when it has one.
    */
   image?: Image;
+  /**
+   * Whether the page opens on its hero, the default, when the admin gave the page one. The page of
+   * a work opens on the work itself, as in the mockups, and names itself with a heading of its own.
+   */
+  hero?: boolean;
+  /**
+   * Whether search engines list the page: a list filtered or sorted otherwise than as it opens is
+   * the same works again, and is not listed.
+   */
+  indexed?: boolean;
   language: Language;
   /**
    * The links of the artist when the page has them already, as the Contacts page does: the layout
@@ -46,6 +59,8 @@ interface Props {
    * of the site, such as an error: it has no address of its own, and search engines skip it.
    */
   path?: string;
+  /** The query of the address of the page, such as `?page=2`: a page of a list has its own. */
+  search?: string;
   /**
    * What stands around the page. `page`, the default: the hero, the header and the footer. `menu`:
    * the hero, then the menu of the site as the whole page, without a header or a footer, as the
@@ -60,8 +75,18 @@ interface Props {
   title?: string;
 }
 
-const { description, frame = "page", image, language, links: pageLinks, path, title } =
-  Astro.props;
+const {
+  description,
+  frame = "page",
+  hero: hasHero = true,
+  image,
+  indexed,
+  language,
+  links: pageLinks,
+  path,
+  search,
+  title,
+} = Astro.props;
 const fullTitle = title ? `${title} — ${siteName}` : siteName;
 
 const noHeroes: Record<string, Image> = {};
@@ -76,14 +101,13 @@ const [links, currencies, heroes] = frame === "none"
       pageHeroes(language),
     ]);
 
-// The page of the admin this one is, whose hero a link card shows when the page gives no picture.
+// The page of the admin this one is: its hero opens the page, and a link card shows it when the
+// page gives no picture. What the admin left empty the site does not show: a page without a hero
+// in the admin opens on its header, never on the hero of another page.
 const page = path === "/" ? "home" : menu.find((entry) => entry.path === path)?.page;
-const ownHero = page === undefined ? undefined : heroes[page];
-const cardImage = image ?? ownHero;
-
-// A page always opens on a work: its own, else one of another page, a new one at each visit.
-const otherHeroes = Object.values(heroes);
-const hero = ownHero ?? otherHeroes[Math.floor(Math.random() * otherHeroes.length)];
+const hero = page === undefined ? undefined : heroes[page];
+const cardImage = image ?? hero;
+const name = title ?? artistName;
 ---
 
 <!doctype html>
@@ -113,6 +137,29 @@ const hero = ownHero ?? otherHeroes[Math.floor(Math.random() * otherHeroes.lengt
         // Blocked storage: the page follows the system.
       }
     </script>
+    <script is:inline define:vars={{ inchRegions, sizeUnitStorageKey }}>
+      // Before the first paint, so the sizes show in the unit of the visitor from the start, and the
+      // rows of the gallery do not change under the eyes (UnitText): the unit the visitor picked,
+      // else inches for a language of a region that measures in them, else centimetres.
+      let unit = null;
+
+      try {
+        unit = localStorage.getItem(sizeUnitStorageKey);
+      } catch {
+        // Blocked storage: the unit of the region.
+      }
+      if (unit !== "centimeter" && unit !== "inch") {
+        let region = "";
+
+        try {
+          region = new Intl.Locale(navigator.languages[0] ?? navigator.language).maximize().region;
+        } catch {
+          // A language the browser cannot read: centimetres.
+        }
+        unit = inchRegions.includes(region) ? "inch" : "centimeter";
+      }
+      document.documentElement.dataset.sizeUnit = unit;
+    </script>
     <script is:inline>
       // Before any image of the page, so none loads unseen: each is marked as it loads, or fails,
       // and base.css fades it in. Without a script the images show as they come.
@@ -125,6 +172,36 @@ const hero = ownHero ?? otherHeroes[Math.floor(Math.random() * otherHeroes.lengt
           },
           { capture: true },
         );
+      }
+    </script>
+    <script is:inline define:vars={{ pageEnter: path === "/cart" ? "cart-open" : "fade" }}>
+      // How the page comes in from another of the site (base.css): the cart is cut open from the
+      // edge as its panel is, any other page fades in. Before the first paint, so it starts there.
+      if ("PageRevealEvent" in window) {
+        // The browser carries the old page into this one: the cart names its own way, unless the
+        // visitor comes back to it or reloads it.
+        if (pageEnter === "cart-open") {
+          addEventListener("pagereveal", (event) => {
+            const type = window.navigation?.activation?.navigationType;
+
+            if (type !== "traverse" && type !== "reload") {
+              event.viewTransition?.types?.add(pageEnter);
+            }
+          });
+        }
+      } else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        // Firefox: the page shows itself alike when the visitor followed a link of the site.
+        // Remove once Firefox knows `@view-transition`.
+        let fromSite = false;
+
+        try {
+          fromSite = new URL(document.referrer).origin === location.origin;
+        } catch {
+          // No page before this one, or one the browser does not tell.
+        }
+        if (fromSite && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+          document.documentElement.dataset.pageEnter = pageEnter;
+        }
       }
     </script>
     <Font cssVariable="--font-absans" preload />
@@ -153,23 +230,27 @@ const hero = ownHero ?? otherHeroes[Math.floor(Math.random() * otherHeroes.lengt
         <PageMeta
           description={description}
           image={cardImage}
+          indexed={indexed}
           language={language}
           path={path}
+          search={search}
           title={fullTitle}
         />
       )
     }
+    {/* What a page adds to its head, such as the data of a work for search engines. */}
+    <slot name="head" />
   </head>
   <body>
     <SkipLink label={t(language, "layout.skipToContent")} target="content" />
     {
-      frame !== "none" && (
+      frame !== "none" && hasHero && hero && (
         <PageHero
           image={hero}
           lang={title === undefined ? "en" : undefined}
           language={language}
           menuBelow={frame === "menu"}
-          name={title ?? artistName}
+          name={name}
         />
       )
     }
@@ -187,6 +268,14 @@ const hero = ownHero ?? otherHeroes[Math.floor(Math.random() * otherHeroes.lengt
       }
       <main class:list={{ framed: frame === "page" }} id="content">
         {
+          /* Without its hero, the page keeps the name the hero gave it, for screen readers. */
+          frame !== "none" && hasHero && !hero && (
+            <VisuallyHidden as="h1" lang={title === undefined ? "en" : undefined}>
+              {name}
+            </VisuallyHidden>
+          )
+        }
+        {
           frame === "menu" && (
             <MenuPanel
               currencies={currencies}
@@ -202,6 +291,7 @@ const hero = ownHero ?? otherHeroes[Math.floor(Math.random() * otherHeroes.lengt
       </main>
       {frame === "page" && <SiteFooter language={language} links={links} path={path} />}
     </div>
+    {frame !== "none" && <CartPanel language={language} wide={frame === "menu"} />}
   </body>
 </html>
 

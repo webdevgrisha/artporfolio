@@ -43,6 +43,7 @@ export function EditCurrencyRatesForm({ className, rates }: EditCurrencyRatesFor
       <Fieldset
         legend="Сколько стоит 1 $"
         hint="Необязательно. Валюта без курса не используется"
+        hintPlacement="afterLegend"
         disabled={editForm.isSaving}
       >
         <div className={styles.fields}>

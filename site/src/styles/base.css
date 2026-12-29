@@ -63,6 +63,22 @@
     opacity: 0;
   }
 
+  /*
+   * A text of the artist reads in its own direction (`dir="auto"`), yet stands on the side of the
+   * page: one not yet translated, in Russian, on an Arabic page keeps to the right with the lines
+   * around it. Without this, `start` would be its own left, as Chrome takes it.
+   */
+  [dir="auto"] {
+    text-align: match-parent;
+  }
+
+  /* Chrome knows the value only by its prefix. */
+  @supports not (text-align: match-parent) {
+    [dir="auto"] {
+      text-align: -webkit-match-parent;
+    }
+  }
+
   :focus-visible {
     outline: var(--focus-ring);
     outline-offset: 2px;
@@ -103,6 +119,61 @@
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: var(--motion-duration-slow);
+  animation-duration: var(--motion-duration-panel);
   animation-timing-function: var(--motion-easing-standard);
+}
+
+/*
+ * Into the page of the cart (`cart-open`, named by BaseLayout as the page is revealed), the new
+ * page is cut open from the edge of the screen over the old one, which stays still: as the panel of
+ * the cart opens, so the page reads as the same cart, the whole width of the screen.
+ */
+html:active-view-transition-type(cart-open) {
+  &::view-transition-old(root) {
+    animation: none;
+  }
+
+  &::view-transition-new(root) {
+    animation: cut-open-from-end var(--motion-duration-panel) var(--motion-easing-standard);
+  }
+}
+
+@keyframes cut-open-from-end {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+/* In a right-to-left language, from the left, as the panel. */
+@keyframes cut-open-from-start {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+html[dir="rtl"]:active-view-transition-type(cart-open)::view-transition-new(root) {
+  animation-name: cut-open-from-start;
+}
+
+/*
+ * Where the browser cannot carry a page into the next one (Firefox), the page that comes from
+ * another of the site shows itself alike, marked by BaseLayout before its first paint: faded in,
+ * or the cart cut open, over the color of the page. Remove once Firefox knows `@view-transition`.
+ */
+html[data-page-enter="fade"] body {
+  animation: fade-in var(--motion-duration-panel) var(--motion-easing-standard);
+}
+
+html[data-page-enter="cart-open"] body {
+  animation: cut-open-from-end var(--motion-duration-panel) var(--motion-easing-standard);
+}
+
+html[dir="rtl"][data-page-enter="cart-open"] body {
+  animation-name: cut-open-from-start;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }

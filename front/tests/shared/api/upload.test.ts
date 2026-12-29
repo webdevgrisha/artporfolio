@@ -4,13 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError } from "@/shared/api/httpError";
 import { getUploadErrorMessage, UploadError, uploadImage } from "@/shared/api/upload";
 
-import { csrfHandler, problem } from "../../support/handlers";
+import { problem } from "../../support/handlers";
 import { imageFile } from "../../support/images";
 import { server } from "../../support/server";
 
-beforeEach(() => {
-  server.use(csrfHandler);
-});
+beforeEach(() => {});
 
 afterEach(() => {
   vi.useRealTimers();

@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 /** The `galleryWorks` collection: documents by id. Transactions write to it at once. */
 const works = vi.hoisted(() => new Map<string, Record<string, unknown>>());
 
+/** The `galleryPrints` collection: the print of a work by the id of the work. */
+const prints = vi.hoisted(() => new Map<string, Record<string, unknown>>());
+
 /** The `gallerySections` collection, which the works refer to. */
 const sections = vi.hoisted(() => new Map<string, Record<string, unknown>>());
 
@@ -22,6 +25,15 @@ const uploads = vi.hoisted(() => ({
   publishUpload: vi.fn(),
 }));
 
+/** The translations of each work by its resource; none by default. */
+const translations = vi.hoisted(() => new Map<string, Record<string, unknown>>());
+
+vi.mock("#shared/i18n/translated-text", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  readEachTranslations: async (resources: string[]) =>
+    resources.map((resource) => translations.get(resource) ?? {}),
+  readTranslations: async (resource: string) => translations.get(resource) ?? {},
+}));
 vi.mock("#shared/i18n/translation-requests", () => ({
   deleteTranslations: vi.fn(),
   requestTranslations: vi.fn(),
@@ -36,12 +48,41 @@ vi.mock("#shared/firebase/firestore", () => {
 
   function collectionNamed(name: string) {
     const collection =
-      name === "gallerySections" ? sections : name === "galleryCollections" ? collections : works;
+      name === "gallerySections"
+        ? sections
+        : name === "galleryCollections"
+          ? collections
+          : name === "galleryPrints"
+            ? prints
+            : works;
+
+    function allDocs() {
+      return { docs: [...collection.keys()].map((id) => snapshot(collection, id)) };
+    }
+
+    function matching(field: string, value: unknown) {
+      return {
+        docs: [...collection.entries()]
+          .filter(([, data]) => data[field] === value)
+          .map(([id]) => ({
+            ...snapshot(collection, id),
+            get: (key: string) => collection.get(id)?.[key],
+          })),
+      };
+    }
 
     return {
-      doc: (id: string) => ({ get: async () => snapshot(collection, id), id }),
-      get: async () => ({ docs: [...collection.keys()].map((id) => snapshot(collection, id)) }),
+      doc: (id: string) => ({ get: async () => snapshot(collection, id), id, store: collection }),
+      get: async () => allDocs(),
+      select: () => ({
+        get: async () => ({
+          docs: allDocs().docs.map((doc) => ({ ...doc, get: (key: string) => doc.data()?.[key] })),
+        }),
+      }),
       where: (field: string, _operator: "==", value: unknown) => ({
+        limit: (count: number) => ({
+          get: async () => ({ docs: matching(field, value).docs.slice(0, count) }),
+        }),
         count: () => ({
           get: async () => ({
             data: () => ({
@@ -53,11 +94,14 @@ vi.mock("#shared/firebase/firestore", () => {
     };
   }
 
+  /** A document of a collection, which a transaction writes to. */
+  type Ref = { id: string; store: Map<string, Record<string, unknown>> };
+
   const transaction = {
-    create: (ref: { id: string }, data: Record<string, unknown>) => works.set(ref.id, data),
-    delete: (ref: { id: string }) => works.delete(ref.id),
+    create: (ref: Ref, data: Record<string, unknown>) => ref.store.set(ref.id, data),
+    delete: (ref: Ref) => ref.store.delete(ref.id),
     get: (target: { get: () => unknown }) => target.get(),
-    set: (ref: { id: string }, data: Record<string, unknown>) => works.set(ref.id, data),
+    set: (ref: Ref, data: Record<string, unknown>) => ref.store.set(ref.id, data),
   };
 
   function siteDocument(path: string) {
@@ -89,6 +133,7 @@ import {
   createWork,
   deleteWork,
   getWork,
+  getWorkBySlug,
   getWorkUsage,
   listWorks,
   replaceWork,
@@ -100,6 +145,19 @@ import {
   UnprocessableContentError,
 } from "#shared/http/errors";
 import { entityTag } from "#shared/http/etag";
+
+const noFilters = {
+  color: [],
+  format: [],
+  material: [],
+  orientation: [],
+  palette: [],
+  saleStatus: [],
+  section: [],
+  size: [],
+};
+/** One page that holds every work of a test, in their own order. */
+const everyWork = { filters: noFilters, page: 1, perPage: 100, sort: undefined };
 
 const elephantId = "11111111-1111-4111-8111-111111111111";
 const tigerId = "22222222-2222-4222-8222-222222222222";
@@ -113,6 +171,9 @@ const deletedSectionId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const oilId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const canvasId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const deletedMaterialId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+const cottonId = "c0770000-0000-4000-8000-000000000001";
+const riceId = "c0770000-0000-4000-8000-000000000002";
+const deletedPaperId = "c0770000-0000-4000-8000-000000000003";
 const blackId = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
 const whiteId = "ffffffff-ffff-4fff-8fff-ffffffffffff";
 const deletedColorId = "12121212-1212-4212-8212-121212121212";
@@ -161,6 +222,25 @@ function storedProcessPhoto(workId: string) {
   };
 }
 
+const smallId = "51515151-5151-4515-8515-515151515151";
+const largeId = "52525252-5252-4525-8525-525252525252";
+
+/** The size of a print in centimetres. */
+const printSize = { width: 30, height: 40 };
+
+/** A print on each of `paperIds` in one size, of which some are left. */
+function storedPrint(...paperIds: string[]) {
+  const price = { amount: 40, currency: "USD", discountPercent: null };
+
+  return {
+    published: true,
+    papers: paperIds.map((paperId) => ({
+      paperId,
+      sizes: [{ id: smallId, size: printSize, quantity: 1, price }],
+    })),
+  };
+}
+
 /** When the seeded works were made and last saved. */
 const seededAt = Timestamp.fromDate(new Date("2026-01-15T10:00:00.000Z"));
 
@@ -170,6 +250,7 @@ function storedWork(id: string, title: string, year: number, month: number, crea
     description: "",
     month,
     photo: storedPhoto(id),
+    processDescription: "",
     processPhotos: [storedProcessPhoto(id)],
     sectionIds: [animalsId, deletedSectionId],
     materialIds: [oilId, deletedMaterialId],
@@ -179,11 +260,11 @@ function storedWork(id: string, title: string, year: number, month: number, crea
     country: null,
     city: "",
     format: "single",
-    partCount: null,
-    saleStatus: "available",
-    price: null,
+    edition: null,
+    original: { status: "available", price: null },
     collectionId: null,
     size: { width: 50, height: 70 },
+    slug: id === elephantId ? "slon" : `work-${id}`,
     title,
     updatedAt: createdAt,
     year,
@@ -210,6 +291,7 @@ function publishedImage(folder: string) {
 const body: WorkBody = {
   description: "Масло, холст.",
   photo: { alt: "Новое фото", uploadId },
+  processDescription: "Сначала набросок.",
   processPhotos: [],
   sectionIds: [birdsId],
   materialIds: [canvasId],
@@ -217,9 +299,8 @@ const body: WorkBody = {
   paletteIds: [brightId],
   collectionId: null,
   format: "single",
-  partCount: null,
-  saleStatus: "available",
-  price: null,
+  edition: null,
+  original: { status: "available", price: null },
   size: { width: 21.6, height: 27.9 },
   published: true,
   title: "Жираф",
@@ -236,7 +317,9 @@ async function readTag(id: string): Promise<string> {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  translations.clear();
   works.clear();
+  prints.clear();
   sections.clear();
   sections.set(animalsId, { subsections: [{ id: birdsId, title: "Птицы" }], title: "Животные" });
   collections.clear();
@@ -246,6 +329,12 @@ beforeEach(() => {
     materials: [
       { id: canvasId, title: "Холст" },
       { id: oilId, title: "Масло" },
+    ],
+  });
+  lists.set("site/galleryPapers", {
+    papers: [
+      { id: cottonId, title: "Хлопковая бумага" },
+      { id: riceId, title: "Рисовая бумага" },
     ],
   });
   lists.set("site/galleryPalettes", {
@@ -269,8 +358,16 @@ beforeEach(() => {
 });
 
 describe("listWorks", () => {
+  it("gives one page of the works that pass the filters, with how many there are", async () => {
+    const { data } = await listWorks("admin", { ...everyWork, page: 2, perPage: 1 });
+
+    expect(data.works.map((work) => work.title)).toEqual(["Слон"]);
+    expect(data.total).toBe(2);
+    expect(data.facets.format).toEqual([{ count: 2, value: "single" }]);
+  });
+
   it("lists the latest year first, with download URLs", async () => {
-    const { data } = await listWorks("admin");
+    const { works: data } = (await listWorks("admin", everyWork)).data;
 
     expect(data.map((work) => work.title)).toEqual(["Тигр", "Слон"]);
     expect(data[0]?.photo.sources.avif[0]?.url).toBe(
@@ -279,17 +376,18 @@ describe("listWorks", () => {
   });
 
   it("lists each work without its description and process photos, which only a work alone has", async () => {
-    const { data } = await listWorks("admin");
+    const { works: data } = (await listWorks("admin", everyWork)).data;
 
     expect(data[0]).not.toHaveProperty("description");
     expect(data[0]).not.toHaveProperty("processPhotos");
+    expect(data[0]).not.toHaveProperty("processDescription");
     expect((await getWork(tigerId, "admin")).data.processPhotos).toHaveLength(1);
   });
 
   it("lists the works of one year by month, the latest first", async () => {
     works.set(newId, storedWork(newId, "Жираф", 2024, 7));
 
-    const { data } = await listWorks("admin");
+    const { works: data } = (await listWorks("admin", everyWork)).data;
 
     expect(data.map((work) => work.title)).toEqual(["Жираф", "Тигр", "Слон"]);
   });
@@ -300,7 +398,7 @@ describe("listWorks", () => {
       storedWork(newId, "Жираф", 2024, 2, Timestamp.fromMillis(seededAt.toMillis() + 1)),
     );
 
-    const { data } = await listWorks("admin");
+    const { works: data } = (await listWorks("admin", everyWork)).data;
 
     expect(data.map((work) => work.title)).toEqual(["Жираф", "Тигр", "Слон"]);
   });
@@ -317,6 +415,7 @@ describe("getWorkUsage", () => {
       materials: { [canvasId]: unused, [oilId]: both },
       colors: { [whiteId]: unused, [blackId]: both },
       palettes: { [pastelId]: both, [brightId]: unused },
+      papers: { [cottonId]: unused, [riceId]: unused },
     });
   });
 
@@ -327,6 +426,19 @@ describe("getWorkUsage", () => {
 
     expect(usage[animalsId]).toEqual({ count: 3, onlyCount: 3 });
     expect(usage[birdsId]).toEqual({ count: 1, onlyCount: 1 });
+  });
+
+  it("counts the papers of the prints, not as materials", async () => {
+    works.set(newId, storedWork(newId, "Сова", 2024, 1));
+    prints.set(newId, storedPrint(cottonId, riceId));
+    prints.set(tigerId, storedPrint(cottonId));
+
+    const { materials, papers } = (await getWorkUsage()).data;
+
+    // Without the cotton the print of «Тигр» would be on no paper.
+    expect(papers[cottonId]).toEqual({ count: 2, onlyCount: 1 });
+    expect(papers[riceId]).toEqual({ count: 1, onlyCount: 0 });
+    expect(materials).not.toHaveProperty(cottonId);
   });
 
   it("counts the hidden works too", async () => {
@@ -342,8 +454,13 @@ describe("a hidden work", () => {
   });
 
   it("is listed to the admin and not to a visitor", async () => {
-    expect((await listWorks("admin")).data.map((work) => work.title)).toEqual(["Тигр", "Слон"]);
-    expect((await listWorks("visitor")).data.map((work) => work.title)).toEqual(["Тигр"]);
+    expect((await listWorks("admin", everyWork)).data.works.map((work) => work.title)).toEqual([
+      "Тигр",
+      "Слон",
+    ]);
+    expect((await listWorks("visitor", everyWork)).data.works.map((work) => work.title)).toEqual([
+      "Тигр",
+    ]);
   });
 
   it("is returned to the admin and not found for a visitor", async () => {
@@ -352,11 +469,129 @@ describe("a hidden work", () => {
   });
 
   it("does not change the tag of the list a visitor reads", async () => {
-    const before = (await listWorks("visitor")).etag;
+    const before = (await listWorks("visitor", everyWork)).etag;
 
     works.set(elephantId, { ...storedWork(elephantId, "Слоник", 2023, 5), published: false });
 
-    expect((await listWorks("visitor")).etag).toBe(before);
+    expect((await listWorks("visitor", everyWork)).etag).toBe(before);
+  });
+});
+
+describe("the price of what a visitor cannot buy", () => {
+  const price = { amount: 500, currency: "USD", discountPercent: null } as const;
+
+  function withStatus(status: "available" | "reserved" | "sold") {
+    works.set(elephantId, {
+      ...storedWork(elephantId, "Слон", 2023, 5),
+      original: { status, price },
+    });
+  }
+
+  it.each(["reserved", "sold"] as const)(
+    "is kept from a visitor for a %s original, in the list, by id and by slug",
+    async (status) => {
+      withStatus(status);
+      const listed = (await listWorks("visitor", everyWork)).data.works.find(
+        ({ id }) => id === elephantId,
+      );
+
+      expect(listed?.original?.price).toBeNull();
+      expect((await getWork(elephantId, "visitor")).data.original?.price).toBeNull();
+      expect((await getWorkBySlug("slon", "visitor", "de")).data.original?.price).toBeNull();
+    },
+  );
+
+  it("is kept from a visitor for an edition sold out, and shown while copies are left", async () => {
+    const work = storedWork(elephantId, "Слон", 2023, 5);
+    const edition = { copies: 30, quantity: 0, price };
+
+    works.set(elephantId, { ...work, original: null, edition });
+    expect((await getWork(elephantId, "visitor")).data.edition).toEqual({
+      copies: 30,
+      quantity: 0,
+      price: null,
+    });
+
+    works.set(elephantId, { ...work, original: null, edition: { ...edition, quantity: 3 } });
+    expect((await getWork(elephantId, "visitor")).data.edition?.price).toMatchObject({
+      amount: 500,
+    });
+  });
+
+  it("is kept from a visitor for a size of the print sold out, and shown while some are left", async () => {
+    works.set(elephantId, { ...storedWork(elephantId, "Слон", 2023, 5), original: null });
+    prints.set(elephantId, {
+      published: true,
+      papers: [
+        {
+          paperId: cottonId,
+          sizes: [
+            { id: smallId, size: printSize, quantity: 0, price },
+            { id: largeId, size: printSize, quantity: 2, price },
+          ],
+        },
+      ],
+    });
+
+    const sizes = (await getWork(elephantId, "visitor")).data.print?.papers[0]?.sizes;
+
+    expect(sizes?.map(({ price: shown }) => shown?.amount ?? null)).toEqual([null, 500]);
+  });
+
+  it("keeps a hidden print from a visitor, and sells nothing of it, while the admin sees it", async () => {
+    works.set(elephantId, { ...storedWork(elephantId, "Слон", 2023, 5), original: null });
+    prints.set(elephantId, {
+      published: false,
+      papers: [
+        { paperId: cottonId, sizes: [{ id: smallId, size: printSize, quantity: 2, price }] },
+      ],
+    });
+
+    const shown = (await getWork(elephantId, "visitor")).data;
+    const admin = (await getWork(elephantId, "admin")).data;
+
+    expect(shown).toMatchObject({ print: null, saleStatus: "notForSale" });
+    expect(admin).toMatchObject({ print: { published: false }, saleStatus: "notForSale" });
+  });
+
+  it("does not show through the place a visitor's list sorted by price gives the work", async () => {
+    withStatus("sold");
+    works.set(tigerId, {
+      ...storedWork(tigerId, "Тигр", 2024, 2),
+      original: {
+        status: "available",
+        price: { amount: 900, currency: "USD", discountPercent: null },
+      },
+    });
+    const byPrice = { ...everyWork, sort: "-price" as const };
+
+    // Sorted by its hidden 500 the elephant would come after the tiger either way; as a work
+    // without a price it comes last in both directions.
+    for (const sort of ["price", "-price"] as const) {
+      const { works: listed } = (await listWorks("visitor", { ...byPrice, sort })).data;
+
+      expect(listed.map(({ id }) => id)).toEqual([tigerId, elephantId]);
+    }
+  });
+
+  it("is shown to the admin whatever the status", async () => {
+    withStatus("sold");
+    const listed = (await listWorks("admin", everyWork)).data.works.find(
+      ({ id }) => id === elephantId,
+    );
+
+    expect(listed?.original?.price).toMatchObject({ amount: 500 });
+    expect((await getWork(elephantId, "admin")).data.original?.price).toMatchObject({
+      amount: 500,
+    });
+  });
+
+  it("is shown to a visitor for a work on sale", async () => {
+    withStatus("available");
+
+    expect((await getWork(elephantId, "visitor")).data.original?.price).toMatchObject({
+      amount: 500,
+    });
   });
 });
 
@@ -365,7 +600,7 @@ describe("the sections of a work", () => {
     const { data } = await getWork(elephantId, "admin");
 
     expect(data.sectionIds).toEqual([animalsId]);
-    expect((await listWorks("admin")).data[0]?.sectionIds).toEqual([animalsId]);
+    expect((await listWorks("admin", everyWork)).data.works[0]?.sectionIds).toEqual([animalsId]);
   });
 
   it("saves the sections and subsections named by id", async () => {
@@ -404,7 +639,7 @@ describe("the materials of a work", () => {
     const { data } = await getWork(elephantId, "admin");
 
     expect(data.materialIds).toEqual([oilId]);
-    expect((await listWorks("admin")).data[0]?.materialIds).toEqual([oilId]);
+    expect((await listWorks("admin", everyWork)).data.works[0]?.materialIds).toEqual([oilId]);
   });
 
   it("saves the materials named by id", async () => {
@@ -450,7 +685,7 @@ describe("the colors of a work", () => {
     const { data } = await getWork(elephantId, "admin");
 
     expect(data.colorIds).toEqual([blackId]);
-    expect((await listWorks("admin")).data[0]?.colorIds).toEqual([blackId]);
+    expect((await listWorks("admin", everyWork)).data.works[0]?.colorIds).toEqual([blackId]);
   });
 
   it("saves the colors named by id", async () => {
@@ -485,7 +720,7 @@ describe("the palettes of a work", () => {
     const { data } = await getWork(elephantId, "admin");
 
     expect(data.paletteIds).toEqual([pastelId]);
-    expect((await listWorks("admin")).data[0]?.paletteIds).toEqual([pastelId]);
+    expect((await listWorks("admin", everyWork)).data.works[0]?.paletteIds).toEqual([pastelId]);
   });
 
   it("saves the palettes named by id", async () => {
@@ -607,12 +842,25 @@ describe("the collection of a work", () => {
   });
 });
 
-describe("the format of a work", () => {
-  it("saves a set with its count of works", async () => {
-    const { data } = await createWork(newId, { ...body, format: "set", partCount: 12 });
+describe("the edition of a work", () => {
+  it("saves the copies printed and those left, and the work is on sale while some are", async () => {
+    const price = { amount: 120, currency: "USD", discountPercent: null } as const;
+    const edition = { copies: 30, quantity: 12, price };
+    const { data } = await createWork(newId, { ...body, original: null, edition });
 
-    expect(data).toMatchObject({ format: "set", partCount: 12 });
-    expect(works.get(newId)).toMatchObject({ format: "set", partCount: 12 });
+    expect(data).toMatchObject({
+      edition: { copies: 30, quantity: 12, price: { amount: 120, finalAmount: 120 } },
+      saleStatus: "available",
+    });
+    expect(works.get(newId)).toMatchObject({ edition });
+  });
+
+  it("is sold once no copy is left", async () => {
+    const price = { amount: 120, currency: "USD", discountPercent: null } as const;
+    const edition = { copies: 30, quantity: 0, price };
+    const { data } = await createWork(newId, { ...body, original: null, edition });
+
+    expect(data.saleStatus).toBe("sold");
   });
 });
 
@@ -631,44 +879,91 @@ describe("whether the site shows a work", () => {
 
     expect(data.published).toBe(false);
     expect(works.get(newId)?.published).toBe(false);
-    expect((await listWorks("admin")).data.map((work) => work.id)).toContain(newId);
+    expect((await listWorks("admin", everyWork)).data.works.map((work) => work.id)).toContain(
+      newId,
+    );
   });
 });
 
-describe("the sale status of a work", () => {
-  it("saves the sale status", async () => {
-    const { data } = await createWork(newId, { ...body, saleStatus: "sold" });
+describe("the sale of a work", () => {
+  const price = { amount: 500, currency: "USD", discountPercent: null } as const;
 
-    expect(data.saleStatus).toBe("sold");
-    expect(works.get(newId)?.saleStatus).toBe("sold");
+  it("shows the print of the work, with the sizes in inches too", async () => {
+    prints.set(elephantId, storedPrint(cottonId));
+
+    const { data } = await getWork(elephantId, "admin");
+
+    expect(data.print?.papers[0]?.sizes[0]).toMatchObject({
+      id: smallId,
+      size: printSize,
+      sizeInches: { width: 11.81, height: 15.75 },
+    });
+    expect((await listWorks("admin", everyWork)).data.works.map(({ print }) => print)).toEqual([
+      null,
+      data.print,
+    ]);
+  });
+
+  it("computes the sale status from the original, the edition and the print, without storing it", async () => {
+    works.set(elephantId, {
+      ...storedWork(elephantId, "Слон", 2023, 5),
+      original: { status: "sold", price },
+    });
+    prints.set(elephantId, storedPrint(cottonId));
+
+    expect((await getWork(elephantId, "admin")).data.saleStatus).toBe("available");
+    expect(works.get(elephantId)).not.toHaveProperty("saleStatus");
+  });
+
+  it("shows no print on papers all deleted since, which then sells nothing", async () => {
+    works.set(elephantId, { ...storedWork(elephantId, "Слон", 2023, 5), original: null });
+    prints.set(elephantId, storedPrint(deletedPaperId));
+
+    const { data } = await getWork(elephantId, "admin");
+
+    expect(data.print).toBeNull();
+    expect(data.saleStatus).toBe("notForSale");
+  });
+
+  it("changes the tag of the work when its print changes, so a change made before is refused", async () => {
+    const etag = await readTag(elephantId);
+
+    prints.set(elephantId, storedPrint(cottonId));
+
+    await expect(replaceWork(elephantId, body, etag)).rejects.toBeInstanceOf(
+      PreconditionFailedError,
+    );
   });
 });
 
 describe("the price of a work", () => {
   it("saves the price without the amount after the discount, which it computes", async () => {
     const price = { amount: 500, currency: "USD", discountPercent: 10 } as const;
-    const { data } = await createWork(newId, { ...body, price });
+    const { data } = await createWork(newId, { ...body, original: { status: "available", price } });
 
-    expect(data.price).toEqual({ ...price, finalAmount: 450, prices: {} });
-    expect(works.get(newId)?.price).toEqual(price);
+    expect(data.original?.price).toEqual({ ...price, finalAmount: 450, prices: {} });
+    expect(works.get(newId)?.original).toEqual({ status: "available", price });
   });
 
   it("returns the price in the other currencies, computed and not stored", async () => {
     lists.set("site/currencies", { rates: { EUR: 0.8899, PLN: 3.9097 } });
     const price = { amount: 1500, currency: "USD", discountPercent: 20 } as const;
-    const { data } = await createWork(newId, { ...body, price });
+    const { data } = await createWork(newId, { ...body, original: { status: "available", price } });
 
-    expect(data.price?.prices).toEqual({
+    expect(data.original?.price?.prices).toEqual({
       EUR: { amount: 1400, finalAmount: 1120 },
       PLN: { amount: 6000, finalAmount: 4800 },
     });
-    expect(works.get(newId)?.price).toEqual(price);
+    expect(works.get(newId)?.original).toEqual({ status: "available", price });
   });
 
   it("changes the tag of a work when a rate changes, so a change made before is refused", async () => {
     works.set(elephantId, {
       ...storedWork(elephantId, "Слон", 2024, 3),
-      price: { amount: 500, currency: "USD", discountPercent: null },
+      original: {
+        status: "available",
+        price: { amount: 500, currency: "USD", discountPercent: null },
+      },
     });
     lists.set("site/currencies", { rates: { EUR: 0.9 } });
     const { etag } = await getWork(elephantId, "admin");
@@ -683,19 +978,22 @@ describe("the price of a work", () => {
 
   it("gives the full amount as the final one when there is no discount", async () => {
     const price = { amount: 500, currency: "USD", discountPercent: null } as const;
-    const { data } = await createWork(newId, { ...body, price });
+    const { data } = await createWork(newId, { ...body, original: { status: "available", price } });
 
-    expect(data.price?.finalAmount).toBe(500);
+    expect(data.original?.price?.finalAmount).toBe(500);
   });
 
   it("rounds the amount after the discount to a whole dollar", async () => {
     const { data } = await createWork(newId, {
       ...body,
-      price: { amount: 999, currency: "USD", discountPercent: 15 },
+      original: {
+        status: "available",
+        price: { amount: 999, currency: "USD", discountPercent: 15 },
+      },
     });
 
     // 999 × 0.85 = 849.15
-    expect(data.price?.finalAmount).toBe(849);
+    expect(data.original?.price?.finalAmount).toBe(849);
   });
 
   it("changes the entity tag when only the price changes", async () => {
@@ -705,7 +1003,10 @@ describe("the price of a work", () => {
       elephantId,
       {
         ...withoutPrice,
-        price: { amount: 500, currency: "USD", discountPercent: null },
+        original: {
+          status: "available",
+          price: { amount: 500, currency: "USD", discountPercent: null },
+        },
       },
       etag,
     );
@@ -778,6 +1079,73 @@ describe("getWork", () => {
   });
 });
 
+describe("the texts of a work in the language of the page", () => {
+  const translation = (text: string) => ({ edited: false, source: "", text });
+
+  beforeEach(() => {
+    translations.set(`gallery-work-${elephantId}`, {
+      de: {
+        alt: translation("Altes Foto"),
+        description: translation("Öl."),
+        processDescription: translation("Erst eine Skizze."),
+        [processPhotoId]: translation("Skizze"),
+        title: translation("Elefant"),
+      },
+      en: { title: translation("Elephant") },
+    });
+  });
+
+  it("lists the titles and alt texts in the language asked, else in English, else as saved", async () => {
+    const german = (await listWorks("visitor", everyWork, "de")).data.works.find(
+      ({ id }) => id === elephantId,
+    );
+    const polish = (await listWorks("visitor", everyWork, "pl")).data.works.find(
+      ({ id }) => id === elephantId,
+    );
+
+    expect(german).toMatchObject({ photo: { alt: "Altes Foto" }, title: "Elefant" });
+    expect(polish).toMatchObject({ photo: { alt: "Старое фото" }, title: "Elephant" });
+  });
+
+  it("gives one work with its description and process in the language asked", async () => {
+    const { data } = await getWorkBySlug("slon", "visitor", "de");
+
+    expect(data).toMatchObject({
+      description: "Öl.",
+      processDescription: "Erst eine Skizze.",
+      title: "Elefant",
+    });
+    expect(data.processPhotos[0]?.alt).toBe("Skizze");
+  });
+
+  it("gives the admin the saved texts with the tag a change sends in If-Match", async () => {
+    const { data, etag } = await getWork(elephantId, "admin");
+
+    expect(data.title).toBe("Слон");
+    expect(etag).toBe(entityTag(data));
+  });
+});
+
+describe("getWorkBySlug", () => {
+  it("returns the work the slug names", async () => {
+    const { data } = await getWorkBySlug("slon", "visitor");
+
+    expect(data.id).toBe(elephantId);
+    expect(data.slug).toBe("slon");
+  });
+
+  it("returns 404 for a slug no work has", async () => {
+    await expect(getWorkBySlug("none", "visitor")).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("returns 404 to a visitor for a hidden work, and the work to the admin", async () => {
+    works.set(elephantId, { ...works.get(elephantId), published: false });
+
+    await expect(getWorkBySlug("slon", "visitor")).rejects.toBeInstanceOf(NotFoundError);
+    expect((await getWorkBySlug("slon", "admin")).data.id).toBe(elephantId);
+  });
+});
+
 describe("createWork", () => {
   it("creates the work with its photo copied into its own folder", async () => {
     const { data, etag } = await createWork(newId, body);
@@ -785,6 +1153,7 @@ describe("createWork", () => {
     expect(uploads.publishUpload).toHaveBeenCalledWith(uploadId, `galleryWorks/${newId}/photo`);
     expect(data).toMatchObject({
       description: body.description,
+      processDescription: body.processDescription,
       photo: { alt: "Новое фото", version: "new-version" },
       size: body.size,
       title: "Жираф",
@@ -794,6 +1163,11 @@ describe("createWork", () => {
     expect(etag).toBe(await readTag(newId));
     // The upload stays for a save repeated after a lost response.
     expect(storage.deleteFolder).not.toHaveBeenCalled();
+  });
+
+  it("names the work in links by its title in Latin letters, numbered when another has it", async () => {
+    expect((await createWork(newId, body)).data.slug).toBe("zhiraf");
+    expect((await createWork(processPhotoId, { ...body, title: "Слон" })).data.slug).toBe("slon-2");
   });
 
   it("dates the new work by the server clock", async () => {
@@ -931,6 +1305,15 @@ describe("deleteWork", () => {
 
     expect(works.has(elephantId)).toBe(false);
     expect(storage.deleteFolder).toHaveBeenCalledWith(`galleryWorks/${elephantId}`);
+  });
+
+  it("deletes the print of the work with it", async () => {
+    prints.set(elephantId, storedPrint(cottonId));
+    prints.set(tigerId, storedPrint(cottonId));
+
+    await deleteWork(elephantId, await readTag(elephantId));
+
+    expect([...prints.keys()]).toEqual([tigerId]);
   });
 
   it("returns 412 for a work changed since it was read", async () => {

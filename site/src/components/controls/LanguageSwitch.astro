@@ -59,21 +59,26 @@ const ordered = languagesByName();
 
 <script>
   /**
-   * The anchor of the address, set as the visitor follows a link to another language: the page
-   * changes its anchor as they open and shut its parts, without telling the links.
+   * The query and the anchor of the address, set as the visitor follows a link to another
+   * language: the gallery changes its query as they filter it, and a page its anchor as they open
+   * and shut its parts, without telling the links. The values of the filters are the same in every
+   * language, so the gallery opens as it was.
    */
-  function takeAnchor(event: MouseEvent): void {
+  function takeAddress(event: MouseEvent): void {
     const link =
       event.target instanceof Element
         ? event.target.closest<HTMLAnchorElement>("[data-languages] a[href]")
         : null;
 
-    if (link) link.hash = window.location.hash;
+    if (link === null) return;
+
+    link.search = window.location.search;
+    link.hash = window.location.hash;
   }
 
   // A click opens a link, a click of the middle button opens it in a new tab.
-  document.addEventListener("click", takeAnchor);
-  document.addEventListener("auxclick", takeAnchor);
+  document.addEventListener("click", takeAddress);
+  document.addEventListener("auxclick", takeAddress);
 </script>
 
 <style>

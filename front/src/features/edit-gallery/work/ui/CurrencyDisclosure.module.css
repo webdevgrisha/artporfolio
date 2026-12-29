@@ -1,0 +1,72 @@
+/* In a frame as the fields of the admin. */
+.root {
+  border: 1px solid var(--color-border);
+}
+
+/* As tall as a text field: its name, what the prices are, and a chevron at its end. */
+.summary {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  min-block-size: var(--control-size);
+  padding-inline: var(--space-6);
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -4px;
+}
+
+@media (hover: hover) {
+  .summary:hover {
+    background: var(--color-surface-disabled);
+  }
+}
+
+/* The name and what the prices are on one line; on a phone, one under the other. */
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  align-items: baseline;
+}
+
+@media (width < 40rem) {
+  .summary {
+    padding-block: var(--space-3);
+  }
+
+  .label {
+    flex-direction: column;
+  }
+}
+
+.hint {
+  color: var(--color-text-muted);
+}
+
+/* Down while folded, up while open, as the chevron of a select. */
+.chevron {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: auto;
+  margin-inline-start: auto;
+  transform: rotate(90deg);
+  transition: transform var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.root[open] .chevron {
+  transform: rotate(-90deg);
+}
+
+/* Under a line, inside the frame. */
+.body {
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  border-block-start: 1px solid var(--color-divider);
+}

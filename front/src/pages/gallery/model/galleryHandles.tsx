@@ -39,6 +39,24 @@ export const editCollectionHandle: AdminPageHandle = {
   ],
 };
 
+/** The pages above a print: the list it is opened from. */
+const printsCrumbs: BreadcrumbItem[] = [
+  { label: "Галерея", to: routes.gallery },
+  { label: "Принты", to: routes.galleryPrints },
+];
+
+export const newPrintHandle: AdminPageHandle = {
+  breadcrumbs: () => [...printsCrumbs, { label: "Новый принт" }],
+};
+
+// A print is named by its work.
+export const editPrintHandle: AdminPageHandle = {
+  breadcrumbs: ({ params }: UIMatch) => [
+    ...printsCrumbs,
+    { label: <QueryTitle query={galleryWorkQuery(params.workId ?? "")} /> },
+  ],
+};
+
 /** The pages above a work: the list it is opened from. */
 const worksCrumbs: BreadcrumbItem[] = [
   { label: "Галерея", to: routes.gallery },

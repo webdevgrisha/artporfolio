@@ -1,0 +1,22 @@
+/* After the form, apart from it by a line and the room between the groups of a form. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: flex-start;
+  padding-block-start: var(--layout-space-8);
+  margin-block-start: var(--layout-space-8);
+  border-block-start: 1px solid var(--color-divider);
+}
+
+/* As the heading of a group of a form. */
+.heading {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: normal;
+}
+
+.description {
+  margin: 0;
+  color: var(--color-text-muted);
+}

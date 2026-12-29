@@ -13,6 +13,7 @@ import {
 } from "../model/collectionFormSchema";
 import { saveCollectionToastId, useSaveCollection } from "../model/useSaveCollection";
 import { CollectionFields } from "./CollectionFields";
+import { DeleteCollectionPanel } from "./DeleteCollectionPanel";
 
 /** The texts of a collection a person can edit in every language. */
 const languageFields = [
@@ -68,6 +69,7 @@ export function EditCollectionForm({
           />
         </EditForm>
       </FormProvider>
+      <DeleteCollectionPanel collection={saved.data} />
     </LanguageForm>
   );
 }

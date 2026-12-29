@@ -6,6 +6,7 @@ import helmet from "helmet";
 import { aboutRouter } from "#modules/about/routes";
 import { protectChanges } from "#modules/auth/middleware";
 import { authRouter } from "#modules/auth/routes";
+import { cartRouter } from "#modules/cart/routes";
 import { contactsRouter } from "#modules/contacts/routes";
 import { currenciesRouter } from "#modules/currencies/routes";
 import { galleryRouter } from "#modules/gallery/routes";
@@ -31,6 +32,7 @@ server.use(parseJsonBody);
 server.use("/api/health", healthRouter);
 server.use("/api/auth", authRouter);
 server.use("/api/newsletter", newsletterRouter);
+server.use("/api/cart", cartRouter);
 
 server.use(protectChanges);
 

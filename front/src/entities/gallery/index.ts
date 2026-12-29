@@ -13,6 +13,15 @@ export { galleryMaterialsQuery } from "./api/materials/galleryMaterialsQuery";
 export { replaceGalleryMaterials } from "./api/materials/replaceGalleryMaterials";
 export { galleryPalettesQuery } from "./api/palettes/galleryPalettesQuery";
 export { replaceGalleryPalettes } from "./api/palettes/replaceGalleryPalettes";
+export { galleryPapersQuery } from "./api/papers/galleryPapersQuery";
+export { replaceGalleryPapers } from "./api/papers/replaceGalleryPapers";
+export { createGalleryPrint } from "./api/print/createGalleryPrint";
+export { deleteGalleryPrint } from "./api/print/deleteGalleryPrint";
+export type { GalleryPrintBody } from "./api/print/galleryPrintBody";
+export { galleryPrintQuery } from "./api/print/galleryPrintQuery";
+export { galleryPrintsQuery } from "./api/print/galleryPrintsQuery";
+export { galleryPrintsQueryKey } from "./api/print/galleryPrintsQueryKey";
+export { replaceGalleryPrint } from "./api/print/replaceGalleryPrint";
 export { createGallerySection } from "./api/section/createGallerySection";
 export { deleteGallerySection } from "./api/section/deleteGallerySection";
 export type { GallerySectionBody } from "./api/section/gallerySectionBody";
@@ -44,6 +53,13 @@ export {
   type GalleryPalettes,
   maxPalettes,
 } from "./model/galleryPalettes";
+export { type GalleryPaper, type GalleryPapers, maxPapers } from "./model/galleryPapers";
+export {
+  type GalleryPrint,
+  maxPrintPapers,
+  maxPrintQuantity,
+  maxPrintSizes,
+} from "./model/galleryPrint";
 export {
   type GallerySection,
   maxSubsections,
@@ -52,6 +68,7 @@ export {
 export {
   type GalleryWork,
   type GalleryWorkSummary,
+  maxEditionCopies,
   maxWorkCityLength,
   maxWorkColors,
   maxWorkDiscount,
@@ -60,14 +77,20 @@ export {
   maxWorkPrice,
   maxWorkProcessPhotos,
   maxWorkSections,
-  maxWorkSetSize,
   maxWorkSide,
+  minEditionCopies,
   minWorkDiscount,
-  minWorkSetSize,
   minWorkYear,
+  type OriginalStatus,
+  originalStatuses,
+  type PrintPaper,
+  type PrintSize,
   type WorkCurrency,
+  type WorkEdition,
   type WorkFormat,
+  type WorkOriginal,
   type WorkPrice,
+  type WorkPrint,
   type WorkSaleStatus,
   type WorkSize,
   workFormats,

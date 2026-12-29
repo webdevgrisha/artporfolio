@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { saveSlideshow } from "@/features/edit-contact-slideshow/model/saveSlideshow";
 import { toPhotoListRow } from "@/shared/lib/photoListForm";
 
-import { csrfHandler } from "../../../support/handlers";
 import { apiListPhoto, imageFile } from "../../../support/images";
 import { recordRequests, server } from "../../../support/server";
 
@@ -13,7 +12,6 @@ const a = apiListPhoto("a");
 
 beforeEach(() => {
   server.use(
-    csrfHandler,
     mswHttp.post("/api/uploads", () => HttpResponse.json({ id: "upload-1" }, { status: 201 })),
   );
 });
@@ -47,11 +45,7 @@ describe("saveSlideshow", () => {
 
     const { saved, sent } = await save(false);
 
-    expect(requests).toEqual([
-      "GET /api/auth/csrf",
-      "POST /api/uploads",
-      "PUT /api/contacts/slideshow",
-    ]);
+    expect(requests).toEqual(["POST /api/uploads", "PUT /api/contacts/slideshow"]);
     expect(sent).toEqual({
       body: {
         photos: [

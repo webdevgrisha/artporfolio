@@ -24,6 +24,10 @@ export function AdminLayout() {
   const mobileMenu = useMobileMenu();
   const pageTitle = adminNavigation[useActiveAdminPageIndex()]?.title ?? "";
   const { breadcrumbs } = useAdminPageHandle();
+  // A page of one thing is headed by its name, and the way to it is the trail above; a page of a
+  // section, with no trail, by the section.
+  const way = breadcrumbs?.slice(0, -1) ?? [];
+  const heading = breadcrumbs?.at(-1)?.label ?? pageTitle;
 
   return (
     <div className={styles.layout}>
@@ -53,8 +57,8 @@ export function AdminLayout() {
           <title>{documentTitle(pageTitle)}</title>
           <TranslationBanner className={styles.banner} />
           <div className={styles.pageHeader}>
-            <h1 className={styles.title}>{pageTitle}</h1>
-            {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
+            {way.length > 0 ? <Breadcrumbs items={way} /> : null}
+            <h1 className={styles.title}>{heading}</h1>
           </div>
           <div className={styles.contentFrame}>
             <UnsavedChangesProvider>

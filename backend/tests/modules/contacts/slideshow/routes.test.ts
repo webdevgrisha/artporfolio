@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { adminHeaders, adminSessionCookie } from "../../../support/adminSession.js";
+import { adminHeaders, crossSiteHeaders } from "../../../support/adminSession.js";
 import { apiImage } from "../../../support/images.js";
 import { routeApp } from "../../../support/routeApp.js";
 import { startTestServer, type TestServer } from "../../../support/testServer.js";
@@ -46,7 +46,7 @@ function send(method: string, headers: Record<string, string> = {}, body?: strin
 }
 
 async function jsonHeaders(): Promise<Record<string, string>> {
-  return { ...(await adminHeaders(server.baseUrl)), "Content-Type": "application/json" };
+  return { ...adminHeaders(), "Content-Type": "application/json" };
 }
 
 beforeAll(async () => {
@@ -154,10 +154,10 @@ describe("replacing the slideshow", () => {
     expect(response.status).toBe(401);
   });
 
-  it("rejects a change without a CSRF token", async () => {
+  it("rejects a change from another site", async () => {
     const response = await send(
       "PUT",
-      { Cookie: adminSessionCookie, "Content-Type": "application/json", "If-Match": etag },
+      { ...crossSiteHeaders(), "Content-Type": "application/json", "If-Match": etag },
       JSON.stringify(body),
     );
 

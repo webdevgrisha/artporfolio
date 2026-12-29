@@ -1,0 +1,332 @@
+---
+/**
+ * TRIAL, not for the site: a walk along a wall. The works hang in one line at their real sizes,
+ * each under a light, the middles on one line; as the page scrolls down, the wall slides by, as the
+ * visitor walks along it. A script moves the wall by the scroll, the same in every browser.
+ */
+import Picture from "@/components/ui/Picture.astro";
+import Price from "@/components/ui/Price.astro";
+import VisuallyHidden from "@/components/ui/VisuallyHidden.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { type WorkSummary, worksSchema } from "@/lib/api/gallery";
+import { getJson } from "@/lib/api/getJson";
+import { isLanguage } from "@/lib/i18n/languages";
+import { languageTag } from "@/lib/i18n/languageTag";
+import { t } from "@/lib/i18n/translate";
+import { withValues } from "@/lib/i18n/withValues";
+import { localizedPath } from "@/lib/site/localizedPath";
+import { formatSize } from "@/lib/text/formatSize";
+
+const { lang } = Astro.params;
+
+if (!isLanguage(lang)) {
+  return Astro.rewrite("/404");
+}
+
+const language = lang;
+const { works } = await getJson("gallery/works", worksSchema, { language });
+const href = (slug: string) => localizedPath(language, `/gallery/${slug}`);
+
+/** The small words of the label: the discount and how many works it is. */
+function notes(work: WorkSummary): { text: string; sale: boolean }[] {
+  const list: { text: string; sale: boolean }[] = [];
+
+  if (work.saleStatus === "available" && work.price?.discountPercent) {
+    list.push({ text: `−${work.price.discountPercent}%`, sale: true });
+  }
+
+  if (work.format === "diptych" || work.format === "triptych") {
+    list.push({ text: t(language, `work.${work.format}`), sale: false });
+  }
+
+  if (work.format === "set") {
+    list.push({
+      text: withValues(t(language, "work.set"), { count: work.partCount ?? 0 }),
+      sale: false,
+    });
+  }
+
+  return list;
+}
+
+/** Whether the work can no longer be bought: sold, or reserved for a buyer. */
+function status(work: WorkSummary): "sold" | "reserved" | null {
+  return work.saleStatus === "sold" || work.saleStatus === "reserved" ? work.saleStatus : null;
+}
+---
+
+<BaseLayout indexed={false} language={language} path="/trial/walk" title="Walk">
+  <section class="hall" data-hall>
+    <div class="room">
+      <ol class="wall" data-wall>
+        <li class="intro">
+          <p class="lead">Прогулка<br />вдоль стены</p>
+          <p class="hint">Листайте вниз →</p>
+        </li>
+        {
+          works.map((work, index) => (
+            <li class="spot" style={`--w: ${work.size.width}; --h: ${work.size.height}`}>
+              <a class="piece" href={href(work.slug)}>
+                <Picture
+                  alt={work.photo.alt}
+                  class="canvas"
+                  image={work.photo}
+                  priority={index < 3}
+                  sizes="40vw"
+                />
+                <span class="label">
+                  <span class="number">{String(index + 1).padStart(2, "0")}</span>
+                  <span class="text">
+                    <span class="title" dir="auto">
+                      {status(work) && (
+                        <span class:list={["dot", status(work)]}>
+                          <VisuallyHidden>{t(language, `work.${status(work) ?? "sold"}`)}:</VisuallyHidden>
+                        </span>
+                      )}
+                      {work.title}
+                    </span>
+                    <span class="dims">
+                      {formatSize(work.size, "centimeter", languageTag(language))}
+                    </span>
+                    {work.saleStatus === "available" && work.price && (
+                      <Price class="cost" language={language} price={work.price} />
+                    )}
+                    {notes(work).length > 0 && (
+                      <span class="notes">
+                        {notes(work).map(({ sale, text }) => (
+                          <span class:list={["note", { sale }]}>{text}</span>
+                        ))}
+                      </span>
+                    )}
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="floor" aria-hidden="true"><span class="progress" data-progress /></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const hall = document.querySelector<HTMLElement>("[data-hall]");
+  const wall = document.querySelector<HTMLElement>("[data-wall]");
+  const progress = document.querySelector<HTMLElement>("[data-progress]");
+
+  if (hall && wall && progress) {
+    let length = 0;
+    let frame = 0;
+
+    /** The hall as tall as the wall is long: a pixel down the page is a pixel along the wall. */
+    const measure = () => {
+      length = Math.max(0, wall.scrollWidth - window.innerWidth);
+      hall.style.blockSize = `${length + window.innerHeight}px`;
+      move();
+    };
+
+    const move = () => {
+      frame = 0;
+      const passed = Math.min(Math.max(-hall.getBoundingClientRect().top, 0), length);
+
+      wall.style.translate = `${-passed}px 0`;
+      progress.style.scale = `${length === 0 ? 1 : passed / length} 1`;
+    };
+
+    window.addEventListener("scroll", () => {
+      if (frame === 0) frame = requestAnimationFrame(move);
+    }, { passive: true });
+    window.addEventListener("resize", measure);
+    new ResizeObserver(measure).observe(wall);
+    measure();
+  }
+</script>
+
+<style>
+  /* The wall of a hall: the tone of the placeholder, lit by the works' lights. */
+  .hall {
+    position: relative;
+    background: var(--color-placeholder);
+  }
+
+  .room {
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100svh;
+    overflow: hidden;
+  }
+
+  /*
+   * The works in one line at one scale: centimetres to pixels by the height of the screen, so the
+   * tallest work (100 cm) and its label fit. The middles of the works on one line.
+   */
+  .wall {
+    --cm: calc((100svh - 16rem) / 110);
+
+    display: flex;
+    gap: clamp(4rem, 9vw, 10rem);
+    align-items: center;
+    block-size: 100%;
+    padding: 0 clamp(2rem, 10vw, 12rem);
+    margin: 0;
+    list-style: none;
+    will-change: translate;
+  }
+
+  .intro {
+    flex: none;
+    inline-size: min(28rem, 70vw);
+  }
+
+  .lead {
+    margin: 0 0 var(--space-6);
+    font-size: var(--font-size-5);
+    line-height: var(--line-height-heading);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  .hint {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  /* Each work under its light: a soft glow on the wall above and behind it. */
+  .spot {
+    position: relative;
+    flex: none;
+  }
+
+  .spot::before {
+    position: absolute;
+    inset: -45% -40% -20%;
+    z-index: 0;
+    pointer-events: none;
+    content: "";
+    /* Faded out before the edges of its box, so the light has no edge of its own. */
+    background: radial-gradient(
+      closest-side at 50% 40%,
+      light-dark(rgb(255 255 255 / 85%), rgb(255 255 255 / 9%)),
+      transparent
+    );
+  }
+
+  .piece {
+    position: relative;
+    z-index: 1;
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .piece:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-2);
+  }
+
+  .piece :global(.canvas) {
+    inline-size: calc(var(--w) * var(--cm));
+    block-size: calc(var(--h) * var(--cm));
+    box-shadow:
+      0 1.2em 2.4em -1em rgb(0 0 0 / 45%),
+      0 0.2em 0.4em rgb(0 0 0 / 12%);
+    transition: translate var(--motion-duration-panel) var(--motion-easing-standard);
+  }
+
+  /* The label beside the work's foot, as a museum puts it, outside the flow. */
+  .label {
+    position: absolute;
+    inset-block-start: calc(100% + var(--space-4));
+    inset-inline-start: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 var(--space-3);
+    inline-size: max(100%, 12rem);
+    font-size: var(--font-size-small);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-caps);
+  }
+
+  .number {
+    color: var(--color-text-muted);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .title {
+    display: flex;
+    gap: var(--space-2);
+    align-items: baseline;
+  }
+
+  /* The red dot a gallery puts on the label of a sold work; a ring for one reserved. */
+  .dot {
+    flex: none;
+    inline-size: 0.7em;
+    block-size: 0.7em;
+    border-radius: 50%;
+  }
+
+  .dot.sold {
+    background: var(--color-sale);
+  }
+
+  .dot.reserved {
+    border: var(--line-width) solid var(--color-sale);
+  }
+
+  .label :global(.cost) {
+    margin-block-start: var(--space-1);
+    font-size: var(--font-size-body);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .notes {
+    display: flex;
+    gap: var(--space-3);
+    color: var(--color-text-muted);
+  }
+
+  .note.sale {
+    color: var(--color-sale);
+  }
+
+  .dims {
+    color: var(--color-text-muted);
+    text-transform: none;
+  }
+
+  @media (hover: hover) {
+    .piece:hover :global(.canvas) {
+      translate: 0 -0.4rem;
+    }
+
+    .piece:hover .title {
+      text-decoration: underline;
+      text-decoration-thickness: var(--line-width);
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  /* The floor of the hall, and on it how far along the wall the visitor is. */
+  .floor {
+    position: absolute;
+    inset-block-end: var(--layout-space-8);
+    inset-inline: clamp(2rem, 10vw, 12rem);
+    border-block-end: var(--line-width) solid var(--color-line);
+  }
+
+  .progress {
+    display: block;
+    block-size: 3px;
+    background: var(--color-text);
+    transform-origin: left;
+    scale: 0 1;
+  }
+</style>

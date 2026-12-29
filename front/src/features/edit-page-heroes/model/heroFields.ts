@@ -6,12 +6,15 @@ export interface HeroField {
   page: SitePageId;
 }
 
-/** The heroes in display order, one per page. */
+/**
+ * The heroes in display order, one per page: the home page, then the pages in the order of the menu
+ * of the site, so a hero is found where its page is (docs/FORMS.md, rule 6).
+ */
 export const heroFields: readonly HeroField[] = [
   { label: "Главная", page: "home" },
+  { label: "Галерея", page: "gallery" },
   { label: "Выставки", page: "exhibitions" },
   { label: "Проекты", page: "projects" },
-  { label: "Контакты", page: "contacts" },
-  { label: "Галерея", page: "gallery" },
   { label: "О сайте", page: "about" },
+  { label: "Контакты", page: "contacts" },
 ];

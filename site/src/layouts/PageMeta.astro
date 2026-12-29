@@ -16,21 +16,26 @@ interface Props {
   description?: string | undefined;
   /** The picture of a link card to the page; without one, the card has none. */
   image?: Image | undefined;
+  /** Whether search engines list the page; one that only filters another, such as a list, is not. */
+  indexed?: boolean | undefined;
   language: Language;
   /** The path of the page under its language, such as `/contact`. */
   path: string;
+  /** The query of its address, such as `?page=2`, or "" for none: the same in every language. */
+  search?: string | undefined;
   title: string;
 }
 
-const { description, image, language, path, title } = Astro.props;
-const url = new URL(localizedPath(language, path), SITE_URL).href;
+const { description, image, indexed = true, language, path, search = "", title } = Astro.props;
+const url = new URL(localizedPath(language, path + search), SITE_URL).href;
 const card = image && shareImage(image);
 ---
 
 <title>{title}</title>
 {description && <meta name="description" content={description} />}
 <link rel="canonical" href={url} />
-{alternateLinks(path, SITE_URL).map(({ href, hreflang }) => (
+{!indexed && <meta name="robots" content="noindex, follow" />}
+{alternateLinks(path + search, SITE_URL).map(({ href, hreflang }) => (
   <link rel="alternate" hreflang={hreflang} href={href} />
 ))}
 <meta property="og:type" content="website" />

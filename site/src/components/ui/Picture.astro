@@ -23,7 +23,11 @@ interface Props extends Omit<HTMLAttributes<"picture">, "style"> {
    * instead of when it nears the screen. Only the largest image of the first screen needs it.
    */
   priority?: boolean;
-  /** How wide the image is shown at each width of the page, as `sizes` of <img>. */
+  /**
+   * How wide the image is shown at each width of the page, as `sizes` of <img>. A lazy image is
+   * chosen by the width its box takes once laid out (`auto`), which an estimate by the width of
+   * the page misses for a card in a row; this is then for a browser that does not know `auto`.
+   */
   sizes: string;
 }
 
@@ -38,6 +42,8 @@ const {
 } = Astro.props;
 const { avif, webp } = image.sources;
 const fallback = webp.at(-1)?.url;
+// An image that loads at once is chosen before its box is laid out, so only by the estimate.
+const chosenBy = priority ? sizes : `auto, ${sizes}`;
 
 /** The files of the image, in data attributes while it is deferred, for the script to move. */
 function files(value: string) {
@@ -50,14 +56,14 @@ function files(value: string) {
   style={`--placeholder: url("${image.placeholder}")`}
   {...attributes}
 >
-  <source type="image/avif" sizes={sizes} {...files(srcset(avif))} />
+  <source type="image/avif" sizes={chosenBy} {...files(srcset(avif))} />
   <img
     alt={alt}
     decoding="async"
     fetchpriority={priority ? "high" : "auto"}
     height={image.height}
     loading={priority ? "eager" : "lazy"}
-    sizes={sizes}
+    sizes={chosenBy}
     width={image.width}
     {...(deferred ? { "data-deferred-src": fallback } : { src: fallback })}
     {...files(srcset(webp))}

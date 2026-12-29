@@ -6,6 +6,7 @@ import {
   type WorkPrice,
 } from "@/entities/gallery";
 
+import { toAmountText } from "./priceText";
 import { discountedAmount } from "./workPriceAmount";
 
 /** The currency the form sets a price in; the only one for now. */
@@ -21,10 +22,22 @@ function parseWholeNumber(text: string): number {
   return /^\d+$/.test(digits) ? Number(digits) : Number.NaN;
 }
 
+/**
+ * Whether a field holds a number below zero, such as «-50»: it is a number, too small, and is told
+ * so, as a zero is, not that it is no number.
+ */
+function isNegative(text: string): boolean {
+  return /^-\s*\d/.test(text.trim());
+}
+
 /** What is wrong with the price as typed, or null when it is empty or a valid price. */
 export function priceError(text: string): string | null {
   if (text.trim() === "") {
     return null;
+  }
+
+  if (isNegative(text)) {
+    return "Цена больше нуля";
   }
 
   const amount = parseWholeNumber(text);
@@ -49,6 +62,10 @@ export function discountError(text: string, priceText: string): string | null {
     return null;
   }
 
+  if (isNegative(text)) {
+    return `От ${String(minWorkDiscount)} до ${String(maxWorkDiscount)}`;
+  }
+
   const percent = parseWholeNumber(text);
 
   if (Number.isNaN(percent)) {
@@ -69,6 +86,16 @@ export function discountError(text: string, priceText: string): string | null {
   return amount >= 1 && discountedAmount(amount, percent) < 1
     ? "Итоговая цена получается 0 $, уменьшите скидку"
     : null;
+}
+
+/**
+ * The price as typed, split into thousands once its field is left, «2100» into «2 100», as the form
+ * shows a saved price; anything else, empty or wrong, as typed, so its error still points at it.
+ */
+export function tidyPriceText(text: string): string {
+  if (text.trim() === "" || priceError(text) !== null) return text;
+
+  return toAmountText(parseWholeNumber(text));
 }
 
 /**

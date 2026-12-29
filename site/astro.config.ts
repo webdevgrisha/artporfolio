@@ -88,6 +88,10 @@ export default defineConfig({
     },
   ],
   output: "server",
+  // One address for each page: `/en/gallery/` and `/en/` lead to `/en/gallery` and `/en` for
+  // good, so the scripts that tell the gallery from a work by its path (liveGallery, the link back
+  // from a work) never see the two spellings of one page.
+  trailingSlash: "never",
   // A link of the site fetches its page as the pointer rests on it, or as a finger touches it, so
   // the page opens at once on the click. Astro skips it on a slow connection or with data saving.
   prefetch: { defaultStrategy: "hover", prefetchAll: true },

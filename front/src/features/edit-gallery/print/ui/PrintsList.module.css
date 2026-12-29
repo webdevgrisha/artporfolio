@@ -1,0 +1,105 @@
+/*
+ * Every column has the room for its usual values; the title of the work takes the rest, at least
+ * 12rem. A narrower screen scrolls the table instead of breaking words.
+ */
+/* The photo and its gap on a phone. */
+.photoColumn {
+  inline-size: 4rem;
+}
+
+@media (width >= 40rem) {
+  .table {
+    min-inline-size: 76rem;
+  }
+
+  .photoColumn {
+    inline-size: 6rem;
+  }
+
+  /* The table may scroll here: the line shows where its columns pass under the actions. */
+  .table th:last-child,
+  .table td:last-child {
+    box-shadow: inset 1px 0 0 var(--color-divider);
+  }
+}
+
+/* Room for «Акварельная бумага» on one line; a longer name ends in an ellipsis, never wraps. */
+.paperColumn {
+  inline-size: 15rem;
+}
+
+/* Room for «30,5 × 40,6 см» on one line. */
+.sizeColumn {
+  inline-size: 10.5rem;
+}
+
+/* Room for the name of the column and its arrow, which are wider than the number. */
+.countColumn {
+  inline-size: 8.5rem;
+}
+
+/* Room for «−10% от 1 500 $» on one line. */
+.priceColumn {
+  inline-size: 11.5rem;
+}
+
+/*
+ * The title of the work opens it: in the color of the text, as the other cells, underlined so it
+ * reads as a link; the line darkens under the pointer.
+ */
+.workLink {
+  color: inherit;
+  text-decoration-color: var(--color-text-muted);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.workLink:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .workLink:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
+/* The sizes of a print one under another, each line level with the same line of the next column. */
+.lines {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/*
+ * One line each, never wrapped, so the columns stay level; an empty one, a paper named above it,
+ * keeps its height.
+ */
+.line {
+  min-block-size: 1lh;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A size on sale has its discount under its price: every column keeps two lines for it. */
+.discounted {
+  min-block-size: 2lh;
+}
+
+/* The sizes of the next paper start a little lower, so the papers read as groups. */
+.paperStart:not(:first-child) {
+  margin-block-start: var(--space-2);
+}
+
+/* A size sold out, to make more of. */
+.soldOut {
+  color: var(--color-danger);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}

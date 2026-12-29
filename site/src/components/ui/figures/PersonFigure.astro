@@ -1,0 +1,27 @@
+---
+/**
+ * A person standing, seen from the front, as an architect draws one beside a building to show its
+ * size: a flat shape without a face, 50 by 170 units, a unit for a centimetre. Its color is the
+ * text's (`currentColor`); it only shows a size, so screen readers skip it. Drawn for the site.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg
+  aria-hidden="true"
+  class={className}
+  fill="currentColor"
+  focusable="false"
+  preserveAspectRatio="none"
+  viewBox="0 0 50 170"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <circle cx="25" cy="11" r="10" />
+  <path
+    d="M21 22c0 3-3 4-9 5-6 1-8 5-8 12l-1 52c0 4 5 4 5 0l1.5-44 1.5 45 1.5 74c0 3 1 4 3.5 4h6c1.5 0 2-1 2-4l2-66 2 66c0 3 .5 4 2 4h6c2.5 0 3.5-1 3.5-4l1.5-74 1.5-45 1.5 44c0 4 5 4 5 0l-1-52c0-7-2-11-8-12-6-1-9-2-9-5z"
+  />
+</svg>

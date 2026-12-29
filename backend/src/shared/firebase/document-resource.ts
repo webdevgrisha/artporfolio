@@ -3,7 +3,19 @@ import type { ZodType } from "zod";
 
 import { firestore } from "#shared/firebase/firestore";
 import { assertIfMatch, entityTag, type Tagged } from "#shared/http/etag";
+import { type Language, sourceLanguage } from "#shared/i18n/languages";
+import { readTranslations, type TextIn, textsIn } from "#shared/i18n/translated-text";
 import { requestTranslations, saveSources } from "#shared/i18n/translation-requests";
+
+/** How the texts of data the site shows in every language are translated. */
+interface Translated<TData> {
+  /** Where its translations go. */
+  resource: string;
+  /** Its texts by key, as the translator gets them. */
+  texts: (data: TData) => Record<string, string>;
+  /** The data with each text of `texts` replaced by `textIn` of its key. */
+  translate: (data: TData, textIn: TextIn) => TData;
+}
 
 interface DocumentResourceOptions<TData extends object> {
   document: () => DocumentReference;
@@ -16,15 +28,20 @@ interface DocumentResourceOptions<TData extends object> {
    * tightening a rule later never makes saved data unreadable.
    */
   schema: ZodType<TData>;
-  /** For data the site shows in every language: where its translations go, and its texts by key. */
-  translated?: { resource: string; texts: (data: TData) => Record<string, string> };
+  /** For data the site shows in every language. */
+  translated?: Translated<TData>;
 }
 
 /** Data the site reads as a whole and the admin replaces as a whole, kept in one document. */
 export interface DocumentResource<TData extends object> {
   document: () => DocumentReference;
-  /** The data with the entity tag for If-Match. */
-  get(): Promise<Tagged<TData>>;
+  /**
+   * The data with its texts in `language`, tagged by it. In the source language, which the admin
+   * reads, it is the saved data with the tag a change sends in If-Match.
+   */
+  get(language?: Language): Promise<Tagged<TData>>;
+  /** Whether the site reads the data in a language of its own. */
+  isTranslated: boolean;
   read(snapshot: DocumentSnapshot): TData;
   /** Replaces the data while it is still what the client read (`ifMatch`). */
   replace(data: TData, ifMatch: string): Promise<Tagged<TData>>;
@@ -43,8 +60,16 @@ export function documentResource<TData extends object>({
     return schema.parse({ ...empty, ...(saved as object | undefined) });
   }
 
-  async function get(): Promise<Tagged<TData>> {
-    const data = read(await document().get());
+  async function get(language: Language = sourceLanguage): Promise<Tagged<TData>> {
+    const [snapshot, translations] = await Promise.all([
+      document().get(),
+      translated ? readTranslations(translated.resource, language) : {},
+    ]);
+    const saved = read(snapshot);
+    const data =
+      translated && language !== sourceLanguage
+        ? translated.translate(saved, textsIn(translations, language))
+        : saved;
 
     return { data, etag: entityTag(data) };
   }
@@ -71,5 +96,5 @@ export function documentResource<TData extends object>({
     return { data, etag: entityTag(data) };
   }
 
-  return { document, get, read, replace };
+  return { document, get, isTranslated: translated !== undefined, read, replace };
 }

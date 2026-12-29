@@ -28,7 +28,8 @@ const deeplLanguages: Partial<Record<Language, string>> = { pt: "PT-BR", zh: "ZH
  */
 const context =
   "Short texts of the interface of the personal website of one painter: links of the menu, " +
-  "buttons, labels, headings. The site belongs to one person, not a company: never say «we» or «us».";
+  "buttons, labels, headings. The site belongs to one person, not a company: never say «we» or «us». " +
+  "A word in braces, such as {count}, is a place for a number: keep it as it is.";
 
 /** DeepL takes at most 50 texts in one request. */
 const batchSize = 50;

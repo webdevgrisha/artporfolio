@@ -13,6 +13,9 @@ export const galleryColors = documentResource<GalleryColors>({
   translated: {
     resource: "gallery-colors",
     texts: ({ colors }) => textsById(colors, ({ title }) => title),
+    translate: ({ colors }, textIn) => ({
+      colors: colors.map((item) => ({ ...item, title: textIn(item.id, item.title) })),
+    }),
   },
 });
 

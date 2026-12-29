@@ -10,7 +10,7 @@ const language = negotiateLanguage(Astro.request.headers.get("Accept-Language"))
 return new Response(null, {
   headers: {
     "Cache-Control": "private, no-store",
-    Location: `/${language}/`,
+    Location: `/${language}`,
     Vary: "Accept-Language",
   },
   status: 302,

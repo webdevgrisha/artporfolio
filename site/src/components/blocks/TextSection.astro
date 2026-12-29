@@ -1,0 +1,120 @@
+---
+/**
+ * A section of a page, such as «Biography» of the About page or «Process» of a work: its name,
+ * small, over a line across the page, and its text under it, from a third of the page on a tablet
+ * and wider, as in the mockups. On a phone the text takes the whole width: a third of it would
+ * leave a narrow column. What the slot holds, such as a row of photos, stands across the page
+ * between the line and the text.
+ *
+ * Its content stands as far under the line as the page sets its sections apart (`--section-gap`
+ * of the page), and the text and the name are measured by their letters (`--text-trim`): the room
+ * from the line to the first letters is the room from the last line to the name of the next
+ * section, as in the mockups.
+ *
+ * A text of the artist takes its own direction (`dir="auto"`): one not yet translated, in English
+ * or Russian, reads from the left on an Arabic page, its full stops at its end.
+ */
+import Reveal from "@/components/ui/Reveal.astro";
+
+interface Props {
+  /** The id of its heading, which names the section. */
+  id: string;
+  heading: string;
+  /** At least one, unless the slot holds what the section shows. */
+  paragraphs: string[];
+}
+
+const { heading, id, paragraphs } = Astro.props;
+---
+
+<Reveal as="section" aria-labelledby={id} class="section">
+  <h2 class="heading" id={id}>{heading}</h2>
+  <div class="content">
+    {Astro.slots.has("default") && (
+      <div class="wide">
+        <slot />
+      </div>
+    )}
+    {paragraphs.length > 0 && (
+      <div class="text">
+        {paragraphs.map((paragraph) => (
+          <p dir="auto">{paragraph}</p>
+        ))}
+      </div>
+    )}
+  </div>
+</Reveal>
+
+<style>
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap, var(--layout-space-24));
+  }
+
+  /*
+   * Its box from the top of its capitals to its baseline, so the space over it is measured from
+   * its letters, and its line stands as far under them on every page.
+   */
+  .heading {
+    padding-block-end: var(--space-3);
+    font-size: var(--font-size-body);
+    text-box: trim-both cap alphabetic;
+    border-block-end: var(--line-width) solid var(--color-line);
+  }
+
+  .content {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    gap: var(--layout-space-10) var(--grid-gap);
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  /*
+   * Large, as in the mockups, yet smaller on a phone, where a long biography in the size of a
+   * laptop would run for screens. Each paragraph keeps the line breaks the artist typed. Its box
+   * from the capitals of its first line to the baseline of its last; a block, not a flex column,
+   * as `text-box` trims the lines of a block only.
+   */
+  .text {
+    grid-column: 1 / -1;
+    max-inline-size: var(--text-max-inline-size);
+    font-size: var(--font-size-1);
+    line-height: var(--line-height-lead);
+    text-box: trim-both cap alphabetic;
+    text-wrap: pretty;
+    white-space: pre-line;
+  }
+
+  @media (width >= 40rem) {
+    .text {
+      grid-column: 4 / -1;
+      font-size: var(--font-size-2);
+    }
+  }
+
+  @media (width >= 75rem) {
+    .text {
+      grid-column: 5 / -1;
+    }
+  }
+
+  .text p + p {
+    margin-block-start: 1em;
+  }
+
+  /* Firefox has no `text-box`: the same room is cut by the margins and the padding. */
+  @supports not (text-box: trim-both cap alphabetic) {
+    .heading {
+      padding-block-end: calc(var(--space-3) - var(--text-trim));
+      margin-block-start: calc(-1 * var(--text-trim));
+    }
+
+    .text {
+      margin-block: calc(-1 * var(--text-trim));
+    }
+  }
+</style>

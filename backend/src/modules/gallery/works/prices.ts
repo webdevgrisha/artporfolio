@@ -1,9 +1,7 @@
 import { discountedAmount } from "#modules/currencies/discounted-amount";
 import { currencies } from "#modules/currencies/schema";
 import { suggestedPrice } from "#modules/currencies/suggested-price";
-import type { StoredWork, WorkPrice } from "#modules/gallery/works/schema";
-
-type StoredPrice = NonNullable<StoredWork["price"]>;
+import type { StoredPrice, WorkPrice } from "#modules/gallery/works/schema";
 
 /**
  * The price of a work in every currency with a rate. The same percent is taken off each, and what
@@ -36,14 +34,7 @@ export function pricesIn(
  * The price as the API returns it, with the amount after the discount rounded to a whole unit, and
  * the price in every other currency in use.
  */
-export function toPrice(
-  price: StoredWork["price"],
-  rates: Record<string, number>,
-): WorkPrice | null {
-  if (price === null) {
-    return null;
-  }
-
+export function toPrice(price: StoredPrice, rates: Record<string, number>): WorkPrice {
   const { amount, currency, discountPercent } = price;
 
   return {

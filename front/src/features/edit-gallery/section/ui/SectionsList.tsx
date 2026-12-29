@@ -28,7 +28,8 @@ interface SectionsListProps {
 export function SectionsList({ className, sections, usages }: SectionsListProps) {
   const { mutate: deleteSection } = useDeleteSection();
   const deletingIds = useDeletingSectionIds();
-  const confirmation = useConfirmation(deleteSection);
+  // Named, as the deletion needs only the id, and the question shows the rest.
+  const confirmation = useConfirmation<GallerySection>(deleteSection);
   const { ask, pending } = confirmation;
   const columns = React.useMemo(
     () => sectionsColumns({ deletingIds, onDelete: ask, usages }),

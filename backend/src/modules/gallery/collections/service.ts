@@ -19,6 +19,10 @@ import type {
   CollectionBody,
   StoredCollection,
 } from "#modules/gallery/collections/schema";
+import {
+  collectionTranslations,
+  translatedCollection,
+} from "#modules/gallery/collections/translations";
 import { worksCollection } from "#modules/gallery/works/document";
 import { worksInOrder } from "#modules/gallery/works/order";
 import { isVisibleTo } from "#modules/gallery/works/visibility";
@@ -29,6 +33,8 @@ import {
   UnprocessableContentError,
 } from "#shared/http/errors";
 import { assertIfMatch, entityTag, type Tagged } from "#shared/http/etag";
+import { type Language, sourceLanguage } from "#shared/i18n/languages";
+import { readEachTranslations, readTranslations, textsIn } from "#shared/i18n/translated-text";
 import {
   deleteTranslations,
   requestTranslations,
@@ -52,11 +58,6 @@ function coverVersionFolder(id: string, version: string): string {
   return `${coverFolder(id)}/${version}`;
 }
 
-/** Where the translations of the collection go. */
-function collectionTranslations(id: string): string {
-  return `gallery-collection-${id}`;
-}
-
 /** The texts of a collection the site shows in every language. */
 function collectionTexts({ cover, description, title }: StoredCollection) {
   return { alt: cover.alt, description, title };
@@ -78,10 +79,14 @@ function assertTitleIsFree(id: string, title: string, { docs }: QuerySnapshot): 
 }
 
 /**
- * Every collection with the works `reader` sees in the order the site shows them, tagged by what is
- * returned: moving a work changes the list without changing a stored collection.
+ * Every collection with the works `reader` sees in the order the site shows them, with its texts in
+ * `language`, tagged by what is returned: moving a work changes the list without changing a stored
+ * collection.
  */
-export async function listCollections(reader: Reader): Promise<Tagged<Collection[]>> {
+export async function listCollections(
+  reader: Reader,
+  language: Language = sourceLanguage,
+): Promise<Tagged<Collection[]>> {
   const [collections, works] = await Promise.all([
     collectionsCollection().get(),
     worksCollection().get(),
@@ -94,22 +99,50 @@ export async function listCollections(reader: Reader): Promise<Tagged<Collection
     }
   }
 
-  const data = collections.docs
+  const sorted = collections.docs
     .map((snapshot) => ({ collection: readCollection(snapshot), id: snapshot.id }))
-    .sort((a, b) => compareCollections(a.collection, b.collection))
-    .map(({ collection, id }) => toCollection(id, collection, workIds.get(id) ?? []));
+    .sort((a, b) => compareCollections(a.collection, b.collection));
+  const translations =
+    language === sourceLanguage
+      ? []
+      : await readEachTranslations(
+          sorted.map(({ id }) => collectionTranslations(id)),
+          language,
+        );
+  const data = sorted.map(({ collection, id }, index) =>
+    translatedCollection(
+      toCollection(id, collection, workIds.get(id) ?? []),
+      textsIn(translations[index] ?? {}, language),
+    ),
+  );
 
   return { data, etag: entityTag(data) };
 }
 
-/** The collection `id` with the works `reader` sees. */
-export async function getCollection(id: string, reader: Reader): Promise<Tagged<Collection>> {
+/**
+ * The collection `id` with the works `reader` sees and its texts in `language`. In the source
+ * language, which the admin reads, the tag is the one a change sends in If-Match.
+ */
+export async function getCollection(
+  id: string,
+  reader: Reader,
+  language: Language = sourceLanguage,
+): Promise<Tagged<Collection>> {
   const [snapshot, members] = await Promise.all([
     collectionDocument(id).get(),
     membersQuery(id).get(),
   ]);
 
-  return toSavedCollection(id, readCollection(snapshot), idsInOrder(members.docs, reader));
+  const saved = toSavedCollection(id, readCollection(snapshot), idsInOrder(members.docs, reader));
+
+  if (language === sourceLanguage) {
+    return saved;
+  }
+
+  const translations = await readTranslations(collectionTranslations(id), language);
+  const data = translatedCollection(saved.data, textsIn(translations, language));
+
+  return { data, etag: entityTag(data) };
 }
 
 /**

@@ -20,13 +20,15 @@
   max-inline-size: var(--list-max-inline-size);
 }
 
-/* As FormActions: «Отменить» as text, «Сохранить» as a button, pushed to the bottom. */
+/* As FormActions: after a line, at the end of the form, pushed to the bottom. */
 .actions {
   display: flex;
   gap: var(--space-8);
   align-items: center;
   justify-content: flex-end;
+  padding-block-start: var(--space-4);
   margin-block-start: auto;
+  border-block-start: 1px solid var(--color-divider);
 }
 
 .revert {

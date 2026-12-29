@@ -14,6 +14,9 @@ export const routes = {
   galleryIntro: "/admin/gallery/intro",
   galleryMaterials: "/admin/gallery/materials",
   galleryPalettes: "/admin/gallery/palettes",
+  galleryPapers: "/admin/gallery/papers",
+  galleryPrintNew: "/admin/gallery/prints/new",
+  galleryPrints: "/admin/gallery/prints",
   gallerySectionNew: "/admin/gallery/sections/new",
   gallerySections: "/admin/gallery/sections",
   galleryWorkNew: "/admin/gallery/works/new",
@@ -33,6 +36,19 @@ export const adminHomePath = routes.gallery;
 /** The edit page of one collection of the gallery. */
 export function galleryCollectionPath(id: string): string {
   return `${routes.galleryCollections}/${encodeURIComponent(id)}`;
+}
+
+/** The edit page of the print of one work, named by the work. */
+export function galleryPrintPath(workId: string): string {
+  return `${routes.galleryPrints}/${encodeURIComponent(workId)}`;
+}
+
+/** The search parameter of the new print page that names the work chosen in it. */
+export const printWorkParam = "work";
+
+/** The new print page with a work already chosen, opened from the form of that work. */
+export function galleryNewPrintPath(workId: string): string {
+  return `${routes.galleryPrintNew}?${new URLSearchParams({ [printWorkParam]: workId })}`;
 }
 
 /** The edit page of one section of the gallery. */

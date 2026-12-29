@@ -17,7 +17,9 @@ if (!adminUid) {
   throw new Error("ADMIN_UID is missing in backend/.env.local");
 }
 
-const accountsUrl = `http://127.0.0.1:${auth.port}/identitytoolkit.googleapis.com/v1/projects/${projects.default}/accounts`;
+// emulators:exec names the project it runs, such as the demo project of CI.
+const projectId = process.env.GCLOUD_PROJECT ?? projects.default;
+const accountsUrl = `http://127.0.0.1:${auth.port}/identitytoolkit.googleapis.com/v1/projects/${projectId}/accounts`;
 
 /** Sends a request of the Admin SDK: the emulator accepts "owner" as its token. */
 async function post(url, body) {

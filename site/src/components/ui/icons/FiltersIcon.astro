@@ -1,0 +1,64 @@
+---
+/**
+ * The icon of the mockup that opens the filters: two lines, each with a ring at its other end, as
+ * the sliders of a mixing desk. Drawn for the site.
+ *
+ * `--filters-open` from 0 to 1 slides each ring to the other end of its line, as a slider pushed
+ * across, so the icon shows whether the filters are open. Each line moves with its ring, so it
+ * always ends at the ring, never runs through it; the ring, filled with the color of the page, hides
+ * the line as it slides over it. All of it moves inside the SVG, in its units.
+ */
+---
+
+<svg
+  aria-hidden="true"
+  class="filters-icon"
+  fill="none"
+  focusable="false"
+  stroke="currentColor"
+  viewBox="0 0 32 20"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <path class="line forward" d="M7 4h25" vector-effect="non-scaling-stroke" />
+  <circle class="ring forward" cx="4" cy="4" r="3" vector-effect="non-scaling-stroke" />
+  <path class="line backward" d="M0 16h25" vector-effect="non-scaling-stroke" />
+  <circle class="ring backward" cx="28" cy="16" r="3" vector-effect="non-scaling-stroke" />
+</svg>
+
+<style>
+  /* As wide as the mockup draws it beside the line under it: about a capital and a half. */
+  .filters-icon {
+    --distance: calc(var(--filters-open, 0) * 1px);
+
+    flex-shrink: 0;
+    inline-size: 1.6em;
+    block-size: auto;
+  }
+
+  .filters-icon :is(path, circle) {
+    stroke-width: var(--line-width);
+    transition: translate var(--motion-duration-panel) var(--motion-easing-standard);
+  }
+
+  .ring {
+    fill: var(--color-surface);
+  }
+
+  /* In the units of the drawing: a ring crosses 24 of them, from one end to the other. */
+  .ring.forward {
+    translate: calc(var(--distance) * 24) 0;
+  }
+
+  .ring.backward {
+    translate: calc(var(--distance) * -24) 0;
+  }
+
+  /* A line moves by the gap the ring leaves at its end: 7. */
+  .line.forward {
+    translate: calc(var(--distance) * -7) 0;
+  }
+
+  .line.backward {
+    translate: calc(var(--distance) * 7) 0;
+  }
+</style>
