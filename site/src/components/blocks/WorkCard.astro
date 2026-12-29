@@ -20,10 +20,9 @@ import Picture from "@/components/ui/Picture.astro";
 import Price from "@/components/ui/Price.astro";
 import UnitText from "@/components/ui/UnitText.astro";
 import type { WorkSummary } from "@/lib/api/gallery";
+import { originalPrice } from "@/lib/gallery/originalPrice";
 import { workLabel } from "@/lib/gallery/workLabel";
-import { buyableOffers } from "@/lib/gallery/workOffers";
 import type { Language } from "@/lib/i18n/languages";
-import { t } from "@/lib/i18n/translate";
 
 interface Props {
   /** The address of the page of the work. */
@@ -40,8 +39,8 @@ interface Props {
 
 const { href, language, materialTitles, priority = false, sizes, work } = Astro.props;
 const { photo, title, year } = work;
-// The price of the original while it can be bought, else of a print, named so.
-const [shown] = buyableOffers(work);
+// The price of the original while it can be bought.
+const price = originalPrice(work);
 const ratio = photo.width / photo.height;
 // The status leads the marks, on their line under the price.
 const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
@@ -49,8 +48,6 @@ const { isOnSale, marks, medium, size, status, year: yearText } = workLabel(
   materialTitles,
   language,
 );
-// The price shown is of a print: a mark says so, as it says a diptych.
-const isPrint = isOnSale && shown?.offer === "print";
 ---
 
 <article class="card" data-work-card style={`--work-transition-name: work-${work.id}; --photo-ratio: ${ratio}`}>
@@ -75,19 +72,18 @@ const isPrint = isOnSale && shown?.offer === "print";
         </p>
       </div>
       {
-        isOnSale && shown && (
+        isOnSale && price && (
           <div class="offer" data-card-line="price">
-            <Price class="price" language={language} price={shown.price} />
+            <Price class="price" language={language} price={price} />
           </div>
         )
       }
       {
-        (status || isPrint || marks.length > 0) && (
+        (status || marks.length > 0) && (
           <ul class="marks" data-card-line="marks">
             {status && (
               <Mark as="li" class:list={["status", { sold: work.saleStatus === "sold" }]}>{status}</Mark>
             )}
-            {isPrint && <Mark as="li">{t(language, "work.print")}</Mark>}
             {marks.map(({ kind, text }) => (
               <Mark as="li" class={kind}>{text}</Mark>
             ))}

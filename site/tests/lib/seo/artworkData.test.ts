@@ -38,25 +38,20 @@ describe("artworkData", () => {
     });
   });
 
-  it("offers the original and a print on sale, each at its price after the discount", () => {
+  it("offers the original on sale at its price after the discount", () => {
     const data = artworkData(
-      work({
-        original: { price: priceFixture(400, 25), status: "available" },
-        print: { price: priceFixture(40), quantity: 5 },
-      }),
+      work({ original: { price: priceFixture(400, 25), status: "available" } }),
       context,
     );
-    const offer = {
-      "@type": "Offer",
-      availability: "https://schema.org/InStock",
-      url: context.url,
-    };
 
     expect(data["@type"]).toEqual(["VisualArtwork", "Product"]);
-    expect(data.offers).toEqual([
-      { ...offer, price: 300, priceCurrency: "USD" },
-      { ...offer, price: 40, priceCurrency: "USD" },
-    ]);
+    expect(data.offers).toEqual({
+      "@type": "Offer",
+      availability: "https://schema.org/InStock",
+      price: 300,
+      priceCurrency: "USD",
+      url: context.url,
+    });
   });
 
   it("offers nothing without a price, or of what cannot be bought", () => {
@@ -65,7 +60,6 @@ describe("artworkData", () => {
       artworkData(
         work({
           original: { price: null, status: "reserved" },
-          print: { price: null, quantity: 0 },
           saleStatus: "reserved",
         }),
         context,

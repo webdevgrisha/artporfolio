@@ -2,17 +2,21 @@ import { z } from "zod";
 
 import { photoSchema } from "@/lib/api/image";
 
-/** How many works a work is: one, two or three panels, or a set, such as prints of one original. */
-export const workFormats = ["single", "diptych", "triptych", "set"] as const;
+/** How many works a work is: one, two or three panels. */
+export const workFormats = ["single", "diptych", "triptych"] as const;
 
 /**
- * Whether anything of a work can be bought: its original or a print; else whether the original is
- * reserved or sold, or nothing is offered. The API computes it from the original and the prints.
+ * Whether anything of a work can be bought: its original, its edition or a print; else whether the
+ * original is reserved or sold, or nothing is offered. The API computes it from all three.
  */
 export const saleStatuses = ["available", "reserved", "sold", "notForSale"] as const;
 
-/** What of a work can be bought: the original, or a print of it on a sheet. */
-export const workOffers = ["original", "print"] as const;
+/**
+ * What of a work the site puts in the cart: the original only for now. The API sells prints of a
+ * work too, on papers in sizes of their own, and editions; the site offers them with their own task
+ * and until then asks about them by a letter, as about an original without a price.
+ */
+export const workOffers = ["original"] as const;
 
 export type WorkOffer = (typeof workOffers)[number];
 
@@ -45,14 +49,6 @@ const originalSchema = z.object({
   price: priceSchema.nullable(),
 });
 
-/** The prints of a work on a sheet. */
-const printSchema = z.object({
-  /** How many are left; 0 once sold out. */
-  quantity: z.number().int().nonnegative(),
-  /** Null once sold out. */
-  price: priceSchema.nullable(),
-});
-
 /** A work in the list of works, with its texts in the language of the page. */
 const workSummarySchema = z.object({
   id: z.string(),
@@ -78,13 +74,9 @@ const workSummarySchema = z.object({
   /** The collection, or series, the work was painted for, or null for a work on its own. */
   collectionId: z.string().nullable(),
   format: z.enum(workFormats),
-  /** How many works a set has; null for any other format. */
-  partCount: z.number().int().nullable(),
   saleStatus: z.enum(saleStatuses),
   /** Null when the original is not for sale. */
   original: originalSchema.nullable(),
-  /** Null for a work without prints. */
-  print: printSchema.nullable(),
 });
 
 /** A value of a filter with the number of works it would list with the other filters. */

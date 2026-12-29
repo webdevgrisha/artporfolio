@@ -1,15 +1,15 @@
 ---
 /**
  * A line of the cart, as in the mockups: the work in a frame, its title and under it a mark of what
- * of it, the original or a print, as a card marks a print; the price of the line, of all its
- * prints, with the price of one under it when there are more; how many when it is prints, and the
- * button that takes it out of the cart. It lays itself out by the room the list gives it: in a row
+ * of it, the original; the price of the line, of all it holds, with the price of one under it when
+ * there are more; how many when more than one can be bought, and the button that takes it out of
+ * the cart. It lays itself out by the room the list gives it: in a row
  * on the page of the cart, the photo beside the rest in the panel, one under another on a phone
  * (CartContents).
  *
  * A line that cannot be bought now says so in place of its price, and stays until the visitor
  * takes it out: the cart never loses what they chose without telling them. One that holds fewer
- * prints than were asked says how many are left.
+ * than were asked says how many are left.
  */
 import QuantityStepper from "@/components/controls/QuantityStepper.astro";
 import CloseIcon from "@/components/ui/icons/CloseIcon.astro";
@@ -45,7 +45,7 @@ const tag = languageTag(language);
 const quantityText = new Intl.NumberFormat(tag).format(quantity);
 
 /**
- * The price of the whole line, of all its prints, before and after the discount, so the prices of
+ * The price of the whole line, of all it holds, before and after the discount, so the prices of
  * the lines add up to the total; the price of one is under it when there are more.
  */
 function linePrice({ amount, discountPercent }: NonNullable<QuoteLine["unitPrice"]>): WorkPrice {
@@ -88,7 +88,7 @@ function linePrice({ amount, discountPercent }: NonNullable<QuoteLine["unitPrice
       {href ? <a class="title-link" href={href}>{title}</a> : title}
     </h3>
     <p class="offer">
-      <Mark>{t(language, offer === "original" ? "work.original" : "work.print")}</Mark>
+      <Mark>{t(language, `work.${offer}`)}</Mark>
     </p>
   </div>
   <div class="cost">
@@ -113,7 +113,7 @@ function linePrice({ amount, discountPercent }: NonNullable<QuoteLine["unitPrice
     }
   </div>
   {
-    offer === "print" && unitPrice && (
+    available > 1 && unitPrice && (
       <div class="quantity">
         <QuantityStepper
           focusKey={focusKey}

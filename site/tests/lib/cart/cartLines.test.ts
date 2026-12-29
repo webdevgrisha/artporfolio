@@ -6,9 +6,9 @@ const original = { offer: "original", quantity: 1, slug: "blue", workId: "w1" } 
 
 describe("withItem", () => {
   it("adds one of what is not in the cart, after the rest", () => {
-    expect(withItem([original], { offer: "print", slug: "blue", workId: "w1" })).toEqual([
+    expect(withItem([original], { offer: "original", slug: "red", workId: "w2" })).toEqual([
       original,
-      { offer: "print", quantity: 1, slug: "blue", workId: "w1" },
+      { offer: "original", quantity: 1, slug: "red", workId: "w2" },
     ]);
   });
 
@@ -29,7 +29,6 @@ describe("withItem", () => {
 describe("hasItem", () => {
   it("tells whether the cart holds what of a work", () => {
     expect(hasItem([original], { offer: "original", workId: "w1" })).toBe(true);
-    expect(hasItem([original], { offer: "print", workId: "w1" })).toBe(false);
     expect(hasItem([original], { offer: "original", workId: "w2" })).toBe(false);
   });
 });

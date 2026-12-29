@@ -41,7 +41,7 @@ describe("workLabel", () => {
     );
   });
 
-  it("marks the discount of the price the card shows: the original's, else a print's", () => {
+  it("marks the discount of the original on sale", () => {
     const price = priceFixture(400, 25);
     const marks = (changes: Parameters<typeof workFixture>[0]) =>
       workLabel(workFixture(changes), materialTitles, "en").marks;
@@ -49,15 +49,7 @@ describe("workLabel", () => {
     expect(marks({ original: { price, status: "available" } })).toEqual([
       { kind: "sale", text: "−25%" },
     ]);
-    expect(
-      marks({
-        original: { price: priceFixture(900), status: "available" },
-        print: { price, quantity: 3 },
-      }),
-    ).toEqual([]);
-    expect(marks({ original: null, print: { price, quantity: 3 } })).toEqual([
-      { kind: "sale", text: "−25%" },
-    ]);
+    expect(marks({ original: { price: priceFixture(900), status: "available" } })).toEqual([]);
     // The API hides the price of what cannot be bought.
     expect(
       marks({ original: { price: null, status: "reserved" }, saleStatus: "reserved" }),
@@ -74,12 +66,13 @@ describe("workLabel", () => {
     expect(status("notForSale")).toBeNull();
   });
 
-  it("marks a diptych, and a set with its count", () => {
+  it("marks a diptych and a triptych, not a work of one panel", () => {
     expect(workLabel(workFixture({ format: "diptych" }), materialTitles, "en").marks).toEqual([
       { kind: "format", text: "Diptych" },
     ]);
-    expect(
-      workLabel(workFixture({ format: "set", partCount: 5 }), materialTitles, "ru").marks,
-    ).toEqual([{ kind: "format", text: "Набор 5" }]);
+    expect(workLabel(workFixture({ format: "triptych" }), materialTitles, "en").marks).toEqual([
+      { kind: "format", text: "Triptych" },
+    ]);
+    expect(workLabel(workFixture(), materialTitles, "en").marks).toEqual([]);
   });
 });

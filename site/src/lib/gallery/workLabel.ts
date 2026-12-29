@@ -1,9 +1,8 @@
 import type { WorkSummary } from "@/lib/api/gallery";
-import { buyableOffers } from "@/lib/gallery/workOffers";
+import { originalPrice } from "@/lib/gallery/originalPrice";
 import type { Language } from "@/lib/i18n/languages";
 import { languageTag } from "@/lib/i18n/languageTag";
 import { t } from "@/lib/i18n/translate";
-import { withValues } from "@/lib/i18n/withValues";
 import { formatMaterials } from "@/lib/text/formatMaterials";
 import { formatSize, type SizeUnit } from "@/lib/text/formatSize";
 
@@ -45,19 +44,7 @@ export interface WorkLabel {
 
 /** The label of `work`; `materialTitles` names each material of the gallery by its id. */
 export function workLabel(
-  {
-    city,
-    country,
-    format,
-    materialIds,
-    original,
-    partCount,
-    print,
-    saleStatus,
-    size,
-    sizeInches,
-    year,
-  }: WorkSummary,
+  { city, country, format, materialIds, original, saleStatus, size, sizeInches, year }: WorkSummary,
   materialTitles: ReadonlyMap<string, string>,
   language: Language,
 ): WorkLabel {
@@ -71,22 +58,15 @@ export function workLabel(
       : (new Intl.DisplayNames([tag], { type: "region" }).of(country) ?? null);
   const placeParts = [city, countryName].filter((part): part is string => Boolean(part));
 
-  // The discount of the price the card shows: the original's, else a print's.
-  const [shown] = buyableOffers({ original, print });
+  // The discount of the price the card shows, the original's.
+  const price = originalPrice({ original });
 
-  if (shown?.price.discountPercent) {
-    marks.push({ kind: "sale", text: `−${shown.price.discountPercent}%` });
+  if (price?.discountPercent) {
+    marks.push({ kind: "sale", text: `−${price.discountPercent}%` });
   }
 
   if (format === "diptych" || format === "triptych") {
     marks.push({ kind: "format", text: t(language, `work.${format}`) });
-  }
-
-  if (format === "set") {
-    marks.push({
-      kind: "format",
-      text: withValues(t(language, "work.set"), { count: partCount ?? 0 }),
-    });
   }
 
   return {

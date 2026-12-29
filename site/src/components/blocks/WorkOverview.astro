@@ -10,8 +10,9 @@
  * The work shows whole, in its own shape, as high as the screen at most; it opens on the whole
  * screen, where it can be zoomed to its brushstrokes. Without a script it opens as a file.
  *
- * A work on sale with a price goes into the cart by its button, as in the mockups; one on sale
- * without a price is asked about by a letter to the artist, its title in the subject and its
+ * A work whose original is on sale with a price goes into the cart by its button, as in the
+ * mockups; any other on sale, its original without a price or its prints or edition, which the site
+ * does not sell yet, is asked about by a letter to the artist, its title in the subject and its
  * address in the text. A work that cannot be
  * bought says so in the place of that button, as in the mockups, on a plate filled as the button
  * is under the pointer, yet not a button: a sold work then leads to a letter about a work like it,
@@ -30,8 +31,8 @@ import Picture from "@/components/ui/Picture.astro";
 import Price from "@/components/ui/Price.astro";
 import UnitText from "@/components/ui/UnitText.astro";
 import type { Work } from "@/lib/api/gallery";
+import { originalPrice } from "@/lib/gallery/originalPrice";
 import type { WorkLabel } from "@/lib/gallery/workLabel";
-import { buyableOffers } from "@/lib/gallery/workOffers";
 import type { Language } from "@/lib/i18n/languages";
 import { t } from "@/lib/i18n/translate";
 import { srcset } from "@/lib/images/srcset";
@@ -39,8 +40,8 @@ import type { ViewerLabels } from "@/lib/site/photoViewer";
 
 interface Props {
   /**
-   * A letter to the artist about a work on sale without a price, or null when the artist gives no
-   * address; a work with a price goes into the cart instead.
+   * A letter to the artist about a work on sale that cannot go into the cart, or null when the
+   * artist gives no address, or the original goes into the cart.
    */
   ask: { href: string; text: string } | null;
   /** For a sold work, a letter to the artist about a work like it, or null. */
@@ -58,14 +59,7 @@ interface Props {
 const { ask, askSimilar, collection, heading, label, language, viewer, work } = Astro.props;
 const { photo, title } = work;
 const { isOnSale, marks, medium, size, status, year } = label;
-const offers = buyableOffers(work);
-// A work with prints names each row, the original and the print; one without needs no names.
-const namesOffers = work.print !== null;
-// While prints are on sale, what became of the original is told in its place, quietly.
-const originalNote =
-  isOnSale && (work.original?.status === "sold" || work.original?.status === "reserved")
-    ? t(language, work.original.status === "sold" ? "work.originalSold" : "work.originalReserved")
-    : null;
+const price = originalPrice(work);
 // The discount stands by the price and the status in the place of the button, as in the mockups;
 // how many works it is, as a mark over the title.
 const formatMarks = marks.filter(({ kind }) => kind === "format");
@@ -124,29 +118,24 @@ const isReserved = work.saleStatus === "reserved";
       </button>
     </div>
     {
-      isOnSale && (offers.length > 0 || ask) && (
+      isOnSale && (price || ask) && (
         <div class="purchase">
-          {originalNote && <p class="offer-note">{originalNote}</p>}
           {ask && (
-            <div class="offer">
-              {namesOffers && <p class="offer-name">{t(language, "work.original")}</p>}
-              <FramedButton as="a" class="buy" href={ask.href}>
-                {ask.text}
-                <span aria-hidden="true" class="plate">
-                  <Picture alt="" class="plate-photo" image={photo} sizes="10vw" />
-                  <span class="plate-text">{ask.text}</span>
-                </span>
-              </FramedButton>
-            </div>
+            <FramedButton as="a" class="buy" href={ask.href}>
+              {ask.text}
+              <span aria-hidden="true" class="plate">
+                <Picture alt="" class="plate-photo" image={photo} sizes="10vw" />
+                <span class="plate-text">{ask.text}</span>
+              </span>
+            </FramedButton>
           )}
-          {offers.map(({ offer, price }) => (
-            <div class="offer">
-              {namesOffers && <p class="offer-name">{t(language, `work.${offer}`)}</p>}
+          {price && (
+            <>
               <Price class="price" language={language} price={price} showPercent />
               <AddToCartButton
                 class="buy"
                 language={language}
-                offer={offer}
+                offer="original"
                 slug={work.slug}
                 workId={work.id}
               >
@@ -158,8 +147,8 @@ const isReserved = work.saleStatus === "reserved";
                   </span>
                 </span>
               </AddToCartButton>
-            </div>
-          ))}
+            </>
+          )}
         </div>
       )
     }
@@ -367,30 +356,11 @@ const isReserved = work.saleStatus === "reserved";
     }
   }
 
-  /*
-   * Each thing to buy apart, the original first; its name, price and button close together, as
-   * one thing.
-   */
+  /* The price and the button close together, as one thing. */
   .purchase {
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
-  }
-
-  .offer {
-    display: flex;
-    flex-direction: column;
     gap: var(--space-4);
-  }
-
-  /* Small and quiet, as the label: the price under it speaks. */
-  .offer-name,
-  .offer-note {
-    margin: 0;
-    font-size: var(--font-size-small);
-    color: var(--color-text-muted);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-caps);
   }
 
   /* A step larger than the label, the price before the discount small under it. */

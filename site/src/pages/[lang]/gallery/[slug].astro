@@ -24,6 +24,7 @@ import {
 } from "@/lib/api/gallery";
 import { getJson } from "@/lib/api/getJson";
 import { galleryAnchor } from "@/lib/gallery/galleryAnchor";
+import { originalPrice } from "@/lib/gallery/originalPrice";
 import { workLabel } from "@/lib/gallery/workLabel";
 import { isLanguage } from "@/lib/i18n/languages";
 import { languageTag } from "@/lib/i18n/languageTag";
@@ -107,10 +108,11 @@ function letter(
   return { href: `mailto:${email}?${query}`, text: t(language, textKey) };
 }
 
-// What has a price goes into the cart; an original for sale without one is asked about. A sold
-// work leads to a work like it, as galleries do.
+// An original for sale with a price goes into the cart; anything else on sale is asked about: an
+// original without a price, and prints and editions, which the site does not sell yet. A sold work
+// leads to a work like it, as galleries do.
 const ask =
-  work.original?.status === "available" && work.original.price === null
+  work.saleStatus === "available" && originalPrice(work) === null
     ? letter(work.title, "work.askSubject", "work.ask")
     : null;
 const askSimilar =

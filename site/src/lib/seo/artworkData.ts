@@ -1,5 +1,5 @@
 import type { Work } from "@/lib/api/gallery";
-import { buyableOffers } from "@/lib/gallery/workOffers";
+import { originalPrice } from "@/lib/gallery/originalPrice";
 import { artistName } from "@/lib/site/artistName";
 
 /** What the page of a work says of it beyond what the visitor reads. */
@@ -23,17 +23,17 @@ function centimetres(value: number) {
 
 /**
  * The work as search engines read it, schema.org in JSON-LD: a VisualArtwork, with its artist,
- * date, place, medium and size. A work on sale is a Product too, with its offers, the original and
- * a print, each at its price after the discount, in stock, so a search can show its photo with its
- * price. What cannot be bought has no price here either, as the API gives none.
+ * date, place, medium and size. A work whose original is on sale is a Product too, with its offer at
+ * its price after the discount, in stock, so a search can show its photo with its price. What
+ * cannot be bought here has no price either, as the API gives none.
  */
 export function artworkData(work: Work, context: ArtworkContext): Record<string, unknown> {
   const { description, languageTag, medium, place, url } = context;
   const image = work.photo.sources.webp.reduce((widest, next) =>
     next.width > widest.width ? next : widest,
   );
-  const offers = buyableOffers(work);
-  const onSale = offers.length > 0;
+  const price = originalPrice(work);
+  const onSale = price !== null;
 
   return {
     "@context": "https://schema.org",
@@ -50,13 +50,13 @@ export function artworkData(work: Work, context: ArtworkContext): Record<string,
     width: centimetres(work.size.width),
     height: centimetres(work.size.height),
     ...(onSale && {
-      offers: offers.map(({ price }) => ({
+      offers: {
         "@type": "Offer",
         availability: "https://schema.org/InStock",
         price: price.finalAmount,
         priceCurrency: price.currency,
         url,
-      })),
+      },
     }),
   };
 }

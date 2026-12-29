@@ -22,7 +22,7 @@ export function cartLetter(
   const items = quote.lines.flatMap(({ offer, quantity, unitPrice, work }) => {
     if (work === null || unitPrice === null) return [];
 
-    const kind = t(language, offer === "original" ? "work.original" : "work.print");
+    const kind = t(language, `work.${offer}`);
     const page = new URL(localizedPath(language, `/gallery/${work.slug}`), siteUrl).href;
 
     return [`— ${work.title} (${kind}), ${quantity} × ${price(unitPrice.finalAmount)}\n${page}`];
