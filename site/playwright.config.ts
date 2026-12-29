@@ -12,6 +12,13 @@ const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:4321";
 /** The viewport of a phone, which Firefox cannot emulate as a device but still renders at. */
 const phone = { height: 844, width: 390 };
 
+/**
+ * WebKit on Linux, as CI runs it, starts a View Transition but never calls its update, so a theme
+ * or a filter changed through one never shows (Safari on macOS runs them): there it asks for less
+ * motion, which makes the site change the page at once, without the transition.
+ */
+const webkitMotion = process.env.CI ? { reducedMotion: "reduce" as const } : {};
+
 export default defineConfig({
   testDir: "e2e",
   // The emulator of the functions answers one request after another: more browsers at once only
@@ -28,10 +35,10 @@ export default defineConfig({
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"], ...webkitMotion } },
     { name: "chromium-phone", use: { ...devices["Pixel 7"] } },
     { name: "firefox-phone", use: { ...devices["Desktop Firefox"], viewport: phone } },
-    { name: "webkit-phone", use: { ...devices["iPhone 15"] } },
+    { name: "webkit-phone", use: { ...devices["iPhone 15"], ...webkitMotion } },
   ],
   webServer: {
     command: process.env.CI ? "pnpm preview" : "pnpm dev",
