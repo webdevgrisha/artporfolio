@@ -115,8 +115,10 @@ jobs:
 
   # Separate from quality, which the deploy needs: a new advisory shows as a failed check, but
   # does not block an urgent deploy. Ignored advisories are listed in package.json, pnpm.auditConfig:
-  # both are in @grpc/grpc-js, which only the Node build of Firestore uses; the front bundles the
-  # browser build of Firebase Auth, and Firestore pins grpc-js to ~1.9 even in its latest version.
+  # the first two are in @grpc/grpc-js, which only the Node build of Firestore uses; the front bundles
+  # the browser build of Firebase Auth, and Firestore pins grpc-js to ~1.9 even in its latest version.
+  # The rest are in css-what and domutils under svgo, which Astro imports only when an SVG optimizer
+  # is configured, and the site configures none; svgo 4.1 still pins css-select 6, which pins them.
   # pnpm.overrides lifts glob under rimraf 5, which google-gax lists but never loads, to a fixed one.
   audit:
     name: Audit production dependencies
