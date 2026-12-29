@@ -42,6 +42,7 @@ export function printsColumns({
     {
       id: "title",
       header: "Работа",
+      meta: { isPinned: true },
       accessorFn: (row) => row.item.title,
       sortFn: (a, b) => compareText(a.original.item.title, b.original.item.title),
       cell: ({ row: { original } }) => <PrintTitleCell row={original.item} />,

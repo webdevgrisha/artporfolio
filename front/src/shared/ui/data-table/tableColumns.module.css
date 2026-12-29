@@ -17,6 +17,17 @@
   .actionsColumn {
     inline-size: 7.5rem;
   }
+
+  /*
+   * The name of a row stays at the start while the other cells pass under it; a phone shows too few
+   * columns to scroll. The line shows where they pass.
+   */
+  .pinnedColumn {
+    position: sticky;
+    inset-inline-start: 0;
+    background: var(--color-surface);
+    box-shadow: inset -1px 0 0 var(--color-divider);
+  }
 }
 
 /*

@@ -61,6 +61,7 @@ export function worksColumns({
     {
       id: "title",
       header: "Название",
+      meta: { isPinned: true },
       accessorFn: (row) => row.item.title,
       sortFn: (a, b) => compareText(a.original.item.title, b.original.item.title),
       cell: ({ row: { original } }) => <WorkTitleCell work={original.item} />,

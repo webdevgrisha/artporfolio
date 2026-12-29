@@ -44,6 +44,7 @@ export function TableHead<TData extends RowData>({ table }: TableHeadProps<TData
                 className={clsx(
                   header.column.columnDef.meta?.className,
                   header.column.columnDef.meta?.hiddenOnPhone && columnStyles.hiddenOnPhone,
+                  header.column.columnDef.meta?.isPinned && columnStyles.pinnedColumn,
                   sorted && styles.sortedHeader,
                 )}
                 scope="col"
